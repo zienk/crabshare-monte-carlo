@@ -71,3 +71,33 @@ Riêng tỷ lệ sống: nếu có từ ba nghiên cứu hạng A trở lên th�
 3. Tính ba mức theo mục 5.
 4. Đưa **tất cả** số mới vào mô phỏng cùng một lúc, rồi mới chạy.
 5. Ghi kết quả trước và sau, dù tốt lên hay xấu đi. Không quay lại sửa cách chọn số sau khi đã thấy kết quả. Nếu buộc phải sửa vì có lỗi thì ghi rõ lý do.
+
+## 8. Nói rõ thêm sau khi đọc số liệu, trước khi chạy mô phỏng
+
+Phần này viết ngày 28/12/2026, sau khi đã đọc các bài tìm được. Lúc viết, chưa đưa số mới nào vào mô phỏng.
+
+**Giá**
+
+- Giá vựa bán ra và giá đền bù, giá tính thuế do tỉnh ban hành không phải giá mua của thương lái, nên không dùng.
+- Bài không ghi là cua gạch hay cua thịt thì không xếp được, nên không dùng.
+
+**Tỷ lệ sống, ngày nuôi, tăng trọng, khối lượng thả**
+
+- Chỉ số liệu ở Việt Nam được đặt mức. Số nước ngoài ghi lại để so.
+- Tỷ lệ sống: dùng mọi nghiên cứu có số tới lúc thu hoạch, nuôi hộp hay nuôi bể đều lấy. Nhóm thử chết hết thì thuộc về "chết hàng loạt", không tính ở đây.
+- Ngày nuôi: chỉ lấy việc vỗ cua gần cỡ bán cho chắc thịt hoặc đầy gạch. Không lấy nuôi từ cua nhỏ, không lấy cua lột, cua cốm.
+- Khối lượng thả: lấy từ trại và hướng dẫn nuôi trong hộp. Làm tròn tới 5 g. Tăng trọng làm tròn tới 0,01 g.
+- Cùng một nhóm tác giả nói về cùng một việc thì tính một lần.
+
+**Chi phí**
+
+- Số suy ra từ nhiều số khác: lấy mức thường gặp của từng số rồi nhân với nhau.
+- Tiền thức ăn suy ra một lần ghi nhận từ khẩu phần nhân khối lượng cua nhân giá cá tạp. Hai lần còn lại là số trại tự kể.
+- Điện nước: chưa trại nào công bố hóa đơn. Con số duy nhất là công suất do người thiết kế nêu, chưa gồm làm mát, men vi sinh, vật liệu lọc. Vì vậy vẫn là giả định, số suy ra chỉ ghi để so.
+- Máy móc: giá một hộp lấy trung vị các trại, dùng 5 năm theo một nghiên cứu nuôi tôm tuần hoàn ở Cà Mau, 75% số ngày có cua là số nhóm đặt.
+
+**Cua chết vào lúc nào trong vụ**
+
+- Bản đầu giả định cua chết rải đều. Không nghiên cứu nào ở Việt Nam đo theo ngày, nhưng nhóm làm ở Nghệ An ghi rằng hao hụt nhiều nhất là những ngày đầu.
+- Bốn nghiên cứu nước ngoài có theo dõi: cua chết trung bình ở khoảng 17%, 25%, 46% và 50% của vụ. Số đứng giữa là khoảng 35%.
+- Vì vậy mô hình đổi sang: chết nhiều nhất lúc mới thả, giảm dần tới lúc thu hoạch. Cách này cho điểm trung bình ở 33% của vụ. Tổng số cua chết cả vụ không đổi.
