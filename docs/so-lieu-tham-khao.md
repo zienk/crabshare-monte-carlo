@@ -67,7 +67,14 @@ Chi phí gần như nhau (200.662–206.526 đ/kg), nên khác biệt chủ yế
 
 ## 5. Chi phí nuôi mỗi con mỗi ngày
 
-Các số này được chọn trước khi xem kết quả mô phỏng. Mở trang gốc kiểm lại ngày 27/12/2026.
+Các số này được sửa **sau** khi đã thấy kết quả của lần chạy đầu tiên, vì lúc đó mới tìm được nguồn. Trước đó thức ăn là 350/700/1.000 đ, còn tiền công và khấu hao chưa tính. Lần sửa làm người nuôi lỗ nặng hơn:
+
+| Người nuôi, trung bình mỗi lô | Trước | Sau |
+|---|---|---|
+| Cua thịt | lỗ 1,45 triệu | lỗ 2,09 triệu |
+| Cua gạch | lỗ 1,06 triệu | lỗ 1,60 triệu |
+
+Mọi số khác không đổi từ bản đầu tiên. Mở trang gốc kiểm lại ngày 27/12/2026.
 
 | Khoản | Mức dùng | Cách ra số |
 |---|---|---|

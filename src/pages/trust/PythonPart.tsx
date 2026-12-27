@@ -3,7 +3,7 @@ import type { Async } from '../../state/useSimulation';
 import { Disclosure, formatNumber } from '../../ui';
 import { PARTY_NAME, RunError } from '../shared';
 import { Part, Proof } from './Part';
-import { closest, PYTHON_CASES, PYTHON_RUNS, type CheckRow, type PythonCase } from './python';
+import { closest, PYTHON_CASES, PYTHON_DATE, PYTHON_RUNS, type CheckRow, type PythonCase } from './python';
 
 export type PythonResult = Partial<Record<PythonCase, CheckRow[]>>;
 
@@ -18,11 +18,12 @@ export function pythonCount(results: PythonResult): string {
 
 export function PythonPart({ results, run, failed }: { results: PythonResult; run: Async<unknown>; failed: boolean }) {
   const death = results['meat-default']?.find(({ label }) => label === 'Lô chết hàng loạt');
+  const zeros = Object.values(results).flat().filter(({ ours, python }) => ours === 0 && python === 0).length;
   return (
     <Part
       id="python"
       title="So với bản Python viết riêng"
-      note={`Một chương trình khác, viết bằng Python từ bản mô tả mô hình mà không xem code của công cụ này. Mỗi bên chạy ${formatNumber(PYTHON_RUNS)} lô cho mỗi trường hợp, luôn với bộ số mặc định.`}
+      note={`Một chương trình khác, viết bằng Python từ bản mô tả mô hình mà không xem code của công cụ này. Kết quả của nó được lưu sẵn từ ngày ${PYTHON_DATE}, máy bạn chỉ chạy lại bên này rồi so. Mỗi bên chạy ${formatNumber(PYTHON_RUNS)} lô cho mỗi trường hợp, luôn với bộ số mặc định.`}
     >
       <RunError run={run} />
       <div className="divide-y divide-hairline border-y border-hairline">
@@ -47,6 +48,7 @@ export function PythonPart({ results, run, failed }: { results: PythonResult; ru
       </div>
       <p className="mt-3 max-w-[100ch] text-small text-pretty text-muted">
         Hai bên bốc số ngẫu nhiên khác nhau nên không thể trùng khít. Ngưỡng cho phép là 4 lần sai số do may rủi của hai bên gộp lại (sai số chuẩn).
+        {zeros > 0 && ` Có ${zeros} số bằng 0 ở cả hai bên, như CrabShare lỗ khi chưa nhập chi phí, nên khớp là đương nhiên.`}
       </p>
       <Proof
         shows="Mô hình một lô có được viết đúng theo bản mô tả không. Hai chương trình viết riêng mà ra cùng kết quả thì khó cùng sai một chỗ."

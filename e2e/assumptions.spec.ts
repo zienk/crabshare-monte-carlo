@@ -28,6 +28,7 @@ test('a changed number shows "Đã sửa" with its default and leaves the count 
   await expect(row(page, 'Giá bán chào')).toContainText('Đã sửa');
   await expect(row(page, 'Giá bán chào')).toContainText('Mặc định: 230.000 / 330.000 / 500.000 (có nguồn).');
   await expect(kind(page, 'Có nguồn')).toHaveText('4Có nguồn');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('19 trên 38 số là giả định, 1 số bạn đã sửa');
   await kind(page, 'Đã sửa').click();
   await expect(dataRows(page)).toHaveCount(1);
   await expect(row(page, 'Giá bán chào')).toBeVisible();

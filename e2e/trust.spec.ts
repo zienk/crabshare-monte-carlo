@@ -26,13 +26,16 @@ test.describe.configure({ timeout: 90_000 });
 
 test('every check runs in the browser and gives its result', async ({ page }) => {
   const errors = await open(page, '#/tin-cay');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Phép tính đã được kiểm, dự báo thì chưa');
-  await expect(page.getByText('chưa có lô cua thật nào để so')).toBeInViewport();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đang kiểm phép tính, dự báo thì chưa');
+  await expect(page.getByText('hiện chưa có lô nào')).toBeInViewport();
   await expect(check(page, PARITY)).toContainText('3.000 ca, 0 ca lệch');
   await expect(check(page, CONCLUSION)).toContainText('không đổi ở cả 7 lần chạy lại', { timeout: 30_000 });
   await expect(check(page, PYTHON)).toContainText('84 số, 0 số vượt ngưỡng', { timeout: 60_000 });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Phép tính đã được kiểm, dự báo thì chưa');
   await expect(check(page, 'Các ca cực đoan có ra đúng không')).toContainText('4 ca, 0 ca sai');
   await expect(part(page, 'So với code C# của CrabShare')).toContainText('2a0dd2bf');
+  await expect(part(page, 'So với code C# của CrabShare')).toContainText('3.000 lô ngẫu nhiên, 0 lô lệch');
+  await expect(part(page, 'So với bản Python viết riêng')).toContainText('Có 7 số bằng 0 ở cả hai bên');
   await expect(page.getByText('Giá 340.000 đ/kg do nhóm suy ra từ bảng, bài không nêu')).toBeVisible();
   await expect(page.getByText('Kết quả đúng theo giả định đã nhập, không phải dự báo.')).toBeVisible();
   await expect(page.locator('main')).not.toContainText(/NaN|undefined|Infinity|ROI|lợi suất|cam kết lợi nhuận|lợi nhuận kỳ vọng/);
@@ -52,8 +55,13 @@ test('the answers of the C# code are read only when this page opens', async ({ p
 
 test('a conclusion that changes is named, with both verdicts', async ({ page }) => {
   await open(page, '#/tin-cay');
+  await expect(check(page, CONCLUSION)).toContainText('không đổi ở cả 7 lần chạy lạiCua thịt: kết luận về từng bên giữ nguyên', { timeout: 30_000 });
   await page.getByText('Cua gạch', { exact: true }).first().click();
-  await expect(check(page, CONCLUSION)).toContainText('có đổi ở 1 trên 7 lần chạy lại', { timeout: 30_000 });
+  // The result of meat crabs must not stand there as if it were that of the roe crabs.
+  await expect(check(page, CONCLUSION)).toContainText('đang tính…');
+  await expect(check(page, CONCLUSION)).toContainText('có đổi ở 1 trên 7 lần chạy lạiCua gạch: cả ba bên cộng lại từ “Ổn” sang “Không ổn”', {
+    timeout: 30_000,
+  });
   const conclusion = part(page, 'Kết luận có đổi không?');
   await expect(conclusion).toContainText('Khi số ngẫu nhiên rải rộng hơn, kết luận về cả ba bên cộng lại đổi từ “Ổn” sang “Không ổn”.');
   await expect(conclusion.getByRole('row')).toHaveCount(9);
@@ -97,7 +105,7 @@ test('every step shows its words, its numbers and its result', async ({ page }) 
 
 test('a name in the overview leads to its part', async ({ page }) => {
   await open(page, '#/tin-cay');
-  await page.getByRole('button', { name: 'Có khớp một nghiên cứu đã công bố không' }).click();
+  await page.getByRole('button', { name: 'Công thức tiền bán có hợp với một nghiên cứu không' }).click();
   await expect(page.getByRole('heading', { name: 'Đối chiếu một nghiên cứu ở Cà Mau' })).toBeInViewport();
   await expect(page).toHaveURL(/#\/tin-cay$/);
 });
@@ -115,6 +123,19 @@ test('when the C# answers cannot be read, the page says so and can try again', a
   await expect(parity.getByRole('alert')).toHaveCount(0);
 });
 
+test('one đồng of difference from the C# answers turns the page into a warning', async ({ page }) => {
+  await page.route(ANSWERS, async (route) => {
+    const response = await route.fetch();
+    const file = await response.json();
+    file.cases[6].result.lines[0].profitShare += 1;
+    await route.fulfill({ response, json: file });
+  });
+  await open(page, '#/tin-cay');
+  await expect(check(page, PARITY)).toContainText('3.000 ca, 1 ca lệch');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Có phép kiểm không đạt, chưa nên tin kết quả');
+  await expect(part(page, 'So với code C# của CrabShare').getByRole('alert')).toContainText('đầu tiên là ca số 7');
+});
+
 test('a failure of the calculation is said once, and trying again brings every check', async ({ page }) => {
   await page.route(WORKER, (route) => route.abort());
   await open(page, '#/tin-cay');
@@ -122,6 +143,7 @@ test('a failure of the calculation is said once, and trying again brings every c
   await expect(page.getByRole('alert')).toHaveCount(1);
   await expect(check(page, CONCLUSION)).toContainText('chưa tính được');
   await expect(check(page, PYTHON)).toContainText('chưa tính được');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chưa kiểm xong phép tính');
   await page.unroute(WORKER);
   await page.getByRole('button', { name: 'Thử lại' }).click();
   await expect(check(page, CONCLUSION)).toContainText('không đổi', { timeout: 30_000 });

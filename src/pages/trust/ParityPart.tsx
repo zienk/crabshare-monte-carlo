@@ -29,6 +29,15 @@ export function ParityPart({ run }: { run: Async<ParityResult> }) {
           />
         </StatRow>
       </div>
+      {data && (
+        <p className="mt-5 max-w-[88ch] text-pretty">
+          Khi chạy hàng trăm nghìn lô, mô phỏng dùng một bản rút gọn của phép chia này. So bản rút gọn với bản vừa đối chiếu:{' '}
+          <strong className={`font-semibold ${data.batchMismatches > 0 ? 'text-loss' : ''}`}>
+            {formatNumber(data.batches)} lô ngẫu nhiên, {formatNumber(data.batchMismatches)} lô lệch
+          </strong>
+          .
+        </p>
+      )}
       {data && data.mismatches > 0 && (
         <div className="mt-5 max-w-[720px]">
           <Notice kind="error">
@@ -39,7 +48,7 @@ export function ParityPart({ run }: { run: Async<ParityResult> }) {
       )}
       <Proof
         shows="Bước chia tiền có giống code CrabShare không: trừ phí nền tảng, phần của người nuôi, mức lỗ tối đa của nhà đầu tư, và phần của từng nhà đầu tư."
-        not="Các bước trước đó có đúng không: dự toán vốn, tiền mua cua còn dư, chuyển tiền hai đợt, mức phí thành bao nhiêu đồng, mốc tỷ lệ sống và bán cua. Các bước này được kiểm bằng các ca tính tay trong bộ kiểm thử, không chạy lại ở đây."
+        not="Các bước trước đó có đúng không: dự toán vốn, tiền mua cua còn dư, chuyển tiền hai đợt, tính phí ra bao nhiêu đồng, mốc tỷ lệ sống và bán cua. Các bước này được kiểm bằng các ca tính tay trong bộ kiểm thử, không chạy lại ở đây."
       />
     </Part>
   );
