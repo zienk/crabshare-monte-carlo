@@ -149,7 +149,7 @@ const withKeys = <K extends string>(fields: Record<K, Fields>) =>
 
 const PERCENT = { unit: '%', min: 0, max: 100, step: 1 };
 const PRICE = { unit: 'đ/kg', min: 1_000, max: 5_000_000, step: 1_000 };
-const PER_CRAB_DAY = { unit: 'đ/con/ngày', min: 0, max: 50_000, step: 50 };
+const PER_CRAB_DAY = { unit: 'đ/con/ngày', min: 0, max: 50_000, step: 10 };
 const DAYS = { label: 'Số ngày nuôi', unit: 'ngày', min: 1, max: 120, step: 1 };
 const ASSUMED = { provenance: 'assumption', note: 'Nhóm tự đặt, chưa tìm được nguồn.' } as const;
 
@@ -181,7 +181,7 @@ const SAME_FOR_BOTH = {
     label: 'Tiền thức ăn thực tế',
     help: 'Người nuôi thật sự chi bao nhiêu tiền thức ăn cho một con mỗi ngày.',
     provenance: 'partial',
-    note: 'Mức thấp theo một trại ở Hà Tĩnh, mức cao theo một trại ở Hà Nội. Mức thường gặp lấy định mức của CrabShare.',
+    note: 'Mức thấp theo một trại ở Hà Tĩnh, bài báo không nói rõ số tiền này cho bao nhiêu con. Mức cao theo một trại ở Hà Nội. Mức thường gặp lấy định mức của CrabShare.',
     from: [15, 10],
   },
   utilActual: {
@@ -432,7 +432,7 @@ export const PARAM_META: Record<
     ...PER_CRAB_DAY,
     step: 10,
     provenance: 'partial',
-    note: 'Tính từ một trại ở Thanh Hóa: gần 1.000 hộp, 2 người, 5 triệu đồng mỗi tháng. Để trống thì tính là 0 đồng.',
+    note: 'Tính từ một trại ở Thanh Hóa: gần 1.000 hộp, 2 người, lương mỗi người 5 triệu đồng một tháng. Để trống thì tính là 0 đồng.',
     from: [16],
     label: 'Tiền công chăm sóc',
     help: 'Tiền công của người nuôi cho một con mỗi ngày.',

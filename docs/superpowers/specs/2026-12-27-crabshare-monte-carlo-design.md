@@ -143,7 +143,7 @@ Giá trị mặc định đọc từ code tại commit `2a0dd2bf`.
 1. Đã giải ngân `disbursed`: bình thường là `seedPaid + opsBudget`. Thanh lý hoặc chết hết: `seedPaid + opsM1`, cộng `opsM2` nếu `t_c ≥ 0,5`.
 2. Chi phí được trừ `deductible`: bình thường `max(0, standard − savings)`. Thanh lý hoặc chết hết: `min(standard, max(disbursed, seedPayable + thức ăn thực tế + điện nước thực tế))`.
 3. Phí `fee = round(revenue × platformFeePct)`. `pool = revenue − fee − deductible`.
-4. Tỷ lệ sống tính bậc: cắt 2 chữ số thập phân, `trunc2(100 × (1 − chết/N))`, tại lúc thu hoạch hoặc thanh lý. Dưới `lowTierPct` thì 0; dưới `survivalThresholdPct` thì `baseSharePct × midTierFactorPct`; còn lại `baseSharePct`.
+4. Tỷ lệ sống tính bậc: cắt 2 chữ số thập phân, `trunc2(100 × (1 − chết/N))`, tại lúc thu hoạch hoặc thanh lý. Dưới `lowTierPct` thì 0; dưới `survivalThresholdPct` thì `baseSharePct × midTierFactorPct`, làm tròn 4 chữ số thập phân; còn lại `baseSharePct`.
 5. `remuneration = floor(max(0, pool) × tỷ lệ)`. `distributable = pool − remuneration` khi pool dương, ngược lại là pool. Nhà đầu tư lỗ tối đa bằng `capital`, phần vượt là `uncovered`.
 6. Bù cho người nuôi `topUp = max(0, deductible − disbursed − uncovered)`.
 

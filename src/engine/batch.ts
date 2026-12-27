@@ -24,6 +24,9 @@ const round = (x: number) => roundHalfAway(x * (1 + 8 * Number.EPSILON));
 // round(amount × pct / 100) with whole-number arithmetic: floor((2x + 1) / 2) of the exact product.
 const roundPct = (amount: number, pct: number) => Math.floor((floorPct(2 * amount, pct) + 1) / 2);
 
+// 100 − pct. Doubles give 0.5999999999999943 for 100 − 99.4, which would turn halves down.
+const rest = (pct: number) => Math.round((100 - pct) * 1e10) / 1e10;
+
 // InputWeightBrackets: the representative weight that the budget uses, in grams.
 function budgetWeightG(typicalG: number): number {
   if (typicalG < 125) return 113;
@@ -45,13 +48,13 @@ function feedTenths(crabs: number, budgetG: number, pctTenThousandths: number, d
 // f(t) of spec 3.4 in percent: the herd alive at time t, from 0 to 1 of the season. Percent rather
 // than a fraction keeps typed numbers such as 85 exact.
 function herdPct(x: BatchInputs, t: number): number {
-  const steady = 100 - (100 - x.survivalPct) * t;
+  const steady = rest(rest(x.survivalPct) * t);
   return x.massDeath && t >= x.massDeathAt ? steady * x.massDeathSurvival : steady;
 }
 
 // ∫₀ᵗ f, as a share of the season.
 function herdTime(x: BatchInputs, t: number): number {
-  const slope = (100 - x.survivalPct) / 200;
+  const slope = rest(x.survivalPct) / 200;
   const steady = t - slope * t * t;
   if (!x.massDeath || t <= x.massDeathAt) return steady;
   const before = x.massDeathAt - slope * x.massDeathAt * x.massDeathAt;
@@ -60,7 +63,7 @@ function herdTime(x: BatchInputs, t: number): number {
 
 // The earliest t at which f(t) is down to `pct`; 1 or more when that is not before harvest.
 function timeDownTo(x: BatchInputs, pct: number): number {
-  const loss = 100 - x.survivalPct;
+  const loss = rest(x.survivalPct);
   const steady = (100 - pct) / loss;
   if (!x.massDeath || steady <= x.massDeathAt) return steady;
   if (herdPct(x, x.massDeathAt) <= pct) return x.massDeathAt;
@@ -190,6 +193,7 @@ function settleBatch(p: ReturnType<typeof prepare>, x: BatchInputs, o: BatchOutc
 
   // 3.5 Selling.
   const { preorder } = p;
+  const surplusPct = rest(x.surplusDiscountPct); // of the price that is left
   let revenue = 0;
   let shortageCrabs = preorder;
   let windowCrabs = 0;
@@ -206,9 +210,9 @@ function settleBatch(p: ReturnType<typeof prepare>, x: BatchInputs, o: BatchOutc
     windowCrabs = windowGood + windowGrade2;
     surplusCrabs = surplusGood + surplusGrade2;
 
-    const grade2Price = round((sellPrice * (100 - rules.grade2DiscountPct)) / 100);
-    const surplusGoodPrice = round((sellPrice * (100 - x.surplusDiscountPct)) / 100);
-    const surplusGrade2Price = round((grade2Price * (100 - x.surplusDiscountPct)) / 100);
+    const grade2Price = round((sellPrice * rest(rules.grade2DiscountPct)) / 100);
+    const surplusGoodPrice = round((sellPrice * surplusPct) / 100);
+    const surplusGrade2Price = round((grade2Price * surplusPct) / 100);
 
     const forfeited = x.buyerDefaults ? round((rules.depositPct * preorder * p.planWeightG * sellPrice) / 100_000) : 0;
     const preorderSales = round((delivered * weightG * sellPrice) / 1000);
@@ -236,7 +240,7 @@ function settleBatch(p: ReturnType<typeof prepare>, x: BatchInputs, o: BatchOutc
     d.surplusGrade2Sales = surplusGrade2Sales;
   } else if (liquidated) {
     const fullPrice = buyPrice + ((sellPrice - buyPrice) * stopDay) / days;
-    const liquidationPrice = round((fullPrice * (100 - x.surplusDiscountPct)) / 100);
+    const liquidationPrice = round((fullPrice * surplusPct) / 100);
     revenue = round((alive * weightG * liquidationPrice) / 1000);
     d.liquidationPrice = liquidationPrice;
   }
@@ -268,6 +272,8 @@ function settleBatch(p: ReturnType<typeof prepare>, x: BatchInputs, o: BatchOutc
   const remuneration = pool > 0 ? floorPct(pool, remunerationPct) : 0;
   const distributable = pool - remuneration;
   const investor = Math.max(distributable, -capital);
+  // Always 0 under the allowed rules: the fee never passes the revenue and the cost never passes the
+  // capital. Kept because the C# engine has the cap.
   const uncovered = investor - distributable;
   const topUp = Math.max(0, deductible - disbursed - uncovered);
 
