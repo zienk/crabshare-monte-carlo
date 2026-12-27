@@ -48,7 +48,7 @@ export function TwoZone({ panel, panelTitle = 'Giả định', invalid, children
         </aside>
       )}
       <main ref={white} tabIndex={-1} className="zones__white">
-        <div className="zones__content">{children}</div>
+        <div className={panel ? 'zones__content' : 'zones__content zones__content--alone'}>{children}</div>
         <div className="zones__notice">{(invalid ?? app.invalid) && <InvalidNotice />}</div>
       </main>
     </div>

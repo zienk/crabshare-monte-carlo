@@ -216,6 +216,10 @@
     .zones__content {
       padding-inline: 32px;
     }
+    /* In line with the name in the bar. */
+    .zones__content--alone {
+      padding-inline: 16px;
+    }
     .zones__notice > * {
       left: 32px;
     }

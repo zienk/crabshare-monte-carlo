@@ -20,7 +20,10 @@ export function App() {
   const page = usePage();
   const { revision } = useApp();
   const Page = PAGES[page];
-  useLayoutEffect(() => window.scrollTo(0, 0), [page]);
+  useLayoutEffect(() => {
+    // In braces: new browsers return a promise here, which React would take for a clean-up function.
+    window.scrollTo(0, 0);
+  }, [page]);
   return (
     <FieldRevision value={revision}>
       <UnreadableFields value={store.reportUnreadable}>
