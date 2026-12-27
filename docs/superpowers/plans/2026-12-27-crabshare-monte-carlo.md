@@ -20,7 +20,7 @@
 - Every random number of a batch is drawn in the fixed order of `DRAW`, used or not.
 - UI copy is plain Vietnamese, sentence case, short. The everyday phrase is the label ("5% lô xấu nhất"), the technical term is small secondary text ("P5"). Never use the words "ROI", "lợi suất", "cam kết lợi nhuận".
 - Every results page shows: "Kết quả đúng theo giả định đã nhập, không phải dự báo."
-- Colours: paper `#f4f1ea`, surface `#ffffff`, ink `#15130f`, muted `#6b655a`, accent `#ec5a1f`, forest `#193d30`; loss `#dc4a1c`, gain `#1d8a5a`. Loss and gain are always named in words too. Parties are told apart by label and position, not colour. Flat: hairline borders, no gradients, no large shadows. Light theme only.
+- Look and wording follow `docs/ui-direction.md`; every UI task reads it first. Loss `#dc4a1c`, gain `#1d8a5a`. Loss and gain are always named in words too. Parties are told apart by label and position, not colour. Flat: hairline borders, no gradients, no large shadows. Light theme only.
 - Font: Be Vietnam Pro. Icons: `@phosphor-icons/react`. No emoji.
 - Money is shown as `1,25 triệu` from one million up, else `12.300 đ`; negative with `−`; decimal comma.
 - Code comments and identifiers in English; test names in English.
@@ -29,7 +29,7 @@
 ## Review Focus
 
 1. A number typed half way ("", "-", "1.", "abc", pasted "350.000") — the field explains the problem beside itself, the last valid result stays, nothing shows NaN. (Task 6, Task 7)
-2. All inputs fixed (low = mode = high), so every batch is identical and rank correlation is undefined — drivers show no effect, no NaN, dots stack in one column. (Task 4, Task 7)
+2. All inputs fixed (low = mode = high), so every batch is identical and rank correlation is undefined — drivers show no effect, no NaN, boxes stack in one column. (Task 4, Task 7)
 3. Extreme but allowed scenarios: survival 0, one crab, event chance 100, discount 100 — money still balances, nothing divides by zero. (Task 3)
 4. Dragging a slider fast — an older run must never overwrite a newer one. (Task 5)
 5. A saved or uploaded scenario from an older or damaged file — rejected with a message, current scenario kept, app still opens. (Task 6)
@@ -224,7 +224,7 @@ export function runBlock(s: Scenario, seed: number, block: number, n: number, ke
 export interface PartySummary { loss: number; se: number; mean: number; p5: number; p25: number; p50: number; p75: number; p95: number; cvar5: number }
 export function summarize(sorted: Float64Array): PartySummary; // quantiles by linear interpolation (type 7); cvar5 = mean of the lowest ceil(5%) values
 export function shareBelow(sorted: Float64Array, x: number): number; // strictly below
-export function quantileDots(sorted: Float64Array, count: 50): number[]; // quantiles at (i+0.5)/count
+export function quantileDots(sorted: Float64Array, count: number): number[]; // quantiles at (i+0.5)/count
 export function spearman(a: ArrayLike<number>, b: ArrayLike<number>): number; // average ranks for ties; 0 when either is constant
 export interface ConvergencePoint { n: number; loss: number; se: number }
 // analysis.ts
@@ -254,7 +254,7 @@ export function assemblePlatform(plan: PlatformPlan, chunks: PlatformChunk[]): P
 ```
 
 - [ ] **Step 1: Failing tests, simulation:** two calls give identical arrays; blocks 0–9 assembled in order and in reverse give identical `LotResult`; default loss shares at 100k runs, seed 1, fall in investor meat 0.52–0.58 and roe 0.14–0.18 (a sketch gave 0.545 and 0.156); farmer roe loss above 0.9.
-- [ ] **Step 2: Failing tests, stats:** `summarize` of 1..100 gives p5 5.95, p50 50.5, p95 95.05, cvar5 3; loss counts strictly below 0; `spearman` is 1, −1 and 0 on known vectors, handles ties, returns 0 for constants; dots of a sorted list are increasing and 50 long.
+- [ ] **Step 2: Failing tests, stats:** `summarize` of 1..100 gives p5 5.95, p50 50.5, p95 95.05, cvar5 3; loss counts strictly below 0; `spearman` is 1, −1 and 0 on known vectors, handles ties, returns 0 for constants; 100 quantile dots of a sorted list never decrease, and the number below 0 equals the loss share × 100 rounded.
 - [ ] **Step 3: Failing tests, analyses:** with every input fixed all drivers are `constant` with `rho` 0; `sellPrice` is the strongest driver for the investor in the default roe scenario; `buyPrice` raises the investor's loss (rho < 0, `lossHigh > lossLow`) in both default scenarios even though the main run correlates it with the sale price; `massDeath` compares batches without and with the event; at `breakEven.sellPrice` the mode batch's investor result is within 1% of capital of zero, and is negative 5% below it; impossible break-even returns null; comparing a scenario with itself gives zero difference, `better` 0, `worse` 0; raising `baseSharePct` never helps the investor and never hurts the farmer in any single batch; sweep has 11 increasing x values and investor loss does not rise with sell price.
 - [ ] **Step 4: Failing tests, platform:** the marginal event share stays 5% ± 0.5 with `diseaseShare` 0.3; the correlation of sell-price z between two batches of one month is 0.5 ± 0.03, between months 0 ± 0.03; needed batches rise with fixed cost; zero fixed cost needs 1 batch; a huge cost gives null; the balance after month 1 is exactly minus the fixed cost, because a batch's fee arrives the month after it opens; the loss share of a 50-batch portfolio is below that of 1 batch for roe; the same plan and seed repeat exactly for any chunk order.
 - [ ] **Step 5:** Implement. Platform draws use a seed offset so they never reuse a lot stream; each month draws two shared normals (market, disease), then each batch draws its product by one uniform and its 15 slots, with `z = √share·shared + √(1−share)·own` for slots SELL and MASS_DEATH. A portfolio of k batches takes the first k batches of a month with equal money in each. A portfolio's return is the mean of `investor / capital` over its batches. The balance after month m is the fees of batches opened in months 1 to m−1 minus m fixed costs.
@@ -326,7 +326,7 @@ export function download(name: string, content: Blob | string): void;
 formatMoney(v: number, opts?: { sign?: boolean }): string; formatPer100(p: number): string /* '37', and '<1' for 0 < p < 0.005 */; formatNumber(v, digits); parseNumber(text: string): number | null // accepts '350.000', '350000', '0,55', '0.55'
 <PageHeader title lead actions/> <Card title? action?/> <Segmented label options value onChange/> <Range3Field meta value onChange issues/> <NumberField meta value onChange issue/> <Badge kind: Provenance | 'edited'/> <Stat label value note tone?/> <Disclosure title/> <Button kind='primary'|'plain' icon?/> <Notice kind='info'|'error'/> <Tooltip/> <Disclaimer/> <DataTable columns rows caption/>
 // charts (SVG, width follows the container, hover and keyboard tooltip, aria-label with the key numbers)
-<DotPlot dots={number[]} unitLabel marker={number|null} onMarker(v)/>  // 50 dots, zero line, draggable and arrow-key marker
+<RackPlot values={number[]} unitLabel marker={number|null} onMarker(v)/>  // 100 boxes, one per batch, zero line, draggable and arrow-key marker
 <DriverChart drivers labels onHover?/>  // one row per driver, two joined dots: loss in the lowest and highest tenth
 <LineChart series xLabel yLabel band? reference?/>  <FanChart points/>  <ChartFrame title note fileName> // adds the "Tải hình" PNG button and a "Xem bảng số" toggle
 ```
@@ -335,14 +335,15 @@ formatMoney(v: number, opts?: { sign?: boolean }): string; formatPer100(p: numbe
 - [ ] **Step 2:** Build the shell: top bar with the name "Mô phỏng CrabShare", five tabs ("Một lô cua", "So sánh quy tắc", "Cả nền tảng", "Giả định và nguồn", "Độ tin cậy") at `#/lo`, `#/quy-tac`, `#/nen-tang`, `#/gia-dinh`, `#/tin-cay`; unknown hashes go to `#/lo`. A menu holds number of runs, seed, "Tải kịch bản", "Mở kịch bản", "Đặt lại mặc định".
 - [ ] **Step 3:** Build the shared controls and charts. A number field keeps what was typed while it is invalid, shows the message under the field and does not touch the last valid scenario. Fields have labels, visible focus and `aria-invalid`.
 - [ ] **Step 4:** Add `src/dev/Gallery.tsx` at `#/mau` (development only) showing every control and chart with fixed data, open it in a browser at 1366 and 390 px and fix what looks wrong.
-- [ ] **Step 5:** `npm test`, `npm run build`. Commit `feat: add app shell, controls and charts`.
+- [ ] **Step 5:** Add `@playwright/test` 1.66.1, `playwright.config.ts` (`channel: 'msedge'`, no browser download, port from `PORT` with default 5180, `npm run preview` after a build as the web server, screenshots only on failure) and `e2e/shell.spec.ts`: the five tabs switch, an unknown hash opens the first tab, no console errors, no horizontal scroll at 390 px. Script `e2e` runs `playwright test`.
+- [ ] **Step 6:** `npm test`, `npm run build`, `npm run e2e`. Commit `feat: add app shell, controls and charts`.
 
 ### Task 7: Page "Một lô cua" (spec 5.1)
 
 **Files:** Create `src/pages/lot/*`. Test: `e2e/lot.spec.ts`.
 
 - [ ] **Step 1:** Left panel: product switch, then groups "Nuôi" (survival, days, start weight, gain), "Giá" (buy, sell), "Bán hàng" (pre-order share, grade 2, sell-through, surplus discount, buyer default), "Sự cố" (mass death chance, share left after it), "Chi phí người nuôi" (feed, utilities, labour, equipment), "Nâng cao" (crabs, two correlations, platform cost). First three open, the rest collapsed.
-- [ ] **Step 2:** Results: headline "X trên 100 lô bị lỗ" for the chosen party; the dot plot with "Mỗi chấm là 2 lô"; marker sentence "Khả năng mất hơn 2 triệu: 14 trên 100 lô"; three party cards that act as the switch for headline, dots and drivers, each with median, 5% worst and loss count; a fourth line for pre-order buyers (batches short of crabs per 100, mean crabs missing). The farmer card adds "Hệ thống trả … đ/con/ngày, thực tế khoảng … đ" comparing the locked feed and utility allowance with the typical actual cost, because this gap decides the farmer's result.
+- [ ] **Step 2:** Results: headline "X trên 100 lô bị lỗ" for the chosen party; the rack with "Mỗi hộp là 1 lô"; marker sentence "Khả năng mất hơn 2 triệu: 14 trên 100 lô"; three party cards that act as the switch for headline, rack and drivers, each with median, 5% worst and loss count; a fourth line for pre-order buyers (batches short of crabs per 100, mean crabs missing). The farmer card adds "Hệ thống trả … đ/con/ngày, thực tế khoảng … đ" comparing the locked feed and utility allowance with the typical actual cost, because this gap decides the farmer's result.
 - [ ] **Step 3:** "Yếu tố nào quyết định lời lỗ?" with `DriverChart`; break-even sentence; events per 100; "Tải số liệu" exports summary, drivers and assumptions as CSV.
 - [ ] **Step 4:** Tests: the headline appears and matches the investor card; choosing "Người nuôi" changes the headline; typing `abc` in a price shows a message and keeps the old headline; fixing all three sell prices to 900.000 lowers the loss count; arrow keys move the marker; CSV downloads; reload keeps an edited value; no horizontal scroll at 390 px; no console errors.
 - [ ] **Step 5:** Look at the page at 1366×768, 1920×1080 and 390×844, compare with spec 5.1 and section 6, fix, commit `feat: add single batch page`.
@@ -374,9 +375,9 @@ formatMoney(v: number, opts?: { sign?: boolean }): string; formatPer100(p: numbe
 
 ### Task 11: Whole-app check and README
 
-**Files:** Create `README.md`, `playwright.config.ts` (created in Task 7's worktree if it runs first; settle on one), `e2e/app.spec.ts`. Modify whatever the checks show.
+**Files:** Create `README.md`, `e2e/app.spec.ts`. Modify whatever the checks show.
 
 - [ ] **Step 1:** `e2e/app.spec.ts`: all five tabs load without console errors; a scenario exported and opened again restores an edit; a broken file shows a message and keeps the scenario; editing survival quickly five times ends on the result of the last value.
 - [ ] **Step 2:** Measure in the browser: changing one input at 100,000 runs shows the new result within 500 ms on this machine; 1,000,000 runs keep the page responsive.
 - [ ] **Step 3:** README in Vietnamese, short: what it answers, one screenshot, how to run (`npm install`, `npm run dev`), how it was checked, limits. Regenerating fixtures goes in `tools/*/README.md`.
-- [ ] **Step 4:** `npm test`, `npm run build`, `npx playwright test` all pass. Commit `docs: add README and whole-app checks`.
+- [ ] **Step 4:** `npm test`, `npm run build`, `npm run e2e` all pass. Commit `docs: add README and whole-app checks`.

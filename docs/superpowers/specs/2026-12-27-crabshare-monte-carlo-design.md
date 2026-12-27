@@ -178,7 +178,7 @@ Menu trên cùng, địa chỉ dạng `#/lo`, `#/quy-tac`, `#/nen-tang`, `#/gia-
 ### 5.1 Một lô cua
 ```
 [ Cua thịt | Cua gạch ]              37 trên 100 lô bị lỗ
- Tỷ lệ sống    55 · 85 · 96          (50 chấm, mỗi chấm 2 lô, vạch 0, vạch kéo được)
+ Tỷ lệ sống    55 · 85 · 96          (100 hộp xếp như kệ nuôi, mỗi hộp 1 lô, vạch 0, vạch kéo được)
  Giá bán       350 · 600 · 850       "Khả năng mất hơn [2 triệu]: 14 trên 100 lô"
  ...                                 Nhà đầu tư | Người nuôi | CrabShare | Người đặt trước
  Chết hàng loạt 5 trên 100           Yếu tố nào quyết định lời lỗ? (chọn bên)
@@ -217,8 +217,8 @@ Bảng mọi số đang dùng: tên, ba mức hoặc giá trị, loại nguồn,
 
 ## 6. Giao diện
 
-- Theo CrabShare: chữ Be Vietnam Pro, nền giấy `#f4f1ea`, thẻ trắng, chữ `#15130f`, nhấn cam `#ec5a1f`, xanh rừng `#193d30`. Phẳng, viền mảnh, không gradient, không bóng lớn.
-- Màu có nghĩa: lỗ là cam đỏ, lời là xanh rừng, luôn đi kèm chữ. Ba bên phân biệt bằng nhãn và vị trí, không bằng màu.
+- Chi tiết ở `docs/ui-direction.md`. Theo màu CrabShare: chữ Be Vietnam Pro, vùng nhập liệu nền giấy `#f4f1ea`, vùng kết quả nền trắng, thanh trên xanh rừng, nhấn cam `#ec5a1f`. Phẳng, viền mảnh, không gradient, không bóng lớn.
+- Màu có nghĩa: lỗ là cam đỏ `#dc4a1c`, lời là xanh `#1d8a5a`, luôn đi kèm chữ. Ba bên phân biệt bằng nhãn và vị trí, không bằng màu.
 - Chữ ngắn, đời thường: "5% lô xấu nhất" là chữ chính, "P5" là chú thích nhỏ. Tiền hiện "1,25 triệu" hoặc "12.300 đ".
 - Biểu đồ có chú thích khi rê chuột, dùng được bằng bàn phím ở phần điều khiển, có nút tải PNG.
 - Dùng tốt ở màn hình 1366 px trở lên và máy chiếu. Ở 390 px không vỡ khung.
