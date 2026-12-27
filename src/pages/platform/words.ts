@@ -1,5 +1,6 @@
 // The sentences of this page. Each follows from the numbers of the run, good or bad.
 import type { PlatformResult } from '../../engine/platform';
+import type { ProductId } from '../../engine/types';
 import { defaultState } from '../../state/state';
 import { toPercent } from '../../state/plan';
 import { formatMoney, formatNumber } from '../../ui';
@@ -20,12 +21,14 @@ export function neededSentence(result: Needed): string {
   return `Với số đã nhập, cần ${count} lô mỗi tháng`;
 }
 
-export function neededLead(result: Needed, fixedCost: number): string {
+/** `missing`: the crab types whose cost per batch is not entered. */
+export function neededLead(result: Needed, fixedCost: number, missing: readonly ProductId[]): string {
   if (neverEnough(result)) return 'Phải giảm chi phí mỗi lô hoặc tăng phí nền tảng thì mở thêm lô mới có ích.';
   const cost = isExampleCost(fixedCost)
     ? `Chi phí cố định ${formatMoney(fixedCost)} mỗi tháng chỉ là số ví dụ, chưa phải chi phí thật.`
     : `Chi phí cố định đang nhập là ${formatMoney(fixedCost)} mỗi tháng.`;
-  return `Đủ nghĩa là sau 12 tháng, tiền CrabShare thu được bù hết chi phí trong 90 trên 100 kịch bản. ${cost}`;
+  const low = missing.length > 0 ? ` Chưa tính chi phí mỗi lô${missing.length === 1 ? ` ${crab(missing[0])}` : ''}, nên có thể cần nhiều lô hơn.` : '';
+  return `Đủ nghĩa là sau 12 tháng, tiền CrabShare thu được bù hết chi phí trong 90 trên 100 kịch bản. ${cost}${low}`;
 }
 
 /** How the chosen number of batches ends the year. `endsPositive` runs from 0 to 1. */
@@ -47,11 +50,18 @@ export function bandNote(fan: Pick<PlatformResult['fan'][number], 'p5' | 'p50' |
   return 'Hai dải màu gần như trùng với đường giữa, vì số dư của các kịch bản chênh nhau rất ít.';
 }
 
-/** What is already taken off the money of a batch. The two crab types have a cost each; null is not entered. */
-export function costNote(meat: number | null, roe: number | null): string {
-  if (meat === null && roe === null) return 'Mức giữa, chưa trừ chi phí mỗi lô';
-  if (meat !== null && roe !== null) return 'Mức giữa, đã trừ chi phí mỗi lô';
-  return `Mức giữa, mới trừ chi phí của lô ${crab(meat === null ? 'roe' : 'meat')}`;
+/** The crab types that are opened but whose cost per batch is not entered. */
+export function missingCosts(roeShare: number, meat: number | null, roe: number | null): ProductId[] {
+  const missing: ProductId[] = [];
+  if (meat === null && roeShare < 1) missing.push('meat');
+  if (roe === null && roeShare > 0) missing.push('roe');
+  return missing;
+}
+
+/** What is taken off the money of a batch, and what not. */
+export function costNote(missing: readonly ProductId[]): string {
+  if (missing.length === 0) return 'Mức giữa, đã trừ chi phí mỗi lô';
+  return `Mức giữa, chưa trừ chi phí ${missing.length === 1 ? `của lô ${crab(missing[0])}` : 'mỗi lô'}`;
 }
 
 export function mixSentence(roeShare: number): string {
@@ -93,4 +103,4 @@ export function spreadReasons(portfolio: Spread[], marketShare: number): string[
 }
 
 const per100 = (share: number) => countInWords(share).replace(' trên 100 lô', '');
-const crab = (product: keyof typeof PRODUCT_NAME) => PRODUCT_NAME[product].toLocaleLowerCase('vi');
+const crab = (product: ProductId) => PRODUCT_NAME[product].toLocaleLowerCase('vi');

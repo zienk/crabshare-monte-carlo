@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   bandNote,
   costNote,
+  missingCosts,
   mixSentence,
   neededLead,
   neededSentence,
@@ -35,17 +36,26 @@ describe('the lines under the headline', () => {
   const RULE = 'Đủ nghĩa là sau 12 tháng, tiền CrabShare thu được bù hết chi phí trong 90 trên 100 kịch bản.';
 
   test.each([68, null])('say what enough means, and that the fixed cost is an example (needed: %s)', (neededBatches) => {
-    expect(neededLead({ neededBatches, medianPerBatch: 158_507 }, 10_000_000)).toBe(
+    expect(neededLead({ neededBatches, medianPerBatch: 158_507 }, 10_000_000, [])).toBe(
       `${RULE} Chi phí cố định 10 triệu mỗi tháng chỉ là số ví dụ, chưa phải chi phí thật.`,
     );
   });
 
   test('a fixed cost of one’s own is not called an example', () => {
-    expect(neededLead({ neededBatches: 14, medianPerBatch: 158_507 }, 2_000_000)).toBe(`${RULE} Chi phí cố định đang nhập là 2 triệu mỗi tháng.`);
+    expect(neededLead({ neededBatches: 14, medianPerBatch: 158_507 }, 2_000_000, [])).toBe(`${RULE} Chi phí cố định đang nhập là 2 triệu mỗi tháng.`);
+  });
+
+  test('a cost per batch that is not entered makes the count too low, and that is said', () => {
+    expect(neededLead({ neededBatches: 14, medianPerBatch: 158_507 }, 2_000_000, ['meat', 'roe'])).toMatch(
+      / Chưa tính chi phí mỗi lô, nên có thể cần nhiều lô hơn\.$/,
+    );
+    expect(neededLead({ neededBatches: 14, medianPerBatch: 158_507 }, 2_000_000, ['roe'])).toMatch(
+      / Chưa tính chi phí mỗi lô cua gạch, nên có thể cần nhiều lô hơn\.$/,
+    );
   });
 
   test('when more batches never help, they say what would', () => {
-    expect(neededLead({ neededBatches: null, medianPerBatch: -41_493 }, 10_000_000)).toBe(
+    expect(neededLead({ neededBatches: null, medianPerBatch: -41_493 }, 10_000_000, ['roe'])).toBe(
       'Phải giảm chi phí mỗi lô hoặc tăng phí nền tảng thì mở thêm lô mới có ích.',
     );
   });
@@ -84,12 +94,16 @@ describe('the note about the bands of the fan', () => {
 });
 
 test.each([
-  [null, null, 'Mức giữa, chưa trừ chi phí mỗi lô'],
-  [50_000, 0, 'Mức giữa, đã trừ chi phí mỗi lô'],
-  [50_000, null, 'Mức giữa, mới trừ chi phí của lô cua thịt'],
-  [null, 50_000, 'Mức giữa, mới trừ chi phí của lô cua gạch'],
-])('costs per batch of %s and %s: "%s"', (meat, roe, note) => {
-  expect(costNote(meat, roe)).toBe(note);
+  [0.5, null, null, ['meat', 'roe'], 'Mức giữa, chưa trừ chi phí mỗi lô'],
+  [0.5, 50_000, 0, [], 'Mức giữa, đã trừ chi phí mỗi lô'],
+  [0.5, 50_000, null, ['roe'], 'Mức giữa, chưa trừ chi phí của lô cua gạch'],
+  [0.5, null, 50_000, ['meat'], 'Mức giữa, chưa trừ chi phí của lô cua thịt'],
+  // A crab type that is not opened needs no cost.
+  [0, 50_000, null, [], 'Mức giữa, đã trừ chi phí mỗi lô'],
+  [1, 50_000, null, ['roe'], 'Mức giữa, chưa trừ chi phí của lô cua gạch'],
+] as const)('roe share %d, costs per batch of %s and %s: missing %j', (roeShare, meat, roe, missing, note) => {
+  expect(missingCosts(roeShare, meat, roe)).toEqual(missing);
+  expect(costNote(missing)).toBe(note);
 });
 
 test.each([

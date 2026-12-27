@@ -7,7 +7,7 @@ import { openPage } from '../../shell/routes';
 import { PLAN_META, toPercent } from '../../state/plan';
 import { defaultState } from '../../state/state';
 import { store, useApp } from '../../state/store';
-import { Button, NumberField } from '../../ui';
+import { Button, formatMoney, NumberField } from '../../ui';
 import { FieldGroup, PRODUCT_NAME } from '../shared';
 import { isExampleCost } from './words';
 
@@ -59,7 +59,10 @@ export function Panel({ issues }: { issues: Record<ProductId, Issue[]> }) {
         {field('roeShare')}
         <div>
           {field('fixedCostPerMonth')}
-          {isExampleCost(plan.fixedCostPerMonth) && <p className="mt-1.5 text-small text-muted">{PLAN_META.fixedCostPerMonth.note}</p>}
+          {/* Always one line, so the fields below stay in place while a cost is typed. */}
+          <p className="mt-1.5 text-small text-muted">
+            {isExampleCost(plan.fixedCostPerMonth) ? PLAN_META.fixedCostPerMonth.note : `Số ví dụ ban đầu: ${formatMoney(USUAL.plan.fixedCostPerMonth)}.`}
+          </p>
         </div>
         {PRODUCTS.map((product) => (
           <NumberField

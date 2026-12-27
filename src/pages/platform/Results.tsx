@@ -1,6 +1,6 @@
 import { ChartFrame, FanChart, LineChart, type FanPoint } from '../../charts';
 import type { PlatformPlan, PlatformResult } from '../../engine/platform';
-import type { ProductId, Scenario } from '../../engine/types';
+import type { ProductId } from '../../engine/types';
 import { DataTable, formatMoney, formatNumber, formatPer100, Section, Stat } from '../../ui';
 import { about, roughly, StatRow, toneOf } from '../shared';
 import { bandNote, costNote, isExampleCost, mixSentence, planSentence, spreadReasons, spreadSentence } from './words';
@@ -8,25 +8,22 @@ import { bandNote, costNote, isExampleCost, mixSentence, planSentence, spreadRea
 export interface ResultsProps {
   /** What the numbers were calculated from, which may be older than what the fields show. */
   plan: PlatformPlan;
-  scenarios: Record<ProductId, Scenario>;
   result: PlatformResult;
-  busy: boolean;
+  /** The crab types whose cost per batch is not in the numbers. */
+  missing: ProductId[];
 }
 
-/** A run takes seconds, so the figures above the charts also show that new ones are on their way. */
-export const dimmed = (busy: boolean) => `transition-opacity duration-150 ${busy ? 'opacity-55' : ''}`;
-
-export function Results({ plan, scenarios, result, busy }: ResultsProps) {
+export function Results({ plan, result, missing }: ResultsProps) {
   const { fan, portfolio, medianPerBatch, futures } = result;
   const yearEnd = fan[fan.length - 1].p50;
   return (
     <div className="@container">
-      <StatRow className={`mt-8 ${dimmed(busy)}`}>
+      <StatRow className="mt-8">
         <Stat
           label="CrabShare giữ lại từ mỗi lô"
           value={medianPerBatch < 0 ? roughly(medianPerBatch) : formatMoney(about(medianPerBatch))}
           tone={medianPerBatch < 0 ? 'loss' : undefined}
-          note={costNote(scenarios.meat.platformCostPerBatch, scenarios.roe.platformCostPerBatch)}
+          note={costNote(missing)}
         />
         <Stat
           label="Chi phí cố định mỗi tháng"
@@ -46,10 +43,10 @@ export function Results({ plan, scenarios, result, busy }: ResultsProps) {
           title={planSentence(plan.batchesPerMonth, result.endsPositive)}
           note="Mỗi kịch bản là một năm với giá, tỷ lệ sống và sự cố ngẫu nhiên."
         >
-          <ChartFrame title="Số dư của CrabShare qua 12 tháng" titleHidden fileName="so-du-crabshare" busy={busy} table={<FanTable fan={fan} />}>
+          <ChartFrame title="Số dư của CrabShare qua 12 tháng" titleHidden fileName="so-du-crabshare" table={<FanTable fan={fan} />}>
             {/* The zero line is named in the axis title: beside the line, the name runs into the title or the curve. */}
             <FanChart points={fan} yLabel="Số dư của CrabShare (0 là hòa vốn)" zeroLabel="" />
-            <div className="mt-3 max-w-[68ch] space-y-1 text-small text-pretty text-muted">
+            <div className="mt-3 max-w-[68ch] space-y-1 text-small text-muted">
               <p>{bandNote(fan)}</p>
               <p>Tiền thu và chi phí của mỗi lô được tính vào tháng sau khi mở lô, nên các lô mở ở tháng 12 chưa có trong hình.</p>
               <p>Hình này coi các tháng không liên quan nhau. Ngoài thực tế, giá thấp có thể kéo dài nhiều tháng.</p>
@@ -62,7 +59,6 @@ export function Results({ plan, scenarios, result, busy }: ResultsProps) {
             title="Khả năng lỗ của một nhà đầu tư khi chia vốn ra nhiều lô"
             titleHidden
             fileName="chia-von"
-            busy={busy}
             table={<SpreadTable portfolio={portfolio} months={futures * fan.length} />}
           >
             <LineChart
@@ -74,7 +70,7 @@ export function Results({ plan, scenarios, result, busy }: ResultsProps) {
               // From zero, and never closer than to 50: a small change must not look like a large one.
               yDomain={[0, portfolio.some(({ loss }) => loss > 0.5) ? 1 : 0.5]}
             />
-            <div className="mt-3 max-w-[68ch] space-y-1 text-pretty">
+            <div className="mt-3 max-w-[68ch] space-y-1">
               {spreadReasons(portfolio, plan.marketShare).map((reason) => (
                 <p key={reason}>{reason}</p>
               ))}
@@ -91,12 +87,12 @@ function FanTable({ fan }: { fan: FanPoint[] }) {
     key,
     label,
     numeric: true,
-    render: (row: FanPoint) => formatMoney(about(row[key]), { sign: true }),
+    render: (row: FanPoint) => formatNumber(row[key] / 1_000_000, 2, { sign: true, fixed: true }),
   });
   return (
     <DataTable
-      caption="Số dư của CrabShare cuối mỗi tháng. P5: 5 trên 100 kịch bản thấp hơn mức này. P95: 5 trên 100 kịch bản cao hơn."
-      columns={[{ key: 'month', label: 'Tháng' }, money('p5', 'P5'), money('p25', 'P25'), money('p50', 'Mức giữa'), money('p75', 'P75'), money('p95', 'P95')]}
+      caption="Số dư của CrabShare cuối mỗi tháng, triệu đồng. P5: 5 trên 100 kịch bản thấp hơn mức này. P95: 5 trên 100 kịch bản cao hơn."
+      columns={[{ key: 'month', label: 'Tháng' }, money('p50', 'Mức giữa'), money('p5', 'P5'), money('p25', 'P25'), money('p75', 'P75'), money('p95', 'P95')]}
       rows={fan}
       rowKey={({ month }) => month}
     />
@@ -105,10 +101,10 @@ function FanTable({ fan }: { fan: FanPoint[] }) {
 
 function SpreadTable({ portfolio, months }: { portfolio: PlatformResult['portfolio']; months: number }) {
   // The engine gives the result for each đồng put in.
-  const perHundred = (share: number) => `${formatNumber(100 * share, 1, { sign: true, fixed: true })} đ`;
+  const perHundred = (share: number) => formatNumber(100 * share, 1, { sign: true, fixed: true });
   return (
     <DataTable
-      caption={`Lời lỗ của một nhà đầu tư trên mỗi 100 đ góp vào, tính trên ${formatNumber(months)} tháng mô phỏng. P5: 5 trên 100 lần thấp hơn mức này.`}
+      caption={`Lời lỗ của một nhà đầu tư, tính bằng đồng trên mỗi 100 đ góp vào, qua ${formatNumber(months)} tháng mô phỏng. P5: 5 trên 100 lần thấp hơn mức này.`}
       columns={[
         { key: 'batches', label: 'Số lô' },
         {

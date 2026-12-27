@@ -4,16 +4,20 @@ import { useSimulation } from '../../state/useSimulation';
 import { Button, Disclaimer, Notice, PageHeader } from '../../ui';
 import { TwoZone } from '../shared';
 import { Panel } from './Panel';
-import { dimmed, Results } from './Results';
-import { neededLead, neededSentence } from './words';
+import { Results } from './Results';
+import { missingCosts, neededLead, neededSentence } from './words';
 
 export default function PlatformPage() {
   const { state, valid, planIssues, invalid } = useApp();
   const { scenarios, plan, seed } = valid;
   const { meat, roe } = scenarios;
-  // The plan and scenarios travel with their result: while a new one is running, everything shown belongs to the old one.
+  // The plan and what it leaves out travel with their result: while a new one is running, everything shown belongs to the old one.
   const { data, status, error, retry } = useSimulation(
-    async (client, signal) => ({ plan, scenarios: { meat, roe }, result: await client.platform(meat, roe, plan, seed, signal) }),
+    async (client, signal) => ({
+      plan,
+      missing: missingCosts(plan.roeShare, meat.platformCostPerBatch, roe.platformCostPerBatch),
+      result: await client.platform(meat, roe, plan, seed, signal),
+    }),
     [meat, roe, plan, seed],
   );
   // `issues` of the app are those of the crab type in view on the other pages; this one uses both.
@@ -29,23 +33,24 @@ export default function PlatformPage() {
           </Notice>
         </div>
       )}
-      <div className={dimmed(busy)} aria-busy={busy}>
+      {/* A run takes seconds, so everything that belongs to the old one is dimmed, not only the charts. */}
+      <div className={`text-pretty transition-opacity duration-150 ${busy ? 'opacity-55' : ''}`} aria-busy={busy}>
         <PageHeader
           title={data ? neededSentence(data.result) : error ? 'Chưa có kết quả' : 'Đang tính…'}
-          lead={data ? neededLead(data.result, data.plan.fixedCostPerMonth) : 'CrabShare cần mở bao nhiêu lô mỗi tháng để đủ trả chi phí của mình?'}
+          lead={data ? neededLead(data.result, data.plan.fixedCostPerMonth, data.missing) : 'CrabShare cần mở bao nhiêu lô mỗi tháng để đủ trả chi phí của mình?'}
         />
+        {data ? (
+          <>
+            <Results {...data} />
+            <div className="mt-10">
+              <Disclaimer />
+            </div>
+          </>
+        ) : (
+          // As tall as the results at least, so the scrollbar does not come in with them and narrow the page.
+          <div className="h-[150vh]" />
+        )}
       </div>
-      {data ? (
-        <>
-          <Results {...data} busy={busy} />
-          <div className="mt-10">
-            <Disclaimer />
-          </div>
-        </>
-      ) : (
-        // As tall as the results at least, so the scrollbar does not come in with them and narrow the page.
-        <div className="h-[150vh]" />
-      )}
     </TwoZone>
   );
 }
