@@ -154,7 +154,9 @@ describe('assembleLot', () => {
     for (const r of [meatLot, roeLot]) {
       for (const party of PARTIES) {
         const below = quantileDots(r.sorted[party], 100).filter((d) => d < 0).length;
-        expect(below).toBe(Math.round(100 * r.parties[party].loss));
+        // Not Math.round(100 * loss): 100 × 0.145 is 14.499999999999998.
+        const losses = r.sorted[party].filter((v) => v < 0).length;
+        expect(below).toBe(Math.round((100 * losses) / r.runs));
       }
     }
   });

@@ -8,6 +8,7 @@ import {
   platformRng,
   PORTFOLIO_SIZES,
   runPlatformChunk,
+  validatePlan,
   type PlatformChunk,
   type PlatformPlan,
 } from '../../src/engine/platform';
@@ -268,4 +269,21 @@ describe('assemblePlatform', () => {
     const { portfolio } = assemblePlatform(plan, [steady(1, 2)]);
     expect(portfolio[3]).toEqual({ batches: 5, loss: 1, p5: -0.05, p50: -0.05 });
   });
+});
+
+test('a plan outside its limits is refused with a message for its field', () => {
+  const bad: [Partial<PlatformPlan>, string][] = [
+    [{ batchesPerMonth: 101 }, 'plan.batchesPerMonth'],
+    [{ batchesPerMonth: 20.5 }, 'plan.batchesPerMonth'],
+    [{ batchesPerMonth: 0 }, 'plan.batchesPerMonth'],
+    [{ fixedCostPerMonth: Number.NaN }, 'plan.fixedCostPerMonth'],
+    [{ roeShare: 1.2 }, 'plan.roeShare'],
+    [{ diseaseShare: -0.1 }, 'plan.diseaseShare'],
+  ];
+  expect(validatePlan(plan)).toEqual([]);
+  for (const [edit, path] of bad) {
+    const wrong = { ...plan, ...edit };
+    expect(validatePlan(wrong).map((issue) => issue.path)).toEqual([path]);
+    expect(() => assemblePlatform(wrong, [])).toThrow(RangeError);
+  }
 });

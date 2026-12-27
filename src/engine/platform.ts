@@ -4,6 +4,10 @@ import { DRAW, drawBatch, makeSampler, modeInputs } from './draws';
 import { Rng } from './rng';
 import { quantile, shareBelow } from './stats';
 import type { Scenario } from './types';
+import type { Issue } from './validate';
+
+// A chunk's random numbers depend on its size, so every caller must cut the futures the same way.
+export const FUTURES_PER_CHUNK = 100;
 
 export interface PlatformPlan {
   batchesPerMonth: number; // 1 to 100
@@ -12,6 +16,26 @@ export interface PlatformPlan {
   marketShare: number; // part of the variance of z for the sale price that a month's batches share
   diseaseShare: number; // the same for mass death
 }
+
+// Paths such as 'plan.batchesPerMonth'; each message says how to fix the number.
+export function validatePlan(plan: PlatformPlan): Issue[] {
+  const issues: Issue[] = [];
+  const check = (key: keyof PlatformPlan, ok: boolean, message: string) => {
+    if (!ok) issues.push({ path: `plan.${key}`, message });
+  };
+  const { batchesPerMonth: batches, fixedCostPerMonth: cost } = plan;
+  check('batchesPerMonth', Number.isInteger(batches) && batches >= 1 && batches <= MAX_BATCHES, 'Nhập số nguyên từ 1 đến 100.');
+  check('fixedCostPerMonth', cost >= 0 && cost <= 1e10, 'Nhập từ 0 đến 10.000.000.000 đồng.');
+  for (const key of ['roeShare', 'marketShare', 'diseaseShare'] as const) {
+    check(key, plan[key] >= 0 && plan[key] <= 1, 'Nhập từ 0 đến 100%.');
+  }
+  return issues;
+}
+
+const requireValid = (plan: PlatformPlan) => {
+  const [issue] = validatePlan(plan);
+  if (issue) throw new RangeError(`${issue.path}: ${issue.message}`);
+};
 
 export interface PlatformChunk {
   futures: number;
@@ -22,7 +46,7 @@ export interface PlatformChunk {
 
 export interface PlatformResult {
   futures: number;
-  neededBatches: number | null; // null = more than 100
+  neededBatches: number | null; // null = more than 100, or never when medianPerBatch is not above 0
   fan: { month: number; p5: number; p25: number; p50: number; p75: number; p95: number }[];
   endsPositive: number; // share of futures whose balance after 12 months is not below 0
   portfolio: { batches: number; loss: number; p5: number; p50: number }[];
@@ -72,6 +96,7 @@ export function runPlatformChunk(
   chunk: number,
   futures: number,
 ): PlatformChunk {
+  requireValid(plan);
   const rng = platformRng(seed, chunk);
   const model = (s: Scenario) => ({ sample: makeSampler(s), evaluate: makeEvaluator(s), inputs: modeInputs(s) });
   const meatModel = model(meat);
@@ -102,6 +127,7 @@ export function runPlatformChunk(
 }
 
 export function assemblePlatform(plan: PlatformPlan, chunks: PlatformChunk[]): PlatformResult {
+  requireValid(plan);
   const futures = chunks.reduce((n, c) => n + c.futures, 0);
 
   // Each future's balance after `month` months with `batches` batches opened every month. A batch is
