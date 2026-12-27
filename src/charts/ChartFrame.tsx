@@ -1,5 +1,5 @@
 import { DownloadSimple, Table } from '@phosphor-icons/react';
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../ui/Button';
 import { chartToPng, savePng } from './exportPng';
 
@@ -18,14 +18,26 @@ export interface ChartFrameProps {
   children: ReactNode;
 }
 
+const chartIn = (element: HTMLElement | null) => element?.querySelector<SVGSVGElement>('svg[data-chart]') ?? null;
+
 export function ChartFrame({ title, titleHidden = false, note, fileName, table, busy = false, children }: ChartFrameProps) {
   const id = useId();
   const body = useRef<HTMLDivElement>(null);
   const [showsTable, setShowsTable] = useState(false);
+  const [hasChart, setHasChart] = useState(false);
   const [saving, setSaving] = useState<'idle' | 'working' | 'failed'>('idle');
 
+  useEffect(() => {
+    // The chart draws itself once it knows its width, and may later give way to a sentence, without this frame rendering again.
+    const look = () => setHasChart(chartIn(body.current) !== null);
+    look();
+    const observer = new MutationObserver(look);
+    observer.observe(body.current!, { childList: true, subtree: true, attributeFilter: ['data-chart'] });
+    return () => observer.disconnect();
+  }, []);
+
   const save = async () => {
-    const chart = body.current?.querySelector<SVGSVGElement>('svg[data-chart]');
+    const chart = chartIn(body.current);
     if (!chart) return;
     setSaving('working');
     try {
@@ -58,7 +70,7 @@ export function ChartFrame({ title, titleHidden = false, note, fileName, table, 
             {showsTable ? 'Ẩn bảng số' : 'Xem bảng số'}
           </Button>
         )}
-        <Button kind="quiet" icon={DownloadSimple} disabled={saving === 'working'} onClick={save}>
+        <Button kind="quiet" icon={DownloadSimple} disabled={!hasChart || saving === 'working'} onClick={save}>
           Tải hình
         </Button>
         {saving === 'failed' && (

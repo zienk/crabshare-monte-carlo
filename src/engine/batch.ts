@@ -28,7 +28,7 @@ const roundPct = (amount: number, pct: number) => Math.floor((floorPct(2 * amoun
 const rest = (pct: number) => Math.round((100 - pct) * 1e10) / 1e10;
 
 // InputWeightBrackets: the representative weight that the budget uses, in grams.
-function budgetWeightG(typicalG: number): number {
+export function budgetWeightG(typicalG: number): number {
   if (typicalG < 125) return 113;
   if (typicalG < 150) return 138;
   if (typicalG < 200) return 175;

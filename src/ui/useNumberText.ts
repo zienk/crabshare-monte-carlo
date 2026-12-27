@@ -1,7 +1,5 @@
 import { createContext, useContext, useEffect, useState, type InputHTMLAttributes } from 'react';
-import { formatInput, parseNumber, stepNumber } from './number';
-
-export const NOT_A_NUMBER = 'Nhập một số, ví dụ 350.000';
+import { formatInput, notANumber, parseNumber, stepNumber, type NumberLimits } from './number';
 
 /** How long typing has to pause before a new message appears, so "0," on the way to "0,55" does not flash one. */
 const SETTLE_MS = 400;
@@ -19,7 +17,7 @@ export const UnreadableFields = createContext<(change: 1 | -1) => void>(() => {}
 interface NumberTextOptions {
   value: number | null;
   onChange(value: number | null): void;
-  limits: { min: number; max: number; step: number };
+  limits: NumberLimits;
   /** Empty text means null instead of a mistake. */
   optional?: boolean;
   /** A message from validation, shown once the text itself is readable. */
@@ -48,7 +46,7 @@ export function useNumberText({ value, onChange, limits, optional = false, issue
 
   const [focused, setFocused] = useState(false);
   const [settled, setSettled] = useState(true);
-  const problem = isReadable(text) ? issue : NOT_A_NUMBER;
+  const problem = isReadable(text) ? issue : notANumber(value, limits);
   useEffect(() => {
     if (!problem) setSettled(false);
     else if (!focused) setSettled(true);

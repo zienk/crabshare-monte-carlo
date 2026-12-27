@@ -73,6 +73,7 @@ export function FanChart({ points, xLabel = 'Tháng', yLabel = 'Số dư', zeroL
       scale={scale}
       width={width}
       height={height}
+      empty={points.length === 0}
       label={summary}
       keys={cursor.keys}
       onLeave={() => cursor.setIndex(null)}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { formatInput, parseNumber, stepNumber } from '../../src/ui/number';
+import { formatInput, notANumber, parseNumber, stepNumber } from '../../src/ui/number';
 
 describe('parseNumber', () => {
   test.each([
@@ -57,5 +57,22 @@ describe('stepNumber', () => {
   test('stops at the limits', () => {
     expect(stepNumber(100, 1, field)).toBe(100);
     expect(stepNumber(0, -1, field)).toBe(0);
+  });
+});
+
+describe('notANumber', () => {
+  const percent = { min: 0, max: 100, step: 1 };
+
+  test('gives the last good number of the field as the example', () => {
+    expect(notANumber(85, percent)).toBe('Nhập một số, ví dụ 85');
+    expect(notANumber(350_000, { min: 1_000, max: 5_000_000, step: 10_000 })).toBe('Nhập một số, ví dụ 350.000');
+    expect(notANumber(0.55, { min: 0, max: 10, step: 0.01 })).toBe('Nhập một số, ví dụ 0,55');
+  });
+
+  test('an empty, zero or out-of-range field gets a round number from its own range', () => {
+    expect(notANumber(null, { min: 0, max: 100_000, step: 50 })).toBe('Nhập một số, ví dụ 500');
+    expect(notANumber(0, percent)).toBe('Nhập một số, ví dụ 10');
+    expect(notANumber(400, percent)).toBe('Nhập một số, ví dụ 10');
+    expect(notANumber(null, { min: 1, max: 5, step: 1 })).toBe('Nhập một số, ví dụ 5');
   });
 });
