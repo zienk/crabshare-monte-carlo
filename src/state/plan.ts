@@ -1,13 +1,11 @@
 import type { FieldMeta } from '../engine/defaults';
-import { vi } from '../engine/format';
 import type { PlatformPlan } from '../engine/platform';
-import type { Issue } from '../engine/validate';
 
 const ASSUMED: Pick<FieldMeta, 'provenance' | 'sources'> = { provenance: 'assumption', sources: [] };
 const SHARE = { ...ASSUMED, unit: '%', min: 0, max: 100, step: 5 };
 
 /**
- * The fields of the platform plan. The three shares run from 0 to 1 in the state and from 0 to 100
+ * The fields of the platform plan, with the limits of `validatePlan` in the engine. The three shares run from 0 to 1 in the state and from 0 to 100
  * on screen: show `toPercent(plan.roeShare)`, store `typed / 100`.
  */
 export const PLAN_META: Record<keyof PlatformPlan, FieldMeta> = {
@@ -58,20 +56,3 @@ export const PLAN_META: Record<keyof PlatformPlan, FieldMeta> = {
 
 /** 0.55 → 55, without the tail of digits that 0.55 × 100 has. */
 export const toPercent = (share: number): number => Number((share * 100).toFixed(6));
-
-/** Paths look like "plan.batchesPerMonth". */
-export function validatePlan(plan: PlatformPlan): Issue[] {
-  const shown: PlatformPlan = {
-    ...plan,
-    roeShare: toPercent(plan.roeShare),
-    marketShare: toPercent(plan.marketShare),
-    diseaseShare: toPercent(plan.diseaseShare),
-  };
-  return (Object.keys(PLAN_META) as (keyof PlatformPlan)[]).flatMap((key) => {
-    const { min, max } = PLAN_META[key];
-    const whole = key === 'batchesPerMonth';
-    const value = shown[key];
-    if (value >= min && value <= max && (!whole || Number.isInteger(value))) return [];
-    return [{ path: `plan.${key}`, message: `Hãy nhập số${whole ? ' nguyên' : ''} từ ${vi(min)} đến ${vi(max)}.` }];
-  });
-}

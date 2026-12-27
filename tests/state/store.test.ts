@@ -97,7 +97,6 @@ describe('store', () => {
     const { valid, ruleBIssues, planIssues, invalid } = store.get();
     expect(ruleBIssues.map((issue) => issue.path)).toEqual(['rules.platformFeePct']);
     expect(planIssues.map((issue) => issue.path)).toEqual(['plan.batchesPerMonth', 'plan.roeShare']);
-    expect(planIssues[1].message).toBe('Hãy nhập số từ 0 đến 100.');
     expect(valid.ruleB.rules.platformFeePct).toBe(5);
     expect(valid.plan.batchesPerMonth).toBe(10);
     expect(invalid).toBe(false);

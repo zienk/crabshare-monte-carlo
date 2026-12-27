@@ -1,7 +1,8 @@
 import { INPUT_META, PARAM_META, RULE_META } from '../engine/defaults';
+import { validatePlan } from '../engine/platform';
 import type { ProductId } from '../engine/types';
 import { validateScenario, type Issue } from '../engine/validate';
-import { PLAN_META, validatePlan } from './plan';
+import { PLAN_META } from './plan';
 import { defaultState, RUNS, validateRuleSet, validateSeed, type AppState } from './state';
 
 const APP = 'crabshare-monte-carlo';

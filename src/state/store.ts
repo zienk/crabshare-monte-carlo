@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
+import { validatePlan } from '../engine/platform';
 import type { Scenario } from '../engine/types';
 import { validateScenario, type Issue } from '../engine/validate';
 import { browserStorage, loadState, saveState, type SavePlace } from './persist';
-import { validatePlan } from './plan';
 import { defaultState, validateRuleSet, type AppState } from './state';
 
 export { defaultState, type AppState } from './state';

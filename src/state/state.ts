@@ -1,6 +1,7 @@
 import { DEFAULT_RULES, defaultScenario } from '../engine/defaults';
 import { vi } from '../engine/format';
 import type { PlatformPlan } from '../engine/platform';
+import { MAX_SEED } from '../engine/simulate';
 import type { ProductId, Rules, Scenario } from '../engine/types';
 import { validateScenario, type Issue } from '../engine/validate';
 
@@ -39,9 +40,6 @@ export function defaultState(): AppState {
 export function validateRuleSet({ rules, preorderPct }: RuleSet): Issue[] {
   return validateScenario({ ...defaultScenario('roe'), rules, preorderPct });
 }
-
-/** The random stream uses 32 bits, so larger seeds would repeat smaller ones. */
-export const MAX_SEED = 2_147_483_647;
 
 export function validateSeed(seed: number): Issue[] {
   if (Number.isInteger(seed) && seed >= 0 && seed <= MAX_SEED) return [];
