@@ -15,6 +15,7 @@
 - Money is integer đồng. `round` = half away from zero. Weights are grams.
 - Every formula comes from spec section 3. If a formula seems wrong, stop and report; do not change it.
 - `src/engine` and `src/worker` never import from React, `src/ui`, `src/charts`, `src/pages` or `src/state`.
+- The tool tests whether the model holds up; it never argues for success (spec section 1). Show the rules in force first, name bad results plainly, then causes and options. Never tune a default or a yardstick to a result.
 - No network calls at runtime. No analytics. Fonts are bundled from npm packages.
 - Same scenario and seed give the same result for any worker count.
 - Every random number of a batch is drawn in the fixed order of `DRAW`, used or not.
@@ -62,7 +63,7 @@ e2e/                      Playwright tests
 
 ## Work split
 
-Tasks 1–5 are a chain (engine). Task P runs beside them because it may not read the TypeScript. Task 6 builds the shell and shared parts every page uses. Tasks 7–10 are one page each, in separate folders, so they run at the same time in separate git worktrees. Task 11 joins everything.
+Order: 1, 2, 3, 4, 12, 5, 6, then 7, 8, 9, 10 and 13 side by side, then 14, then 11. Tasks 1–5 and 12 are a chain (engine). Task P runs beside them because it may not read the TypeScript. Task 6 builds the shell and shared parts every page uses. Tasks 7–10 are one page each, in separate folders, so they run at the same time in separate git worktrees. Task 11 joins everything.
 
 ---
 
@@ -221,7 +222,7 @@ export interface BlockResult { block: number; n: number; investor: Float64Array;
 export const FLAG = { MASS_DEATH: 1, LIQUIDATED: 2, DEPLETED: 4, SHORTAGE: 8, BUYER_DEFAULT: 16 };
 export function runBlock(s: Scenario, seed: number, block: number, n: number, keepDraws: boolean): BlockResult;
 // stats.ts
-export interface PartySummary { loss: number; se: number; mean: number; p5: number; p25: number; p50: number; p75: number; p95: number; cvar5: number }
+export interface PartySummary { loss: number; se: number; mean: number; seMean: number /* sample standard deviation / √n */; p5: number; p25: number; p50: number; p75: number; p95: number; cvar5: number }
 export function summarize(sorted: Float64Array): PartySummary; // quantiles by linear interpolation (type 7); cvar5 = mean of the lowest ceil(5%) values
 export function shareBelow(sorted: Float64Array, x: number): number; // strictly below
 export function quantileDots(sorted: Float64Array, count: number): number[]; // quantiles at (i+0.5)/count
@@ -232,7 +233,7 @@ export const DRIVER_RUNS = 20_000;
 export function driverScenario(s: Scenario): Scenario; // same scenario with both correlations 0 (spec section 4)
 export interface Driver { key: UncertainKey | 'massDeath' | 'buyerDefault'; rho: number; lossLow: number; lossHigh: number; constant: boolean } // for the two events: Low = did not happen, High = happened; constant when it never or always happens
 export function computeDrivers(s: Scenario, blocks: BlockResult[]): Record<Party, Driver[]>; // ranks on the normal draws, which order like the unrounded values; sorted by |rho|
-export interface LotResult { runs: number; seed: number; parties: Record<Party, PartySummary>; sorted: Record<Party, Float64Array>; medianCapital: number; per100: { massDeath: number; liquidated: number; depleted: number; shortage: number }; meanShortageWhenShort: number; tiers: { none: number; half: number; full: number }; drivers: Record<Party, Driver[]>; convergence: ConvergencePoint[]; breakEven: BreakEven }
+export interface LotResult { runs: number; seed: number; parties: Record<Party, PartySummary>; sorted: Record<Party, Float64Array>; total: PartySummary /* investor + farmer + platform of each batch, spec 10.2 */; totalSorted: Float64Array; medianCapital: number; per100: { massDeath: number; liquidated: number; depleted: number; shortage: number }; meanShortageWhenShort: number; tiers: { none: number; half: number; full: number }; drivers: Record<Party, Driver[]>; convergence: ConvergencePoint[]; breakEven: BreakEven }
 export function assembleLot(s: Scenario, seed: number, blocks: BlockResult[], driverBlocks: BlockResult[]): LotResult; // blocks in any order; driverBlocks from driverScenario(s), same seed, blocks 0 and 1
 export interface BreakEven { sellPrice: number | null; survivalPct: number | null } // null when no value inside the bounds breaks even
 export function breakEven(s: Scenario): BreakEven;
@@ -258,6 +259,7 @@ export function assemblePlatform(plan: PlatformPlan, chunks: PlatformChunk[]): P
 - [ ] **Step 3: Failing tests, analyses:** with every input fixed all drivers are `constant` with `rho` 0; `sellPrice` is the strongest driver for the investor in the default roe scenario; `buyPrice` raises the investor's loss (rho < 0, `lossHigh > lossLow`) in both default scenarios even though the main run correlates it with the sale price; `massDeath` compares batches without and with the event; at `breakEven.sellPrice` the mode batch's investor result is within 1% of capital of zero, and is negative 5% below it; impossible break-even returns null; comparing a scenario with itself gives zero difference, `better` 0, `worse` 0; raising `baseSharePct` never helps the investor and never hurts the farmer in any single batch; sweep has 11 increasing x values and investor loss does not rise with sell price.
 - [ ] **Step 4: Failing tests, platform:** the marginal event share stays 5% ± 0.5 with `diseaseShare` 0.3; the correlation of sell-price z between two batches of one month is 0.5 ± 0.03, between months 0 ± 0.03; needed batches rise with fixed cost; zero fixed cost needs 1 batch; a huge cost gives null; the balance after month 1 is exactly minus the fixed cost, because a batch's fee arrives the month after it opens; the loss share of a 50-batch portfolio is below that of 1 batch for roe; the same plan and seed repeat exactly for any chunk order.
 - [ ] **Step 5:** Implement. Platform draws use a seed offset so they never reuse a lot stream; each month draws two shared normals (market, disease), then each batch draws its product by one uniform and its 15 slots, with `z = √share·shared + √(1−share)·own` for slots SELL and MASS_DEATH. A portfolio of k batches takes the first k batches of a month with equal money in each. A portfolio's return is the mean of `investor / capital` over its batches. The balance after month m is the fees of batches opened in months 1 to m−1 minus m fixed costs.
+- [ ] **Step 5b:** `settle()` throws when revenue, cost, fee or a capital is not a safe integer (test: 10.5 and NaN), so a missed rounding cannot pass unnoticed. Test that `total` uses the three results of the same batch: with rules `platformFeePct` 5 and `baseSharePct` 30, `totalSorted` equals the one under default rules, element by element.
 - [ ] **Step 6:** `npm test`; add `tests/engine/perf.test.ts` asserting 100,000 lot runs plus assembly under 1,500 ms on one thread. Commit `feat: simulate batches and analyse risk per party`.
 
 ### Task P: Independent Python model (runs beside Tasks 1–4)
@@ -381,3 +383,57 @@ formatMoney(v: number, opts?: { sign?: boolean }): string; formatPer100(p: numbe
 - [ ] **Step 2:** Measure in the browser: changing one input at 100,000 runs shows the new result within 500 ms on this machine; 1,000,000 runs keep the page responsive.
 - [ ] **Step 3:** README in Vietnamese, short: what it answers, one screenshot, how to run (`npm install`, `npm run dev`), how it was checked, limits. Regenerating fixtures goes in `tools/*/README.md`.
 - [ ] **Step 4:** `npm test`, `npm run build`, `npm run e2e` all pass. Commit `docs: add README and whole-app checks`.
+
+---
+
+### Task 12: Viability analysis (spec 10; runs after Task 4 and before Task 5)
+
+**Files:**
+- Create: `src/engine/viability.ts`
+- Test: `tests/engine/viability.test.ts`
+
+**Interfaces:**
+- Consumes: `runBlock`, `summarize`, `PartySummary`, `Party`, `Scenario`, `makeEvaluator`, `INPUT_META`.
+- Produces:
+
+```ts
+export type Verdict = 'ok' | 'shaky' | 'bad' | 'unclear' | 'missing';
+export function verdictOf(p: PartySummary): Verdict;                       // spec 10.1; 'unclear' first: |mean| ≤ 2·seMean
+export function verdicts(s: Scenario, r: { parties: Record<Party, PartySummary> }): Record<Party, Verdict>; // platform is 'missing' while platformCostPerBatch is null
+export function allowancePerCrabDay(s: Scenario): number;                  // budgetG/1000 × feedPctPerDay% × feedPricePerKg + utilPerCrabDay
+export function withRules(s: Scenario, allowance: number, sharePct: number): Scenario | null; // changes utilPerCrabDay and baseSharePct only; null when utilPerCrabDay would be negative
+export const GRID_ALLOWANCES: number[]; // 500..1700 step 100
+export const GRID_SHARES: number[];     // 10,15,20,25,30
+export interface GridCell { allowance: number; sharePct: number; loss: Record<Party, number>; median: Record<Party, number>; mean: Record<Party, number>; worst: number /* max of investor and farmer loss */ }
+export function gridCell(s: Scenario, allowance: number, sharePct: number, seed: number, n: number): GridCell | null;
+export function fairestCell(s: Scenario, cells: GridCell[]): GridCell;     // lowest worst; ties: smallest |allowance − current|, then smallest |share − current|
+export type NeedKey = 'sellPrice' | 'buyPrice' | 'survivalPct' | 'runningCost';
+export interface Need { key: NeedKey; current: number /* typical value */; needed: number | null; }
+export function neededLevel(s: Scenario, key: NeedKey, seed: number, n: number): Need; // mean total = 0, bisection on common random numbers
+export type StressId = 'price' | 'disease' | 'cost' | 'all';
+export function stressScenario(s: Scenario, id: StressId): Scenario;
+```
+
+- [ ] **Step 1: Failing tests, verdict:** table of hand-made summaries for each row of spec 10.1, including exactly 0.5 loss, and mean 1,000 with seMean 600 → 'unclear'. Default scenarios with 100k runs: roe farmer 'bad', roe investor 'ok', meat investor 'bad' (expected from the independent Python model: means −0.29 million and losses 54%).
+- [ ] **Step 2: Failing tests, conservation:** for fee, share, threshold, low tier, middle factor, feed percent, feed price and utility norm, each changed alone with no liquidation, `investor + farmer + platform` of every harvested batch among 5,000 common draws is unchanged to the đồng. Include batches whose loss passes the capital (sell price 1,000 đ/kg).
+- [ ] **Step 3: Failing tests, grid:** `allowancePerCrabDay` of both default scenarios is 704.375; `withRules(s, 300, 20)` is null; the investor's loss never falls and the farmer's never rises as the allowance goes up; `fairestCell` picks by the stated ties; the cell for the current rules equals a plain run of the same batches.
+- [ ] **Step 4: Failing tests, needs and stress:** at the needed sell price the mean total is within 1,000 đ of 0, and 5% below it is negative; an unreachable need is null; `runningCost` splits the level over feed and utilities in the ratio of their typical values; stress scales all three price values by 0.8, sets mass death to 20, scales both running costs by 1.3, and 'all' does all three; results stay inside `validateScenario`.
+- [ ] **Step 5:** Implement. A level fixes low = mode = high. `npm test`, `npm run build`. Commit `feat: judge viability and search for fairer rules`.
+
+### Task 13: Page "Có ổn không" (spec 10)
+
+**Files:** Create `src/pages/viability/*`. Modify: tab list in the shell (one line). Test: `e2e/viability.spec.ts`.
+
+**Interfaces:** Consumes the client calls of Task 5 for viability, `ChartFrame`, `DataTable`, controls of Task 6.
+
+- [ ] **Step 1: Failing browser tests:** the page shows the verdict for the rules in force before any suggestion; the farmer's verdict in the default roe scenario is "Không ổn"; CrabShare shows "Chưa đủ số để kết luận"; changing the farmer share leaves the total-money figure unchanged; the grid marks the rules in force; the recheck with another seed is shown beside the first figure; "So sánh với quy tắc đang dùng" opens the comparison page with that rule set as B.
+- [ ] **Step 2:** Build the three parts in order: "Hiện tại có ổn không", "Vì sao", "Cải thiện được gì", then "Thử tình huống xấu". The grid is a heat map with one hue, both loss numbers in each cell, keyboard focus per cell and a table view. The current numbers stay in view while a suggestion is open.
+- [ ] **Step 3:** Screenshots at 1366, 1920 and 390 wide, look, fix. `npm test`, `npm run build`, `npm run e2e`. Commit `feat: add viability page`.
+
+### Task 14: Presenter mode (spec 11) and defence guide
+
+**Files:** Create `src/pages/present/*`, `fixtures/demo-results.json`, `tools/demo-fixture` script, `docs/bao-ve.md`. Test: `e2e/present.spec.ts`.
+
+- [ ] **Step 1: Failing browser tests:** ArrowRight, Space and PageDown go forward, ArrowLeft and PageUp back, digits jump, Esc leaves to the last page; edits in the saved scenario do not change any figure here; the figures equal those of a default run on the page "Một lô cua"; with the worker blocked the page shows the saved results and says "Kết quả đã lưu"; text is at least 24 px at 1366 × 768 and nothing scrolls at 1366 × 768 or 1920 × 1080.
+- [ ] **Step 2:** Screens in the order of spec 11, one idea each, every figure from the engine. The only animation is boxes filling the rack on the results screen, off with reduced motion.
+- [ ] **Step 3:** Screenshots of every screen at 1366 × 768 and 1920 × 1080, look, fix. Commit `feat: add presenter mode`.
