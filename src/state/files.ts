@@ -1,4 +1,4 @@
-import { INPUT_META, PARAM_META, RULE_META } from '../engine/defaults';
+import { DEFAULT_RULES, INPUT_META, PARAM_META, RULE_META } from '../engine/defaults';
 import { validatePlan } from '../engine/platform';
 import type { ProductId } from '../engine/types';
 import { validateScenario, type Issue } from '../engine/validate';
@@ -22,6 +22,11 @@ const isGroup = (value: unknown): value is Record<string, unknown> =>
 
 const labels: Record<string, { label: string }> = { ...INPUT_META.roe, ...RULE_META, ...PARAM_META, ...PLAN_META };
 const OTHER_LABELS: Record<string, string> = {
+  scenarios: 'Kịch bản',
+  inputs: 'Các số đầu vào',
+  rules: 'Quy tắc',
+  ruleB: 'Bộ quy tắc B',
+  plan: 'Cả nền tảng',
   active: 'Loại cua đang xem',
   product: 'Loại cua',
   shape: 'Cách rải số ngẫu nhiên',
@@ -32,11 +37,12 @@ const OTHER_LABELS: Record<string, string> = {
 
 /** "scenarios.roe.inputs.sellPrice.low" → "“Giá bán chào” của cua gạch" */
 function nameOf(path: string): string {
+  if (!path) return 'phần kịch bản';
   const parts = path.split('.');
   const key = parts.findLast((part) => Object.hasOwn(labels, part) || Object.hasOwn(OTHER_LABELS, part));
   const name = key ? `“${labels[key]?.label ?? OTHER_LABELS[key]}”` : `phần “${path}”`;
   if (parts[0] === 'scenarios' && parts[1] in PRODUCT_NAME) return `${name} của ${PRODUCT_NAME[parts[1] as ProductId]}`;
-  return parts[0] === 'ruleB' ? `${name} của bộ quy tắc B` : name;
+  return parts[0] === 'ruleB' && parts.length > 1 ? `${name} của bộ quy tắc B` : name;
 }
 
 const MAY_BE_EMPTY = ['labourPerCrabDay', 'equipmentPerCrabDay', 'platformCostPerBatch'];
@@ -70,6 +76,8 @@ function readState(value: unknown): AppState {
     const { product, shape } = state.scenarios[id];
     refuseUnless(product === id, `scenarios.${id}.product`);
     refuseUnless(shape === 'pert' || shape === 'triangular', `scenarios.${id}.shape`);
+    // The rules in force are CrabShare's. No page edits them, so a file does not either.
+    state.scenarios[id].rules = { ...DEFAULT_RULES };
   }
 
   const at = (prefix: string, issues: Issue[]) => issues.map(({ path, message }) => ({ path: prefix + path, message }));

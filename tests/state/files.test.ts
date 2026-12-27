@@ -48,6 +48,11 @@ describe('export and import', () => {
   });
 });
 
+test('the rules in force are those of the app, whatever a file says', () => {
+  const result = importScenario(tampered((file) => (file.state.scenarios.meat.rules.platformFeePct = 9)));
+  expect(result).toEqual({ ok: true, state: defaultState() });
+});
+
 describe('import refuses, with a reason in Vietnamese,', () => {
   test.each(['', 'abc', '{"app":', '[]', 'null', '5', '{}', '{"app":"other","version":1,"state":{}}'])('a file that is not a scenario: %s', (text) => {
     expect(refusal(text)).toMatch(/không phải.*kịch bản/i);
@@ -61,6 +66,17 @@ describe('import refuses, with a reason in Vietnamese,', () => {
     const message = refusal(tampered((file) => delete file.state.scenarios.roe.inputs.sellPrice));
     expect(message).toContain('Giá bán chào');
     expect(message).toContain('cua gạch');
+  });
+
+  test.each<[string, (file: any) => void, string]>([
+    ['the state', (f) => delete f.state, 'Tệp thiếu phần kịch bản.'],
+    ['the scenarios', (f) => delete f.state.scenarios, 'Tệp thiếu “Kịch bản”.'],
+    ['one crab type', (f) => delete f.state.scenarios.roe, 'Tệp thiếu “Kịch bản” của cua gạch.'],
+    ['rule set B', (f) => delete f.state.ruleB, 'Tệp thiếu “Bộ quy tắc B”.'],
+    ['the rules of B', (f) => delete f.state.ruleB.rules, 'Tệp thiếu “Quy tắc” của bộ quy tắc B.'],
+    ['the plan', (f) => delete f.state.plan, 'Tệp thiếu “Cả nền tảng”.'],
+  ])('a file without %s', (_, edit, message) => {
+    expect(refusal(tampered(edit))).toBe(message);
   });
 
   test.each<[string, (state: any) => void]>([

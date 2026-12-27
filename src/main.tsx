@@ -2,8 +2,14 @@ import './styles.css';
 import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { say } from './shell/message';
+import { browserStorage, isSaveUnreadable } from './state/persist';
 
 const GALLERY = '#/mau';
+
+if (isSaveUnreadable(browserStorage())) {
+  say({ kind: 'info', text: 'Không đọc được các số đã nhập lần trước, nên mọi số đang ở mức mặc định.' });
+}
 
 let app: ReactNode = <App />;
 if (import.meta.env.DEV) {

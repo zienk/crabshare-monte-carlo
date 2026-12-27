@@ -128,6 +128,7 @@
     pointer-events: none;
   }
   .message > * {
+    border-radius: var(--radius-control);
     pointer-events: auto;
     box-shadow: var(--shadow-popover);
   }
