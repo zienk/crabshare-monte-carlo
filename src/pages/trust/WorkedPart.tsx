@@ -44,7 +44,7 @@ export function WorkedPart({ scenario, seed, runs, lot }: WorkedPartProps) {
     <Part
       id="mot-lo"
       title="Giải một lô từng bước"
-      note={`Một lô ${crab}, từ vốn tới tiền của mỗi bên. Mỗi bước có cách tính, số thay vào và kết quả, để bấm máy tính kiểm lại.`}
+      note={`Một lô ${crab}, từ vốn tới tiền của mỗi bên. Mỗi bước có cách tính, số thay vào và kết quả, để bấm máy tính kiểm lại. Số con và số tiền được làm tròn ngay ở từng bước.`}
     >
       <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
         <Segmented
@@ -72,7 +72,7 @@ export function WorkedPart({ scenario, seed, runs, lot }: WorkedPartProps) {
         ) : (
           <>
             Đây đúng là lô số {formatNumber(number)} trong {formatNumber(runs)} lô của lần chạy này (seed {seed}). Chọn lại số này sẽ ra đúng các số này. Số lẻ chỉ hiện 6
-            chữ số sau dấu phẩy, nên bấm máy có thể lệch vài chục đồng.
+            chữ số sau dấu phẩy, nên bấm máy có thể lệch vài đồng trên mỗi triệu đồng.
           </>
         )}
       </p>
@@ -185,7 +185,7 @@ const tidy = (sum: string) => sum.replace(/ (con|kg|g|đ|ngày)(?![\p{L}])/gu, '
 function Step({ number, step }: { number: number; step: TraceStep }) {
   const words = wordsOf(step);
   return (
-    <li className="grid gap-x-6 gap-y-1 py-2.5 pl-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_150px]">
+    <li className="grid gap-x-6 gap-y-1 py-2.5 pl-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_170px]">
       <div className="relative">
         <span className="absolute -left-8 text-small leading-[1.8] text-muted tabular-nums">{number}</span>
         <span className="font-medium">{step.label}</span>

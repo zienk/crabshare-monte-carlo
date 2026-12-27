@@ -74,7 +74,7 @@ function Summary({ rows }: { rows: CheckRow[] }) {
 }
 
 // On phones the name of a number stands above its four values.
-const ROW = 'max-sm:grid max-sm:grid-cols-4 max-sm:border-b max-sm:border-hairline max-sm:py-2 max-sm:[&>*]:border-0 max-sm:[&>*]:p-0';
+const ROW = 'max-sm:grid max-sm:grid-cols-[1.1fr_1.1fr_0.9fr_0.9fr] max-sm:border-b max-sm:border-hairline max-sm:py-2 max-sm:[&>*]:border-0 max-sm:[&>*]:p-0 max-sm:[&>*]:shadow-none';
 
 const text = (value: number, unit: CheckRow['unit'], sign = false) =>
   unit === 'đ' ? `${formatNumber(value, 0, { sign })}\u00a0đ` : formatNumber(value, 2, { sign, fixed: true });
@@ -100,8 +100,8 @@ function CheckTable({ name, rows }: { name: string; rows: CheckRow[] }) {
         <tbody>
           {GROUP_ORDER.map((group) => (
             <Fragment key={group}>
-              <tr>
-                <th scope="colgroup" colSpan={5} className="pt-4 font-semibold! max-sm:text-body">
+              <tr className="max-sm:block max-sm:border-b max-sm:border-hairline">
+                <th scope="colgroup" colSpan={5} className="pt-4 font-semibold! max-sm:block max-sm:border-0 max-sm:text-body">
                   {GROUP_NAME[group]}
                 </th>
               </tr>

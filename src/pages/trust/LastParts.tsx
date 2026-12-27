@@ -27,7 +27,7 @@ export function ExtremePart({ cases }: { cases: Extreme[] }) {
               render: ({ name, expected }) => (
                 <>
                   {name}
-                  <span className="block text-small font-normal text-muted">Phải ra: {expected}</span>
+                  <span className="block text-small font-normal text-muted max-sm:min-w-32">Phải ra: {expected}</span>
                 </>
               ),
             },

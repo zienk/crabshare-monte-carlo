@@ -163,3 +163,20 @@ test('the extreme batches end as expected for both crab types, one crab and many
     expect(cases.filter(({ ok }) => !ok)).toEqual([]);
   }
 });
+
+test('a calculator with the printed numbers misses by a few đồng in a million at most, whatever the batch size', () => {
+  const product = (formula: string) =>
+    formula.split(' × ').reduce((all, part) => all * Number(part.replace(/ (con|kg|đ)$/, '').replaceAll('.', '').replace(',', '.')), 1);
+  let worst = 0;
+  for (const s of [meat, roe, { ...roe, crabs: 10_000 }]) {
+    for (let k = 1; k <= 300; k++) {
+      for (const step of trace(s, randomBatch(s, 1, k))) {
+        if (step.unit !== 'đ' || !/^[\d.]+ con × [\d.,]+ kg × [\d.]+ đ$/.test(step.formula)) continue;
+        // Half a đồng of every result is its own rounding.
+        worst = Math.max(worst, (Math.abs(product(step.formula) - step.value) - 0.5) / (step.value / 1e6));
+      }
+    }
+  }
+  expect(worst).toBeGreaterThan(1);
+  expect(worst).toBeLessThan(4);
+});
