@@ -21,6 +21,7 @@ import {
   investorPriceCushion,
   measureFirst,
   neededLevel,
+  stressCell,
   stressScenario,
   verdictOf,
   verdicts,
@@ -553,5 +554,23 @@ describe('stress cases', () => {
       feedActual: { low: 0, mode: 50_000, high: 50_000 },
       utilActual: fixed(50_000),
     });
+  });
+
+  test('a stress cell sums up the batches of the stressed scenario, party by party and in total', () => {
+    const n = 12_000;
+    const s = { ...roe, platformCostPerBatch: 200_000 };
+    for (const id of ['base', 'price', 'all'] as const) {
+      const stressed = id === 'base' ? s : stressScenario(s, id);
+      const r = batches(stressed, 3, n);
+      const parties = summaries(stressed, 3, n);
+      const cell = stressCell(s, id, 3, n);
+      for (const party of PARTIES) {
+        expect(cell.loss[party]).toBe(parties[party].loss);
+        expect(cell.mean[party]).toBe(parties[party].mean);
+        expect(cell.verdict[party]).toBe(verdictOf(parties[party]));
+      }
+      expect(cell.totalLoss).toBe(r.investor.filter((x, i) => x + r.farmer[i] + r.platform[i] < 0).length / n);
+    }
+    expect(stressCell(roe, 'base', 3, 1_000).verdict.platform).toBe('missing');
   });
 });

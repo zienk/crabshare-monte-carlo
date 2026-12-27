@@ -10,15 +10,56 @@ import {
   type SweepPoint,
 } from '../engine/analysis';
 import { FUTURES_PER_CHUNK, type PlatformPlan, type PlatformResult } from '../engine/platform';
-import { BLOCK } from '../engine/simulate';
-import type { Scenario } from '../engine/types';
+import { BLOCK, MAX_SEED } from '../engine/simulate';
+import { UNCERTAIN_KEYS, type Scenario } from '../engine/types';
+import {
+  assembleIncentive,
+  fairestCell,
+  gridRules,
+  INCENTIVE_LEVELS,
+  incentiveVerdict,
+  measureFirst,
+  type FlipRow,
+  type GridCell,
+  type GridRules,
+  type Incentive,
+  type IncentiveVerdict,
+  type Need,
+  type NeedKey,
+  type StressCell,
+  type StressId,
+} from '../engine/viability';
 import { Pool } from './pool';
+
+export interface GridResult {
+  current: GridCell; // the rules in force
+  cells: GridCell[]; // the grid without the cells whose allowance does not cover the feed
+  fairest: GridCell; // one of the above, so it may be the rules in force
+  recheck: GridCell; // the fairest rules on other and more batches
+}
+
+export interface NeedsResult {
+  needs: Need[];
+  priceCushion: number | null;
+}
+
+export interface FlipsResult {
+  rows: FlipRow[]; // the one that moves the result most first
+  first: FlipRow | null; // the number to ask about first
+}
+
+export type StressResult = Record<StressId | 'base', { a: StressCell; b: StressCell }>;
 
 export interface Client {
   lot(s: Scenario, seed: number, runs: number, signal?: AbortSignal): Promise<LotResult>;
   compare(a: Scenario, b: Scenario, seed: number, runs: number, signal?: AbortSignal): Promise<CompareResult>;
   sweep(s: Scenario, key: SweepKey, seed: number, signal?: AbortSignal): Promise<SweepPoint[]>;
   platform(meat: Scenario, roe: Scenario, plan: PlatformPlan, seed: number, signal?: AbortSignal): Promise<PlatformResult>;
+  grid(s: Scenario, seed: number, signal?: AbortSignal): Promise<GridResult>;
+  needs(s: Scenario, seed: number, signal?: AbortSignal): Promise<NeedsResult>;
+  flips(s: Scenario, seed: number, signal?: AbortSignal): Promise<FlipsResult>;
+  incentive(s: Scenario, seed: number, signal?: AbortSignal): Promise<Incentive & { verdict: IncentiveVerdict }>;
+  stress(a: Scenario, b: Scenario, seed: number, signal?: AbortSignal): Promise<StressResult>;
 }
 
 const URGENT = true; // answers a number the user is changing now
@@ -26,6 +67,16 @@ const BACKGROUND = false;
 
 const SWEEP_RUNS = 20_000;
 const FUTURES = 2_000;
+const GRID_RUNS = 10_000;
+const NEED_RUNS = 20_000; // one level takes over twenty runs of this size
+const FLIP_RUNS = 20_000;
+const DETAIL_RUNS = 100_000; // for the few numbers that are read closely
+
+const NEED_KEYS: NeedKey[] = ['sellPrice', 'buyPrice', 'survivalPct', 'runningCost'];
+const FLIP_KEYS: FlipRow['key'][] = [...UNCERTAIN_KEYS, 'labourPerCrabDay', 'equipmentPerCrabDay'];
+const STRESS_IDS = ['base', 'price', 'disease', 'cost', 'all'] as const;
+
+const width = (row: FlipRow) => Math.abs(row.meanHigh - row.meanLow);
 
 // One job for every `size` of `total`; the last one takes what is left.
 function split<T>(total: number, size: number, job: (index: number, n: number) => Promise<T>): Promise<T[]> {
@@ -59,6 +110,48 @@ export function createClient(pool: Pool): Client {
           run('runPlatformChunk', meat, roe, plan, seed, chunk, futures),
         );
         return run('assemblePlatform', plan, chunks);
+      }),
+
+    grid: (s, seed, signal) =>
+      pool.call(BACKGROUND, signal, async (run) => {
+        const cell = ({ allowance, sharePct }: GridRules, cellSeed: number, n: number) =>
+          run('gridCell', s, allowance, sharePct, cellSeed, n);
+        const [inForce, ...others] = await Promise.all(gridRules(s).map((rules) => cell(rules, seed, GRID_RUNS)));
+        const current = inForce!; // only changed rules can fail to cover the feed
+        const cells = others.filter((c) => c !== null);
+        const fairest = fairestCell(s, [current, ...cells])!;
+        const recheck = (await cell(fairest, seed === MAX_SEED ? 0 : seed + 1, DETAIL_RUNS))!;
+        return { current, cells, fairest, recheck };
+      }),
+
+    needs: (s, seed, signal) =>
+      pool.call(BACKGROUND, signal, async (run) => {
+        const [priceCushion, ...needs] = await Promise.all([
+          run('investorPriceCushion', s, seed, NEED_RUNS),
+          ...NEED_KEYS.map((key) => run('neededLevel', s, key, seed, NEED_RUNS)),
+        ]);
+        return { needs, priceCushion };
+      }),
+
+    flips: (s, seed, signal) =>
+      pool.call(BACKGROUND, signal, async (run) => {
+        const rows = await Promise.all(FLIP_KEYS.map((key) => run('flipRow', s, key, seed, FLIP_RUNS)));
+        return { rows: rows.toSorted((a, b) => width(b) - width(a)), first: measureFirst(rows) };
+      }),
+
+    incentive: (s, seed, signal) =>
+      pool.call(BACKGROUND, signal, async (run) => {
+        const points = await Promise.all(INCENTIVE_LEVELS.map((level) => run('incentivePoint', s, level, seed, DETAIL_RUNS)));
+        return { ...assembleIncentive(points), verdict: incentiveVerdict(points) };
+      }),
+
+    stress: (a, b, seed, signal) =>
+      pool.call(BACKGROUND, signal, async (run) => {
+        const cases = STRESS_IDS.map(async (id) => {
+          const [ofA, ofB] = await Promise.all([a, b].map((s) => run('stressCell', s, id, seed, DETAIL_RUNS)));
+          return [id, { a: ofA, b: ofB }];
+        });
+        return Object.fromEntries(await Promise.all(cases)) as StressResult;
       }),
   };
 }

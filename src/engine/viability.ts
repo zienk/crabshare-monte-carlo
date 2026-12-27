@@ -300,3 +300,25 @@ export function stressScenario(s: Scenario, id: StressId): Scenario {
   });
   return has('disease') ? { ...stressed, massDeathPct: Math.max(20, s.massDeathPct) } : stressed;
 }
+
+export interface StressCell {
+  loss: Record<Party, number>;
+  mean: Record<Party, number>;
+  verdict: Record<Party, Verdict>;
+  totalLoss: number; // share of batches in which the three parties together lose
+}
+
+// One scenario under one stress case; 'base' leaves it as entered.
+export function stressCell(s: Scenario, id: StressId | 'base', seed: number, n: number): StressCell {
+  const stressed = id === 'base' ? s : stressScenario(s, id);
+  const r = runParties(stressed, seed, n);
+  const parties = summaries(r);
+  let totalLosses = 0;
+  for (let i = 0; i < n; i++) if (r.investor[i] + r.farmer[i] + r.platform[i] < 0) totalLosses++;
+  return {
+    loss: perParty((party) => parties[party].loss),
+    mean: perParty((party) => parties[party].mean),
+    verdict: verdicts(stressed, { parties }),
+    totalLoss: totalLosses / n,
+  };
+}

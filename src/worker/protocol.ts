@@ -2,6 +2,7 @@
 import { assembleCompare, assembleLot, compareBlock, sweepPoint } from '../engine/analysis';
 import { assemblePlatform, runPlatformChunk } from '../engine/platform';
 import { runBlock } from '../engine/simulate';
+import { flipRow, gridCell, incentivePoint, investorPriceCushion, neededLevel, stressCell } from '../engine/viability';
 
 // To add a kind of work, add its function here and call it from client.ts.
 export const jobs = {
@@ -12,6 +13,12 @@ export const jobs = {
   sweepPoint,
   runPlatformChunk,
   assemblePlatform,
+  gridCell,
+  neededLevel,
+  investorPriceCushion,
+  flipRow,
+  incentivePoint,
+  stressCell,
 };
 
 export type Jobs = typeof jobs;
