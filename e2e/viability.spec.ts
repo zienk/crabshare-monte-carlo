@@ -29,7 +29,7 @@ async function finished(page: Page): Promise<void> {
 }
 const chooseRoe = (page: Page) => page.getByText('Cua gạch', { exact: true }).click();
 
-/** Opens a scenario file whose active crab type has these changes. The panel has no rules, so files bring them in. */
+/** Opens a scenario file whose active crab type has these changes. The rules in force are the app's own; a file does not change them. */
 async function openChanged(page: Page, change: (s: Scenario) => Scenario): Promise<void> {
   const state = await savedState(page);
   state.scenarios[state.active] = change(state.scenarios[state.active]);
@@ -80,21 +80,6 @@ test('costs that are not entered are named, and a running cost gives CrabShare a
   await expect(main(page).locator('h1')).toHaveText('Không ổn cho cả ba bên');
 });
 
-test("the farmer's share moves money between the parties and leaves the total as it is", async ({ page }) => {
-  await open(page, PAGE);
-  await chooseRoe(page);
-  await finished(page);
-  const total = part(page, 'Vì sao ra kết quả này?').getByRole('row', { name: /^Cả lô/ });
-  const investor = part(page, 'Vì sao ra kết quả này?').getByRole('row', { name: /^Nhà đầu tư/ });
-  const lost = part(page, 'Vì sao ra kết quả này?').getByText(/^\d+ trên 100 lô bị lỗ$/).first();
-  const before = { total: await total.innerText(), lost: await lost.innerText(), investor: await investor.innerText() };
-  await openChanged(page, (s) => ({ ...s, rules: { ...s.rules, baseSharePct: 30 } }));
-  await expect(page.getByText('chia 30% phần lời').first()).toBeVisible(SLOW);
-  await expect(investor).not.toHaveText(before.investor);
-  expect(await total.innerText()).toBe(before.total);
-  expect(await lost.innerText()).toBe(before.lost);
-});
-
 test('the grid marks the rules in force, and the fairest rules show both checks', async ({ page }) => {
   await open(page, PAGE);
   await finished(page);
@@ -142,25 +127,16 @@ test('the opened rules go to the comparison page as set B, and can be taken back
   expect((await savedState(page)).ruleB).toEqual(before);
 });
 
-test('says so when the rules in force are already the fairest', async ({ page }) => {
+test('says so when no rules are fairer than those in force', async ({ page }) => {
   await open(page, PAGE);
   await chooseRoe(page);
   await finished(page);
-  await openChanged(page, (s) => ({ ...s, rules: { ...s.rules, utilPerCrabDay: s.rules.utilPerCrabDay + 1_300 - allowancePerCrabDay(s) } }));
+  // No crab survives, so the investor loses every batch under every set of rules.
+  await openChanged(page, (s) => ({ ...s, inputs: { ...s.inputs, survivalPct: { low: 0, mode: 0, high: 0 } } }));
   await expect(page.getByText('Không bộ nào trong số đã thử chia rủi ro đều hơn quy tắc đang dùng.')).toBeVisible(SLOW);
   await finished(page);
   await expect(compareButton(page)).toHaveCount(0);
   await expect(page.getByText('Bộ chia đều rủi ro nhất', { exact: true })).toHaveCount(0); // no second set of rules in the bad cases
-});
-
-test('says so when the feed alone costs more than every amount tried', async ({ page }) => {
-  await open(page, PAGE);
-  await chooseRoe(page);
-  await openChanged(page, (s) => ({ ...s, rules: { ...s.rules, feedPricePerKg: 200_000 } }));
-  await expect(page.getByText(/^Không thử được bộ nào: riêng tiền thức ăn/)).toBeVisible(SLOW);
-  await finished(page);
-  await expect(grid(page)).toHaveCount(0);
-  await expect(main(page)).not.toContainText(/NaN|undefined/);
 });
 
 test('needed levels stand beside the typical and the average value', async ({ page }) => {
