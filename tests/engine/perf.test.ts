@@ -18,6 +18,5 @@ test('100,000 batches with their drivers and assembly take under 1.5 s on one th
     best = Math.min(best, performance.now() - start);
     expect(lot.runs).toBe(100_000);
   }
-  console.log(`100,000 batches: ${Math.round(best)} ms`);
   expect(best).toBeLessThan(LIMIT_MS);
 }, 60_000);
