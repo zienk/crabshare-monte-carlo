@@ -16,11 +16,13 @@ export interface QuickButtonsProps {
 
 export function QuickButtons({ inForce, ruleB, mistaken, onChoose }: QuickButtonsProps) {
   const ruleA = ruleSetOf(inForce);
+  const atA = !mistaken && sameRuleSet(ruleA, ruleB);
   return (
     <div className="mt-4 mb-3">
       <div className="flex min-h-8 items-center justify-between gap-2">
         <h2 className="font-semibold">Thử nhanh</h2>
-        <Button kind="quiet" icon={ArrowCounterClockwise} className="-mr-2" disabled={!mistaken && sameRuleSet(ruleA, ruleB)} onClick={() => onChoose(ruleA)}>
+        {/* Not `disabled`: that would take the focus away from the button that was just pressed. */}
+        <Button kind="quiet" icon={ArrowCounterClockwise} className="-mr-2" aria-disabled={atA} onClick={() => !atA && onChoose(ruleA)}>
           Đưa B về giống A
         </Button>
       </div>

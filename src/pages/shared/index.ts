@@ -11,10 +11,12 @@ export {
   amountInWords,
   countInWords,
   driverLabels,
+  inList,
   lossSentence,
   PARTY_NAME,
   PRODUCT_NAME,
   roughly,
   toneOf,
+  uncountedNote,
   VERDICT_NAME,
 } from './words';

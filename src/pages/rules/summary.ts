@@ -5,7 +5,7 @@ import { PARTIES, type Party } from '../../engine/simulate';
 import type { Rules, Scenario } from '../../engine/types';
 import { allowancePerCrabDay } from '../../engine/viability';
 import { formatMoney, formatNumber, formatPer100 } from '../../ui';
-import { PARTY_NAME } from '../shared';
+import { about, inList, PARTY_NAME } from '../shared';
 import { averageRunningCost, ruleSetOf, sameRuleSet } from './quickSets';
 
 export type Change = 'gain' | 'lose' | 'same' | 'unclear';
@@ -25,9 +25,6 @@ const upperFirst = (text: string) => text[0].toLocaleUpperCase('vi') + text.slic
 /** The name inside a sentence. */
 export const partyInText = (party: Party): string => (party === 'platform' ? PARTY_NAME.platform : lowerFirst(PARTY_NAME[party]));
 
-/** "a, b và c" */
-const list = (items: string[]) => (items.length < 2 ? items.join() : `${items.slice(0, -1).join(', ')} và ${items.at(-1)}`);
-
 /** A share as a count out of 100 for running text: "98", "hơn 99", "chưa tới 1". */
 export const countInText = (share: number): string => formatPer100(share).replace('>', 'hơn ').replace('<', 'chưa tới ');
 
@@ -38,7 +35,7 @@ export const unbroken = (text: string): string =>
 const CHANCE = 'quá nhỏ, chưa phân biệt được với may rủi';
 
 /** "được thêm trung bình 1,2 triệu" */
-const amountOf = ({ meanDiff }: MeanDiff) => `${meanDiff > 0 ? 'được thêm' : 'mất'} trung bình ${formatMoney(Math.abs(meanDiff))}`;
+const amountOf = ({ meanDiff }: MeanDiff) => `${meanDiff > 0 ? 'được thêm' : 'mất'} trung bình ${formatMoney(about(Math.abs(meanDiff)))}`;
 
 type RuleKey = keyof Rules | 'preorderPct';
 
@@ -67,7 +64,11 @@ function totalNote(total: MeanDiff, changed: ReturnType<typeof changedRules>): s
   if (total.meanDiff === 0 && total.seDiff === 0) return `${start} không đổi: tiền chỉ chuyển từ bên này sang bên kia.`;
   if (!isClear(total)) return `${start} chênh lệch ${CHANCE}.`;
   const causes = changed.filter(({ key }) => MOVES_TOTAL.includes(key)).map(({ name }) => name);
-  return `${start} mỗi lô ${amountOf(total)}, vì đổi ${list(causes)} làm đổi cả tiền thu và chi của lô.`;
+  const cause =
+    causes.length === 1
+      ? `vì đổi ${causes[0]} làm đổi cả tiền thu và chi của lô`
+      : `vì trong các thay đổi có ${inList(causes)}, là những quy tắc có thể làm đổi cả tiền thu và chi của lô`;
+  return `${start} mỗi lô ${amountOf(total)}, ${cause}.`;
 }
 
 export interface Summary {
@@ -90,7 +91,7 @@ export function compareSummary(a: Scenario, b: Scenario, { parties, total, short
     };
   }
   const changed = changedRules(a, b);
-  const allChanges = list(changed.map(({ text }) => text));
+  const allChanges = inList(changed.map(({ text }) => text));
   const changes = `Bộ B đổi ${allChanges}.`;
   const which = (change: Change) => PARTIES.filter((party) => changeOf(parties[party]) === change);
   const [gain, lose, same, unclear] = [which('gain'), which('lose'), which('same'), which('unclear')];
@@ -99,7 +100,7 @@ export function compareSummary(a: Scenario, b: Scenario, { parties, total, short
     return { title: 'Hai bộ cho kết quả như nhau', sentence: 'Quy tắc vừa đổi không làm lô nào ra kết quả khác.', changes, notes: [] };
   }
 
-  const names = (group: Party[]) => (group.length === PARTIES.length ? 'cả ba bên' : list(group.map(partyInText)));
+  const names = (group: Party[]) => (group.length === PARTIES.length ? 'cả ba bên' : inList(group.map(partyInText)));
   const alone = gain.length === 0 || lose.length === 0;
   const verdict = (group: Party[], words: string) => (group.length ? [`${names(group)} ${alone && group.length > 1 ? 'cùng ' : ''}${words}`] : []);
   const title = [...verdict(gain, 'được lợi'), ...verdict(lose, 'chịu thiệt')].join(', ') || 'chưa thấy khác biệt rõ';
@@ -111,7 +112,7 @@ export function compareSummary(a: Scenario, b: Scenario, { parties, total, short
   if (moved.length && small) sentences.push(`${upperFirst(small)}.`);
   const losing = gain.filter((party) => parties[party].b.loss >= 0.5);
   if (losing.length) {
-    sentences.push(`Dù được thêm, ${list(losing.map((party) => `${partyInText(party)} vẫn lỗ ở ${countInText(parties[party].b.loss)} trên 100 lô`))}.`);
+    sentences.push(`Dù được thêm, ${inList(losing.map((party) => `${partyInText(party)} vẫn lỗ ở ${countInText(parties[party].b.loss)} trên 100 lô`))}.`);
   }
 
   const notes: string[] = [];
@@ -119,7 +120,7 @@ export function compareSummary(a: Scenario, b: Scenario, { parties, total, short
   if (paidA !== paidB) {
     notes.push(
       `Mỗi con mỗi ngày, hệ thống trả ${formatMoney(paidA)} tiền thức ăn và điện nước ở bộ A, ${formatMoney(paidB)} ở bộ B. ` +
-        `Thực tế tốn trung bình ${formatMoney(averageRunningCost(b))}.`,
+        `Thực tế hai khoản này tốn trung bình ${formatMoney(averageRunningCost(b))}.`,
     );
   }
   if (shortageA !== shortageB) {

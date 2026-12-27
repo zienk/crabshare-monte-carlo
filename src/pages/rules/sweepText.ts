@@ -3,6 +3,7 @@ import type { SweepKey, SweepPoint } from '../../engine/analysis';
 import { INPUT_META, PARAM_META, RULE_META, type FieldMeta } from '../../engine/defaults';
 import type { Scenario } from '../../engine/types';
 import { formatMoney, formatNumber } from '../../ui';
+import { about } from '../shared';
 import { countInText } from './summary';
 
 export const SWEEP_GROUPS: { title: string; keys: SweepKey[] }[] = [
@@ -44,9 +45,11 @@ export function sweepText(s: Scenario, key: SweepKey, points: SweepPoint[]): { f
   const loss = sameLoss
     ? `nhà đầu tư lỗ ở ${countInText(first.loss.investor)} trên 100 lô ở cả ${points.length} mức${why}.`
     : `số lô lỗ của nhà đầu tư đi từ ${countInText(first.loss.investor)} tới ${countInText(last.loss.investor)} trên 100.`;
-  const money = (value: number) => formatMoney(value, { sign: true });
+  const between = (party: 'investor' | 'farmer') => {
+    const [from, to] = [first, last].map((point) => formatMoney(about(point.median[party]), { sign: true }));
+    return allEqual(points.map((p) => p.median[party])) ? `giữ ở ${from}` : `đi từ ${from} tới ${to}`;
+  };
   const medians =
-    `Mức giữa của nhà đầu tư đi từ ${money(first.median.investor)} tới ${money(last.median.investor)}, ` +
-    `của người nuôi từ ${money(first.median.farmer)} tới ${money(last.median.farmer)}.`;
+    `Mức giữa của nhà đầu tư ${between('investor')}, của người nuôi ${between('farmer')}.`;
   return { fixed: false, text: `${range} ${loss} ${medians}` };
 }

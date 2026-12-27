@@ -45,7 +45,7 @@ export default function LotPage() {
           ),
         }))}
       />
-      <div className="mt-8">
+      <div className="mt-8" aria-live="polite">
         <PageHeader
           title={data ? lossSentence(data.lot.parties[party].loss) : error ? 'Chưa có kết quả' : 'Đang tính…'}
           lead={
