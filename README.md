@@ -59,9 +59,9 @@ npm run preview
 
 | Kiểm | Kết quả |
 |---|---|
-| Bước chia tiền, so với code C# của CrabShare | 3.000 ca, không lệch đồng nào |
+| Bước chia tiền, so với code C# của CrabShare | 3.000 ca, không lệch đồng nào. Các bước trước đó kiểm bằng ca tính tay |
 | Cả mô hình, so với một bản Python viết riêng từ cùng bản thiết kế | 84 con số, đều trong ngưỡng sai số cho phép |
-| Công thức tiền bán, so với [nghiên cứu nuôi cua ở Cà Mau](docs/so-lieu-tham-khao.md) | lệch nhiều nhất 935 đ/kg |
+| Công thức tiền bán, so với [nghiên cứu nuôi cua ở Cà Mau](docs/so-lieu-tham-khao.md) | lệch nhiều nhất 935 đ/kg, với giá bán suy ra từ chính bảng của họ |
 | Kiểm tra tự động | `npm test`, và `npm run e2e` trên trình duyệt Edge |
 
 Phép tính đã được kiểm. **Dự báo thì chưa**, vì chưa có lô cua thật để so.
@@ -69,6 +69,7 @@ Phép tính đã được kiểm. **Dự báo thì chưa**, vì chưa có lô cu
 ## Giới hạn
 
 - Kết quả đúng tới đâu là tùy giả định đúng tới đó.
+- Chi phí của người nuôi được sửa sau khi đã thấy kết quả đầu tiên, vì lúc đó mới có nguồn. Lần sửa làm họ lỗ nặng hơn. Các số khác giữ nguyên từ bản đầu.
 - Hai cặp số có liên hệ với nhau, còn lại xem như độc lập.
 - Cả lô dùng chung một giá và một khối lượng trung bình.
 - Số đã sửa được lưu trong trình duyệt. Mở hai thẻ cùng lúc thì thẻ sửa sau ghi đè thẻ trước.
