@@ -19,6 +19,12 @@ Viết ngày 28/12/2026, **trước** khi tìm thêm số liệu. Mục đích: 
 - Một nghiên cứu hoặc một trại là một lần ghi nhận, dù có nhiều nhóm thử.
 - Nguồn ghi một khoảng thì lấy điểm giữa khi tính mức thường gặp, và lấy hai đầu khi tính mức thấp, mức cao.
 
+Ba chỗ nói rõ thêm, cũng viết trước khi có số nào về:
+
+- Một bài báo ghi nhiều loại lớn nhỏ của cùng một giống cua thì tính là một khoảng, từ giá thấp nhất tới giá cao nhất trong bài.
+- Khi gộp nhiều bài cùng nơi cùng tháng thì lấy trung bình riêng cho đầu thấp và đầu cao.
+- Bài chỉ ghi chung "miền Tây" hay "Đồng bằng sông Cửu Long" thì coi như một nơi riêng.
+
 ## 3. Lấy số trong khoảng thời gian nào
 
 | Loại số | Thời gian |
