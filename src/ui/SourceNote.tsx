@@ -1,7 +1,7 @@
 import { ArrowSquareOut, Info } from '@phosphor-icons/react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { BADGE_TEXT } from './Badge';
-import { placeBeside } from './floating';
+import { placeBeside, usePageMoves } from './floating';
 import type { FieldSpec } from './types';
 
 const WIDTH = 288;
@@ -19,18 +19,7 @@ export function SourceNote({ meta, edited = false }: SourceNoteProps) {
   const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: Event) => {
-      if (!panel.current?.contains(event.target as Node)) panel.current?.hidePopover();
-    };
-    window.addEventListener('scroll', close, true);
-    window.addEventListener('resize', close);
-    return () => {
-      window.removeEventListener('scroll', close, true);
-      window.removeEventListener('resize', close);
-    };
-  }, [open]);
+  usePageMoves(open, panel, () => panel.current?.hidePopover());
 
   const kind = edited ? 'edited' : meta.provenance;
   return (
