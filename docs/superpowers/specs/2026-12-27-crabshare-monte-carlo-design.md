@@ -282,6 +282,11 @@ Kết luận cho từng bên bằng thước đo cố định, không cần ai c
 - Hiện số lô có `total < 0` trên 100 lô và mức giữa, kèm câu "Đổi phí, phần chia, mốc sống hay định mức không làm số này đổi. Quy tắc chỉ quyết định ai nhận bao nhiêu."
 - Test: khi không thanh lý, đổi `platformFeePct`, `baseSharePct`, `survivalThresholdPct`, `lowTierPct`, `midTierFactorPct`, `feedPctPerDay`, `feedPricePerKg`, `utilPerCrabDay` thì `total` của từng lô có thu hoạch giữ nguyên từng đồng.
 
+**Quy tắc có khuyến khích nuôi tốt không?**
+- Hình đường: trung bình mỗi lô của người nuôi và nhà đầu tư khi tỷ lệ sống cố định ở 55, 60, ... 95%. Các số khác vẫn ngẫu nhiên, dùng chung các lô.
+- Kết luận tự sinh từ hai đầu của đường người nuôi: sống 95% được nhiều hơn sống 55% thì "Có", ngược lại thì "Chưa: cua sống nhiều hơn mà người nuôi lại được ít hơn".
+- Lý do ghi cạnh hình: tiền thức ăn và điện nước được trả cố định theo số cua lúc thả, còn cua chết thì không ăn. Ghi rõ mô hình không tính việc người nuôi đổi cách làm vì tiền.
+
 ### 10.3 Cải thiện được gì
 
 - **Thử đổi quy tắc.** Hai quy tắc: mức hệ thống trả người nuôi mỗi con mỗi ngày, từ 500 đến 1.700 đ, cách 100 đ; và phần người nuôi 10, 15, 20, 25, 30%. Tổng 65 bộ, mỗi bộ 10.000 lô, dùng chung các lô ngẫu nhiên.

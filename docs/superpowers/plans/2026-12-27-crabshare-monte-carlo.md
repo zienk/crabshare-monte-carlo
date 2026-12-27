@@ -242,7 +242,7 @@ export interface CompareResult { runs: number; parties: Record<Party, PairedPart
 export function compareBlock(a: Scenario, b: Scenario, seed: number, block: number, n: number): { a: BlockResult; b: BlockResult };
 export function assembleCompare(pairs: { a: BlockResult; b: BlockResult }[]): CompareResult;
 export type SweepKey = 'sellPrice'|'buyPrice'|'survivalPct'|'preorderPct'|'platformFeePct'|'baseSharePct'|'survivalThresholdPct';
-export interface SweepPoint { x: number; loss: Record<Party, number>; median: Record<Party, number> }
+export interface SweepPoint { x: number; loss: Record<Party, number>; median: Record<Party, number>; mean: Record<Party, number> }
 export function sweepValues(s: Scenario, key: SweepKey): number[]; // 11 even steps; inputs from low to high; fee 0–10, pre-order 0–50, farmer share 10–30, threshold 75–95
 export function sweepPoint(s: Scenario, key: SweepKey, x: number, seed: number, n: number): SweepPoint; // an input is fixed at x (low = mode = high = x)
 // platform.ts
@@ -291,6 +291,7 @@ export interface Client {
   platform(meat: Scenario, roe: Scenario, plan: PlatformPlan, seed: number, signal?: AbortSignal): Promise<PlatformResult>; // 2,000 futures
   grid(s: Scenario, seed: number, signal?: AbortSignal): Promise<GridCell[]>;            // every allowed cell, 10,000 batches each
   needs(s: Scenario, seed: number, signal?: AbortSignal): Promise<{ needs: Need[]; priceCushion: number | null }>; // 20,000 batches
+  incentive(s: Scenario, seed: number, signal?: AbortSignal): Promise<Incentive>;       // 9 levels, 20,000 batches each
   flips(s: Scenario, seed: number, signal?: AbortSignal): Promise<FlipRow[]>;            // 13 rows, 20,000 batches per run, widest first
   stress(a: Scenario, b: Scenario, seed: number, signal?: AbortSignal): Promise<Record<StressId | 'base', { a: StressCell; b: StressCell }>>; // 20,000 batches
 }
@@ -412,6 +413,10 @@ export const GRID_SHARES: number[];     // 10,15,20,25,30
 export interface GridCell { allowance: number; sharePct: number; loss: Record<Party, number>; median: Record<Party, number>; mean: Record<Party, number>; worst: number /* max of investor and farmer loss */ }
 export function gridCell(s: Scenario, allowance: number, sharePct: number, seed: number, n: number): GridCell | null;
 export function fairestCell(s: Scenario, cells: GridCell[]): GridCell;     // lowest worst; ties: smallest |allowance − current|, then smallest |share − current|
+export const INCENTIVE_LEVELS: number[]; // 55, 60, … 95
+export interface Incentive { points: { survivalPct: number; farmer: number; investor: number }[] /* means */; gap: number /* farmer mean at 95 minus at 55 */ }
+export function incentivePoint(s: Scenario, survivalPct: number, seed: number, n: number): Incentive['points'][number];
+export function assembleIncentive(points: Incentive['points']): Incentive;
 export type NeedKey = 'sellPrice' | 'buyPrice' | 'survivalPct' | 'runningCost';
 export interface Need { key: NeedKey; current: number /* typical value */; needed: number | null; }
 export function neededLevel(s: Scenario, key: NeedKey, seed: number, n: number): Need; // mean total = 0, bisection on common random numbers
@@ -426,7 +431,7 @@ export function stressScenario(s: Scenario, id: StressId): Scenario;
 - [ ] **Step 1: Failing tests, verdict:** table of hand-made summaries for each row of spec 10.1, including exactly 0.5 loss, and mean 1,000 with seMean 600 → 'unclear'. Default scenarios with 100k runs: roe investor 'ok' and meat investor 'bad' (the independent Python model gives means of +1.5 and −0.29 million and losses of 16% and 54%); the farmer's verdict must agree with the rule of spec 10.1 applied to `fixtures/python-check.json`.
 - [ ] **Step 2: Failing tests, conservation:** for fee, share, threshold, low tier, middle factor, feed percent, feed price and utility norm, each changed alone with no liquidation, `investor + farmer + platform` of every harvested batch among 5,000 common draws is unchanged to the đồng. Include batches whose loss passes the capital (sell price 1,000 đ/kg).
 - [ ] **Step 3: Failing tests, grid:** `allowancePerCrabDay` of both default scenarios is 704.375; `withRules(s, 300, 20)` is null; the investor's loss never falls and the farmer's never rises as the allowance goes up; `fairestCell` picks by the stated ties; the cell for the current rules equals a plain run of the same batches.
-- [ ] **Step 4: Failing tests, needs and stress:** at the needed sell price the mean total is within 1,000 đ of 0, and 5% below it is negative; an unreachable need is null; `runningCost` splits the level over feed and utilities in the ratio of their typical values; stress scales all three price values by 0.8, sets mass death to 20, scales both running costs by 1.3, and 'all' does all three; results stay inside `validateScenario`. `flipRow` for `sellPrice` has meanLow < meanBase < meanHigh; for `feedActual` the reverse; an input with low = mode = high has equal means and no flips; `investorPriceCushion` applied to the prices gives an investor mean within 1,000 đ of 0.
+- [ ] **Step 4: Failing tests, needs and stress:** at the needed sell price the mean total is within 1,000 đ of 0, and 5% below it is negative; an unreachable need is null; `runningCost` splits the level over feed and utilities in the ratio of their typical values; stress scales all three price values by 0.8, sets mass death to 20, scales both running costs by 1.3, and 'all' does all three; results stay inside `validateScenario`. The incentive gap of the default meat scenario is negative (a sketch gave −0.33 million at 95% against 55%), the investor's points rise with survival. `flipRow` for `sellPrice` has meanLow < meanBase < meanHigh; for `feedActual` the reverse; an input with low = mode = high has equal means and no flips; `investorPriceCushion` applied to the prices gives an investor mean within 1,000 đ of 0.
 - [ ] **Step 5:** Implement. A level fixes low = mode = high. `npm test`, `npm run build`. Commit `feat: judge viability and search for fairer rules`.
 
 ### Task 13: Page "Có ổn không" (spec 10)
