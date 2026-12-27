@@ -4,7 +4,7 @@ import { PARTIES } from '../../engine/simulate';
 import type { Scenario } from '../../engine/types';
 import type { Incentive, IncentiveVerdict } from '../../engine/viability';
 import { DataTable, formatMoney, formatNumber, Stat } from '../../ui';
-import { amountInWords, lossSentence, PARTY_NAME } from '../shared';
+import { about, lossSentence, PARTY_NAME, roughly } from '../shared';
 import { costsNote, incentiveSentence, signedMoney, totalSentence } from './conclusions';
 import { lineOf } from './marks';
 import { Answer } from './Part';
@@ -21,13 +21,13 @@ export function WholeBatch({ scenario, lot }: { scenario: Scenario; lot: LotResu
           <Stat
             label="Tiền bán cua trừ mọi chi phí thật"
             value={lossSentence(total.loss)}
-            note={`Lô ở giữa ${amountInWords(total.p50)}. ${costsNote(scenario) ?? 'Đã trừ công và máy móc'}.`}
+            note={`Lô ở giữa ${roughly(total.p50)}. ${costsNote(scenario) ?? 'Đã trừ công và máy móc'}.`}
           />
           {counted && (
             <Stat
               label="Nếu chưa trừ công và máy móc"
               value={lossSentence(beforeExtra.total.loss)}
-              note={`Lô ở giữa ${amountInWords(beforeExtra.total.p50)}.`}
+              note={`Lô ở giữa ${roughly(beforeExtra.total.p50)}.`}
             />
           )}
           <p className="max-w-[52ch]">
@@ -116,12 +116,12 @@ export function IncentiveLine({ incentive }: { incentive: Incentive & { verdict:
             xLabel="Số cua sống trên 100 con thả"
             yLabel="Trung bình mỗi lô, triệu đồng"
             formatY={(y) => formatNumber(y / 1_000_000, 2)}
-            formatValue={formatMoney}
+            formatValue={(amount) => formatMoney(about(amount))}
           />
         </ChartFrame>
         <div className="space-y-3">
           <p>
-            Người nuôi {amountInWords(first.farmer)} khi cua sống {first.survivalPct}%, và {amountInWords(last.farmer)} khi cua sống{' '}
+            Người nuôi {roughly(first.farmer)} khi cua sống {first.survivalPct}%, và {roughly(last.farmer)} khi cua sống{' '}
             {last.survivalPct}%.
           </p>
           <p>

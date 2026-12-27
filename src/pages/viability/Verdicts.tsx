@@ -3,7 +3,7 @@ import type { LotResult } from '../../engine/analysis';
 import type { Scenario } from '../../engine/types';
 import { verdicts, type Verdict } from '../../engine/viability';
 import { Disclaimer, formatMoney } from '../../ui';
-import { lossSentence, PARTY_NAME } from '../shared';
+import { about, lossSentence, PARTY_NAME } from '../shared';
 import { averageSentence, costsNote } from './conclusions';
 import { HundredBoxes, VerdictWord } from './marks';
 
@@ -38,7 +38,7 @@ export function Verdicts({ scenario, lot }: { scenario: Scenario; lot: LotResult
         <Column name={PARTY_NAME.platform} verdict={verdict.platform} loss={verdict.platform === 'missing' ? null : platform.loss}>
           {verdict.platform === 'missing' ? (
             <>
-              <p>Thu phí trung bình {formatMoney(platform.mean)} mỗi lô, chưa trừ chi phí vận hành</p>
+              <p>Thu phí trung bình {formatMoney(about(platform.mean))} mỗi lô, chưa trừ chi phí vận hành</p>
               <p className="mt-1 text-small text-muted">Nhập “Chi phí CrabShare cho mỗi lô” ở nhóm Nâng cao để có kết luận.</p>
             </>
           ) : (

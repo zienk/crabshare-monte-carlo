@@ -17,7 +17,7 @@ import {
   type Verdict,
 } from '../../engine/viability';
 import { formatMoney, formatNumber, formatPer100 } from '../../ui';
-import { amountInWords, lossSentence, PARTY_NAME, VERDICT_NAME } from '../shared/words';
+import { about, lossSentence, PARTY_NAME, roughly, VERDICT_NAME } from '../shared/words';
 
 /** The two sides between which the rules divide the money. */
 export const SIDES = ['investor', 'farmer'] as const;
@@ -50,7 +50,7 @@ export function verdictLine(verdicts: Record<Party, Verdict>): string {
 }
 
 export function averageSentence(party: PartySummary): string {
-  const amount = amountInWords(party.mean);
+  const amount = roughly(party.mean);
   const sentence = `Trung bình ${amount}${amount === 'hòa vốn' ? '' : ' mỗi lô'}`;
   return verdictOf(party) === 'unclear' ? `${sentence}, ${TOO_CLOSE}` : sentence;
 }
@@ -62,7 +62,7 @@ export function costsNote(s: Pick<Scenario, 'labourPerCrabDay' | 'equipmentPerCr
 }
 
 export function totalSentence(total: PartySummary): string {
-  const amount = amountInWords(total.mean);
+  const amount = roughly(total.mean);
   if (amount === 'hòa vốn') return 'Gộp cả ba bên, mỗi lô hòa vốn.';
   if (verdictOf(total) === 'unclear') return `Gộp cả ba bên, mỗi lô gần như hòa vốn: trung bình ${amount}, ${TOO_CLOSE}.`;
   const [word, ...money] = amount.split(' ');
@@ -125,7 +125,7 @@ export function fairestSentences(r: { current: GridCell; cells: GridCell[]; fair
 /** Who gains and who pays when the rules change. */
 export function movedMoneySentences(from: Means, to: Means): string[] {
   const change = (side: Side) => Math.sign(Math.round(to[side]) - Math.round(from[side]));
-  const words = (side: Side) => `từ ${amountInWords(from[side])} thành ${amountInWords(to[side])}`;
+  const words = (side: Side) => `từ ${roughly(from[side])} thành ${roughly(to[side])}`;
   const sentences = [
     ...SIDES.filter((side) => change(side) > 0).map((side) => `${PARTY_NAME[side]} được thêm: trung bình ${words(side)} mỗi lô.`),
     ...SIDES.filter((side) => change(side) < 0).map((side) => `${PARTY_NAME[side]} chịu thiệt: ${words(side)}.`),
@@ -207,7 +207,7 @@ export function deathSentence(a: WithDisease, b: WithDisease | null): string | n
     { cells: b, rules: 'bộ chia đều hơn' },
   ].flatMap(({ cells, rules }) =>
     cells && cells.disease.mean.farmer > cells.base.mean.farmer
-      ? [`từ ${amountInWords(cells.base.mean.farmer)} thành ${amountInWords(cells.disease.mean.farmer)} với ${rules}`]
+      ? [`từ ${roughly(cells.base.mean.farmer)} thành ${roughly(cells.disease.mean.farmer)} với ${rules}`]
       : [],
   );
   if (better.length === 0) return null;
@@ -238,4 +238,4 @@ export function askFirstSentence(first: FlipRow | null, name: NameOf): string {
 }
 
 /** Signed money for tables; sentences say loss or gain in words. */
-export const signedMoney = (amount: number): string => formatMoney(amount, { sign: true });
+export const signedMoney = (amount: number): string => formatMoney(about(amount), { sign: true });
