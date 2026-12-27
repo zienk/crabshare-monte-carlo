@@ -5,10 +5,9 @@ import type { Party } from '../../engine/simulate';
 import type { Scenario } from '../../engine/types';
 import { useSimulation } from '../../state/useSimulation';
 import { DataTable, formatMoney, formatNumber, formatPer100, Section, type DataColumn } from '../../ui';
-import { about, PARTY_NAME } from '../shared';
+import { about, PARTY_NAME, RunError } from '../shared';
 import { Choice } from './Choice';
 import { unbroken } from './summary';
-import { RunError } from './RunError';
 import { currentLevel, isInput, levelText, metaOf, SWEEP_GROUPS, sweepText } from './sweepText';
 
 const money = (value: number) => formatMoney(about(value), { sign: true });
