@@ -160,7 +160,7 @@ export interface Need {
 }
 
 // The mean of a PERT or triangular distribution.
-const averageOf = ({ low, mode, high }: Range3, shape: Shape) =>
+export const averageOf = ({ low, mode, high }: Range3, shape: Shape) =>
   shape === 'pert' ? (low + 4 * mode + high) / 6 : (low + mode + high) / 3;
 
 // Bisects whole numbers between `good`, which passes, and `bad`, which does not. Returns a number that
