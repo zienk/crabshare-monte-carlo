@@ -41,6 +41,11 @@ Số cũ hơn vẫn ghi trong bảng để thấy giá đổi thế nào, nhưng
 - Cua trong mô hình nặng khoảng 200–300 g mỗi con. Giá chỉ dành cho cua từ 400 g trở lên thì không dùng.
 - Không dùng giá cua lột, cua cốm, vì CrabShare không bán hai loại này.
 
+Hai trường hợp gặp phải khi đọc bài, chốt **trước** khi tính bất kỳ mức nào:
+
+- Cua gạch "loại 1" ở Cà Mau mà bài không ghi cỡ: coi là từ 400 g nên không dùng. Lý do: năm bài về Cà Mau có ghi cỡ đều gọi loại 1 là từ 400 g. Ở tỉnh khác thì vẫn dùng, vì có nơi gọi 2–3 con/kg là loại 1. Cách này làm giá cua gạch thấp đi.
+- Bài có câu chữ hoặc bộ số trùng với bài khác: coi là chép lại, không tính thêm một lần.
+
 ## 5. Ba mức được tính thế nào
 
 - **Thấp:** đầu thấp nhất trong các lần ghi nhận được dùng.
