@@ -42,7 +42,7 @@ MEAT = {
     "days": (20, 25, 45),
     "startWeightG": (200, 225, 250),
     "gainPerDayG": (0.50, 0.55, 0.60),
-    "feedActual": (350, 700, 1_000),
+    "feedActual": (40, 350, 1_000),
     "utilActual": (350, 500, 1_000),
     "grade2Pct": (0, 10, 30),
     "sellThroughPct": (60, 85, 100),
@@ -83,11 +83,13 @@ class Scenario:
     liquidate_at_pct: float | None = None
 
 
+# The defaults of the app: spec 3.1, with labour and equipment counted.
+FARM = {"labour_per_crab_day": 330, "depreciation_per_crab_day": 200}
 SCENARIOS = {
-    "meat-default": Scenario(MEAT),
-    "roe-default": Scenario(ROE),
-    "roe-liquidate50": Scenario(ROE, liquidate_at_pct=50),
-    "meat-triangular": Scenario(MEAT, triangular=True),
+    "meat-default": Scenario(MEAT, **FARM),
+    "roe-default": Scenario(ROE, **FARM),
+    "roe-liquidate50": Scenario(ROE, liquidate_at_pct=50, **FARM),
+    "meat-triangular": Scenario(MEAT, triangular=True, **FARM),
 }
 
 
@@ -260,7 +262,7 @@ def batch_sampler(scenario, rng):
 # --- Section 3.3: capital locked when the batch opens ----------------------------------
 
 WEIGHT_BANDS = ((100, 125, 113), (125, 150, 138), (150, 200, 175),
-                (200, 250, 225), (250, 300, 275), (300, 350, 325))
+                (200, 250, 225), (250, 300, 275), (300, 350, 325), (350, 400, 375))
 
 
 def budget_weight_g(typical_weight_g):
@@ -580,8 +582,8 @@ def selftest():
     c.equal("round is half away from zero",
             [round_half_away(x) for x in (0.5, 1.5, -0.5, -2.5, 2.4)], [1, 2, -1, -3, 2])
     c.equal("weight bands include the lower end only",
-            [budget_weight_g(g) for g in (90, 100, 125, 199, 200, 225, 250, 349, 350)],
-            [113, 113, 138, 175, 225, 225, 275, 325, 325])
+            [budget_weight_g(g) for g in (90, 100, 125, 199, 200, 225, 250, 349, 350, 400)],
+            [113, 113, 138, 175, 225, 225, 275, 325, 375, 375])
     # 22.5 kg x 4.5% x 28.5 days = 28.856 kg -> 28.9 kg x 35,000.
     c.equal("budget of a 25-day meat batch", open_batch(Scenario(), 180_000, 25),
             Budget(4_050_000, 289, 1_011_500, 1_120_000, 6_181_500, 2_131_500, 1_065_750, 1_065_750))

@@ -145,7 +145,7 @@ test('modeInputs is every input at its typical value, with no event', () => {
   const s = defaultScenario('meat');
   expect(modeInputs(s)).toEqual({
     survivalPct: 85, buyPrice: 180_000, sellPrice: 330_000, days: 25, startWeightG: 225, gainPerDayG: 0.55,
-    feedActual: 700, utilActual: 500, grade2Pct: 10, sellThroughPct: 85, surplusDiscountPct: 25,
+    feedActual: 350, utilActual: 500, grade2Pct: 10, sellThroughPct: 85, surplusDiscountPct: 25,
     massDeath: false, massDeathAt: 0, massDeathSurvival: 0, buyerDefaults: false,
   });
   s.inputs.days.mode = 24.5;

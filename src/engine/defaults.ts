@@ -44,7 +44,7 @@ export function defaultScenario(product: ProductId): Scenario {
       days: meat ? range(20, 25, 45) : range(15, 24, 33),
       startWeightG: range(200, 225, 250),
       gainPerDayG: range(0.5, 0.55, 0.6),
-      feedActual: range(350, 700, 1_000),
+      feedActual: range(40, 350, 1_000),
       utilActual: range(350, 500, 1_000),
       grade2Pct: range(0, 10, 30),
       sellThroughPct: range(60, 85, 100),
@@ -58,8 +58,8 @@ export function defaultScenario(product: ProductId): Scenario {
     buyerDefaultPct: 5,
     corrBuySell: 0.6,
     corrMarketDiscount: -0.5,
-    labourPerCrabDay: null,
-    equipmentPerCrabDay: null,
+    labourPerCrabDay: 330,
+    equipmentPerCrabDay: 200,
     platformCostPerBatch: null,
     shape: 'pert',
   };
@@ -123,6 +123,18 @@ const SOURCES = {
     title: 'Nông nghiệp và Môi trường, 16/7/2026',
     url: 'https://nongnghiepmoitruong.vn/video/nuoi-cua-trong-hop-ung-dung-cong-nghe-tuan-hoan-khep-kin-tv821629.html',
   },
+  15: {
+    title: 'Báo Hà Tĩnh, 20/3/2023',
+    url: 'https://baohatinh.vn/doc-dao-mo-hinh-nuoi-cua-trong-hop-nhua-dau-tien-o-ha-tinh-post245930.html',
+  },
+  16: {
+    title: 'Dân trí, 10/8/2023',
+    url: 'https://dantri.com.vn/lao-dong-viec-lam/dua-nuoc-bien-len-nui-nuoi-cua-doc-than-kiem-50-trieu-dongthang-20230809163930383.htm',
+  },
+  17: {
+    title: 'Nông nghiệp và Môi trường, 5/9/2024',
+    url: 'https://nongnghiepmoitruong.vn/nuoi-cua-bien-lot-trong-hop-nhua-bang-he-thong-tuan-hoan-nuoc-o-do-thi-d396801.html',
+  },
 } as const;
 
 type Fields = Omit<FieldMeta, 'key' | 'sources'> & { from?: (keyof typeof SOURCES)[] };
@@ -169,8 +181,8 @@ const SAME_FOR_BOTH = {
     label: 'Tiền thức ăn thực tế',
     help: 'Người nuôi thật sự chi bao nhiêu tiền thức ăn cho một con mỗi ngày.',
     provenance: 'partial',
-    note: 'Mức cao theo một trại ở Hà Nội. Mức thấp tính từ định mức của CrabShare. Mức thường gặp do nhóm chọn.',
-    from: [10],
+    note: 'Mức thấp theo một trại ở Hà Tĩnh, mức cao theo một trại ở Hà Nội. Mức thường gặp lấy định mức của CrabShare.',
+    from: [15, 10],
   },
   utilActual: {
     ...PER_CRAB_DAY,
@@ -418,13 +430,19 @@ export const PARAM_META: Record<
   },
   labourPerCrabDay: {
     ...PER_CRAB_DAY,
-    ...NOT_COUNTED,
+    step: 10,
+    provenance: 'partial',
+    note: 'Tính từ một trại ở Thanh Hóa: gần 1.000 hộp, 2 người, 5 triệu đồng mỗi tháng. Để trống thì tính là 0 đồng.',
+    from: [16],
     label: 'Tiền công chăm sóc',
     help: 'Tiền công của người nuôi cho một con mỗi ngày.',
   },
   equipmentPerCrabDay: {
     ...PER_CRAB_DAY,
-    ...NOT_COUNTED,
+    step: 10,
+    provenance: 'partial',
+    note: 'Tính từ hệ thống 560 hộp giá 150 triệu, dùng 5 năm, 75% số ngày có cua. Hai số chia này do nhóm đặt. Để trống thì tính là 0 đồng.',
+    from: [17],
     label: 'Hao mòn máy móc',
     help: 'Tiền hao mòn hộp nuôi, máy bơm, trạm cân, camera cho một con mỗi ngày.',
   },

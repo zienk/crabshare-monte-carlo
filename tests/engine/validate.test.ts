@@ -15,7 +15,7 @@ test('the default scenarios have no issues and match spec 3.1 and 3.2', () => {
   expect(validateScenario(defaultScenario('roe'))).toEqual([]);
 
   const triples = (product: 'meat' | 'roe') => UNCERTAIN_KEYS.map((key) => Object.values(defaultScenario(product).inputs[key]));
-  const shared = [[200, 225, 250], [0.5, 0.55, 0.6], [350, 700, 1000], [350, 500, 1000], [0, 10, 30], [60, 85, 100], [10, 25, 50]];
+  const shared = [[200, 225, 250], [0.5, 0.55, 0.6], [40, 350, 1000], [350, 500, 1000], [0, 10, 30], [60, 85, 100], [10, 25, 50]];
   expect(triples('meat')).toEqual([
     [55, 85, 96], [130_000, 180_000, 230_000], [230_000, 330_000, 500_000], [20, 25, 45], ...shared,
   ]);
@@ -28,7 +28,7 @@ test('the default scenarios have no issues and match spec 3.1 and 3.2', () => {
   });
   expect(defaultScenario('roe')).toMatchObject({
     product: 'roe', crabs: 100, preorderPct: 30, massDeathPct: 5, massDeathMaxSurvivalPct: 50, buyerDefaultPct: 5,
-    corrBuySell: 0.6, corrMarketDiscount: -0.5, labourPerCrabDay: null, equipmentPerCrabDay: null, platformCostPerBatch: null,
+    corrBuySell: 0.6, corrMarketDiscount: -0.5, labourPerCrabDay: 330, equipmentPerCrabDay: 200, platformCostPerBatch: null,
     shape: 'pert',
   });
 });

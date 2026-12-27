@@ -17,8 +17,15 @@ import { validateScenario } from '../../src/engine/validate';
 
 type ScenarioEdit = Partial<Omit<Scenario, 'rules'>> & { rules?: Partial<Rules> };
 
+// The hand cases below use 700 đ of feed and no labour or equipment cost, whatever the defaults are.
 const roe = (edit: ScenarioEdit = {}): Scenario => {
-  const base = defaultScenario('roe');
+  const defaults = defaultScenario('roe');
+  const base: Scenario = {
+    ...defaults,
+    inputs: { ...defaults.inputs, feedActual: { low: 350, mode: 700, high: 1000 } },
+    labourPerCrabDay: null,
+    equipmentPerCrabDay: null,
+  };
   return { ...base, ...edit, rules: { ...base.rules, ...edit.rules } };
 };
 // The typical roe batch, with some inputs replaced.
@@ -171,7 +178,7 @@ test('the budget weight follows the bracket of the typical start weight', () => 
   };
   const known = [
     [50, 113], [100, 113], [124.9, 113], [125, 138], [150, 175], [199.9, 175], [200, 225],
-    [250, 275], [299.9, 275], [300, 325], [349.9, 325], [350, 325], [1000, 325],
+    [250, 275], [299.9, 275], [300, 325], [349.9, 325], [350, 375], [1000, 375],
   ];
   for (const [mode, weight] of known) expect([mode, budget(mode)]).toEqual([mode, weight]);
 });

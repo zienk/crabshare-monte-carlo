@@ -31,7 +31,8 @@ function budgetWeightG(typicalG: number): number {
   if (typicalG < 200) return 175;
   if (typicalG < 250) return 225;
   if (typicalG < 300) return 275;
-  return 325;
+  if (typicalG < 350) return 325;
+  return 375;
 }
 
 // Kilos of feed × 10. CostNormEvaluator.FeedKg uses decimals; whole numbers give the same halves:

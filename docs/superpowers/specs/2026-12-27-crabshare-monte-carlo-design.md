@@ -62,7 +62,7 @@ Mỗi số có ba mức thấp, thường gặp, cao, theo phân phối PERT: Be
 | `days` | Số ngày nuôi, làm tròn thành số nguyên | 20 / 25 / 45 | 15 / 24 / 33 | Có nguồn |
 | `startWeightG` | Khối lượng cua mua vào, g | 200 / 225 / 250 | 200 / 225 / 250 | Có nguồn |
 | `gainPerDayG` | Tăng trọng, g/ngày | 0,50 / 0,55 / 0,60 | 0,50 / 0,55 / 0,60 | Có nguồn |
-| `feedActual` | Thức ăn thực tế, đ/con/ngày | 350 / 700 / 1.000 | 350 / 700 / 1.000 | Có nguồn một phần |
+| `feedActual` | Thức ăn thực tế, đ/con/ngày | 40 / 350 / 1.000 | 40 / 350 / 1.000 | Có nguồn một phần |
 | `utilActual` | Điện nước thực tế, đ/con/ngày | 350 / 500 / 1.000 | 350 / 500 / 1.000 | Giả định |
 | `grade2Pct` | Phần cua sống bị xếp loại 2, % | 0 / 10 / 30 | 0 / 10 / 30 | Giả định |
 | `sellThroughPct` | Phần cua chưa đặt trước bán hết trong 14 ngày theo giá đã khóa, % | 60 / 85 / 100 | 60 / 85 / 100 | Giả định |
@@ -81,7 +81,7 @@ Mỗi số có ba mức thấp, thường gặp, cao, theo phân phối PERT: Be
 
 **Số chọn, không ngẫu nhiên**
 - Số con của lô N: 100. Phần đặt trước: 30% số con (giả định, hệ thống cho tối đa 50%).
-- Tiền công và khấu hao máy móc của người nuôi, đ/con/ngày: để trống, hiện "chưa tính", tính là 0.
+- Tiền công của người nuôi: 330 đ/con/ngày. Khấu hao máy móc: 200 đ/con/ngày. Cả hai có nguồn một phần, xem `docs/so-lieu-tham-khao.md` mục 5. Để trống thì hiện "chưa tính" và tính là 0.
 - Chi phí vận hành của CrabShare cho mỗi lô, đ: để trống, hiện "chưa tính", tính là 0.
 
 ### 3.2 Quy tắc của CrabShare
@@ -104,7 +104,7 @@ Giá trị mặc định đọc từ code tại commit `2a0dd2bf`.
 
 ### 3.3 Khóa vốn khi mở lô
 
-1. Khối lượng dự toán `budgetG` theo khoảng chứa mức thường gặp của `startWeightG`: 100–125→113, 125–150→138, 150–200→175, 200–250→225, 250–300→275, 300–350→325 (đầu dưới thuộc khoảng, đầu trên không). Ngoài khoảng thì lấy khoảng gần nhất.
+1. Khối lượng dự toán `budgetG` theo khoảng chứa mức thường gặp của `startWeightG`: 100–125→113, 125–150→138, 150–200→175, 200–250→225, 250–300→275, 300–350→325, 350–400→375 (đầu dưới thuộc khoảng, đầu trên không). Ngoài khoảng thì lấy khoảng gần nhất.
 2. `seedBudget = round(N × budgetG/1000 × buyPrice)`
 3. `feedKg = max(1, làm tròn tới 0,1 kg của N × budgetG/1000 × feedPctPerDay × (days + 3,5))`, nửa làm tròn lên, tính bằng số nguyên để không sai ở điểm giữa. `feedBudget = round(feedKg × feedPricePerKg)`. Theo `CostNormEvaluator.FeedKg`.
 4. `utilBudget = round(N × utilPerCrabDay × (days + 7))`
@@ -194,7 +194,7 @@ Menu trên cùng, địa chỉ dạng `#/lo`, `#/quy-tac`, `#/on-khong`, `#/nen-
  [Tải số liệu] [Tải kịch bản]        Hòa vốn: giá bán từ X đ/kg, tỷ lệ sống từ Y%
 ```
 - Cột trái: mỗi số có ba ô thấp, thường gặp, cao và nhãn "Có nguồn", "Có nguồn một phần" hoặc "Giả định". Nhóm ít dùng thu gọn được.
-- Thẻ người nuôi nêu rõ hệ thống trả bao nhiêu đ/con/ngày và chi phí thực tế thường gặp là bao nhiêu. Với số mặc định, định mức khoảng 700 đ còn thực tế 1.200 đ, nên người nuôi lỗ ở hầu hết lô. Đây là phát hiện cần cho thấy, không phải lỗi, và phụ thuộc vào giả định chi phí thức ăn, điện nước còn yếu nguồn.
+- Thẻ người nuôi nêu rõ hệ thống trả bao nhiêu đ/con/ngày và chi phí thực tế thường gặp là bao nhiêu. Với số mặc định, định mức khoảng 700 đ cho thức ăn và điện nước, còn thực tế thường gặp là 850 đ, thêm công và máy móc 530 đ. Kết quả ra sao thì hiện đúng như vậy, và ghi rõ phần này còn yếu nguồn.
 - Yếu tố ảnh hưởng: ghi "Xét từng yếu tố riêng, các số khác thay đổi độc lập". Mỗi hàng một yếu tố, hai chấm nối nhau là tỷ lệ lỗ khi yếu tố đó ở 10% thấp nhất và 10% cao nhất, xếp theo mức ảnh hưởng.
 - Hòa vốn: giữ các số khác ở mức thường gặp, không sự cố, tìm giá bán và tỷ lệ sống để nhà đầu tư vừa đủ vốn.
 - Lô bị thanh lý hoặc thiếu hàng đặt trước hiện số trên 100 lô.
@@ -267,11 +267,12 @@ Kết luận cho từng bên bằng thước đo cố định, không cần ai c
 
 - Xét "Chưa đủ rõ" trước. Mỗi kết luận kèm hai con số dẫn tới nó.
 - CrabShare: nếu chưa nhập chi phí vận hành mỗi lô thì ghi "Chưa đủ số để kết luận", vì phí luôn dương.
-- Người nuôi: nếu công và khấu hao để trống thì ghi thêm "chưa tính công và máy móc, thực tế sẽ thấp hơn".
+- Người nuôi có hai dòng: "đã trừ công và máy móc" (dùng để kết luận) và "chỉ trừ tiền mặt phải chi" (cộng lại công và khấu hao). Nếu hai ô này để trống thì ghi "chưa tính công và máy móc, thực tế sẽ thấp hơn".
 
 ### 10.2 Vì sao
 
 - `total = investor + farmer + platform` của từng lô, trên cùng các lô ngẫu nhiên. Đây là tiền bán cua trừ chi phí thật, trước khi chia.
+- Có thêm bản chưa trừ công và máy móc, tính bằng `total + công + khấu hao` của từng lô.
 - Hiện số lô có `total < 0` trên 100 lô và mức giữa, kèm câu "Đổi phí, phần chia, mốc sống hay định mức không làm số này đổi. Quy tắc chỉ quyết định ai nhận bao nhiêu."
 - Test: khi không thanh lý, đổi `platformFeePct`, `baseSharePct`, `survivalThresholdPct`, `lowTierPct`, `midTierFactorPct`, `feedPctPerDay`, `feedPricePerKg`, `utilPerCrabDay` thì `total` của từng lô có thu hoạch giữ nguyên từng đồng.
 

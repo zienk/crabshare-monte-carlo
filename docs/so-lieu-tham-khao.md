@@ -1,6 +1,6 @@
 # Số liệu đầu vào cho mô phỏng lời lỗ một lô cua
 
-Tra ngày 25/12/2026. Dùng cho bài mô phỏng trong báo cáo đồ án, không hiển thị trên web (BR-219).
+Tra ngày 25/12/2026, thêm mục 5 ngày 27/12/2026. Dùng cho bài mô phỏng trong báo cáo đồ án, không hiển thị trên web (BR-219).
 
 **Cách đọc:** "Có nguồn" là đã mở trang gốc và thấy số. "Giả định" là nhóm tự đặt, phải ghi rõ trong báo cáo.
 
@@ -16,12 +16,14 @@ Mỗi số có ba mức: thấp nhất, thường gặp, cao nhất. Mức "thư
 | Giá bán cua gạch, đ/kg | 350.000 | 600.000 | 850.000 | Có nguồn [3][5][7] |
 | Giá mua cua đầu vào nuôi cua thịt, đ/kg | 130.000 | 180.000 | 230.000 | Đầu thấp có nguồn, năm 2022 [8]. Đầu cao lấy bằng giá cua y [3] |
 | Giá mua cua cái thiếu gạch, đ/kg | 250.000 | 300.000 | 350.000 | Mức giữa có nguồn [9]. Hai đầu là giả định |
-| Tiền thức ăn, đ/con/ngày | 350 | 700 | 1.000 | Đầu cao có nguồn [10]. Đầu thấp tính từ định mức hệ thống |
+| Tiền thức ăn, đ/con/ngày | 40 | 350 | 1.000 | Hai đầu có nguồn [15][10], giữa là định mức hệ thống. Xem mục 5 |
 | Điện nước, đ/con/ngày | 350 | 500 | 1.000 | Định mức đang và từng dùng trong hệ thống, chưa có nguồn ngoài |
 | Số ngày nuôi cua thịt | 20 | 25 | 45 | Có nguồn [11][12] |
 | Số ngày nuôi cua gạch | 15 | 24 | 33 | Có nguồn [1][13] |
 | Khối lượng cua mua vào, g | 200 | 225 | 250 | Khuyến nông Cà Mau nêu 150–250 g [14] |
 | Tăng trọng, g/con/ngày | 0,50 | 0,55 | 0,60 | Có nguồn [1] |
+| Tiền công, đ/con/ngày | – | 330 | – | Có nguồn một phần [16]. Xem mục 5 |
+| Khấu hao máy móc, đ/con/ngày | – | 200 | – | Có nguồn một phần [17]. Xem mục 5 |
 
 Quy tắc chia tiền theo hệ thống: phí nền tảng 2% doanh thu. Người nuôi nhận 20% tiền lời khi sống từ 85%, 10% khi sống 70–85%, 0% khi dưới 70%.
 
@@ -52,8 +54,8 @@ Chi phí gần như nhau (200.662–206.526 đ/kg), nên khác biệt chủ yế
 ## 3. Còn thiếu hoặc yếu
 
 - **Giá cua ốp:** không tìm được nguồn nào ghi thẳng giá này. Nên hỏi thương lái.
-- **Giá cá tạp và tiền điện của trại hộp:** không tìm được. Nên hỏi trại.
-- **Công chăm sóc và khấu hao hộp, máy, trạm cân, camera:** chưa tính.
+- **Tiền điện của trại hộp:** không tìm được trại nào nêu. Mức 500 đ/con/ngày tương đương 1 kW chạy suốt ngày đêm cho 100 con, theo giá điện sản xuất bình quân khoảng 2.080 đ/kWh. Đo bằng công tơ một tuần là biết. Đây là số yếu nhất.
+- **Giá cá tạp hiện nay:** chỉ có số năm 2012 (5.000–10.000 đ/kg), quá cũ nên không dùng.
 - **Các trại nuôi hộp trên báo hầu hết bán cua lột, cua cốm** giá 600.000–900.000 đ/kg. Đừng lấy lãi của họ gán cho cua thịt.
 - **Số trên báo là lời chủ trại kể**, chưa ai kiểm chứng.
 - **Tỷ lệ sống trong hộp riêng:** đoạn trích tìm kiếm nhắc 63–79% (nuôi trong xô) và 79–92% (nhà cua đứng, ngày 60), nhưng chưa mở được bài gốc nên chưa dùng.
@@ -62,6 +64,24 @@ Chi phí gần như nhau (200.662–206.526 đ/kg), nên khác biệt chủ yế
 
 - Lô mẫu CS-2612-CG01 có vốn 500.000 đ/con, trong khi con to nhất bán được khoảng 202.000 đ (0,42 kg × 480.000 đ/kg).
 - Các lô mẫu mua cua khoảng 280–320 g và bán cỡ lớn nhất 420 g. Với mức tăng 0,5–0,6 g/ngày, 35 ngày chỉ thêm khoảng 20 g.
+
+## 5. Chi phí nuôi mỗi con mỗi ngày
+
+Các số này được chọn trước khi xem kết quả mô phỏng. Mở trang gốc kiểm lại ngày 27/12/2026.
+
+| Khoản | Mức dùng | Cách ra số |
+|---|---|---|
+| Thức ăn, thấp | 40 đ | Trại Hà Tĩnh: 40.000–50.000 đ/ngày, đang nuôi 1.200 con [15]. Bài không nói thẳng số tiền này cho bao nhiêu con |
+| Thức ăn, thường gặp | 350 đ | Định mức của CrabShare: 4,5% của 225 g × 35.000 đ/kg. Nằm giữa hai số của trại |
+| Thức ăn, cao | 1.000 đ | Trại Hà Nội [10] |
+| Tiền công | 330 đ | Trại Thanh Hóa: gần 1.000 hộp, 2 người, 5 triệu đồng mỗi tháng [16]. 10.000.000 / 30 / 1.000 |
+| Khấu hao máy móc | 200 đ | Hệ thống 560 hộp giá 150 triệu [17], tức 268.000 đ/hộp. Chia 5 năm và 75% số ngày có cua. Hai số chia này là giả định |
+
+Lô 100 con không nuôi nổi một người làm cả ngày. Mức 330 đ chỉ đúng khi trại nuôi nhiều lô cùng lúc.
+
+Số để đối chiếu, không đưa vào mô hình:
+- Một bài phân tích trên Tép Bạc ước tính trại hộp hoàn vốn khoảng 5 năm, không phải 6–8 tháng như quảng cáo, và tỷ lệ sống 50–73% trong thực nghiệm có kiểm soát [18]. Báo địa phương nêu trên 90% [15].
+- Chi phí sản xuất khoảng 300.000 đ/kg theo một chuyên gia, chủ yếu cho cua lột [17].
 
 ## Nguồn
 
@@ -79,3 +99,7 @@ Chi phí gần như nhau (200.662–206.526 đ/kg), nên khác biệt chủ yế
 12. [Thanh Niên, 19/4/2024](https://thanhnien.vn/ky-su-co-khi-nuoi-cua-bien-trong-hop-nhua-185240419092405393.htm). Nuôi khoảng 45 ngày, Trà Vinh. Trại này nuôi cua lột, cua cốm.
 13. [Nông nghiệp và Môi trường, 15/6/2011](https://nongnghiepmoitruong.vn/nuoi-vo-cua-gach-d79861.html). Vỗ gạch khoảng 15 ngày.
 14. [Nông nghiệp và Môi trường, 16/7/2026](https://nongnghiepmoitruong.vn/video/nuoi-cua-trong-hop-ung-dung-cong-nghe-tuan-hoan-khep-kin-tv821629.html). Trung tâm Khuyến nông Cà Mau.
+15. [Báo Hà Tĩnh, 20/3/2023](https://baohatinh.vn/doc-dao-mo-hinh-nuoi-cua-trong-hop-nhua-dau-tien-o-ha-tinh-post245930.html). Tiền thức ăn 40.000–50.000 đ/ngày, đang nuôi 1.200 con, Nghi Xuân.
+16. [Dân trí, 10/8/2023](https://dantri.com.vn/lao-dong-viec-lam/dua-nuoc-bien-len-nui-nuoi-cua-doc-than-kiem-50-trieu-dongthang-20230809163930383.htm). Gần 1.000 hộp, 2 lao động, lương 5 triệu đồng/tháng, Thanh Hóa.
+17. [Nông nghiệp và Môi trường, 5/9/2024](https://nongnghiepmoitruong.vn/nuoi-cua-bien-lot-trong-hop-nhua-bang-he-thong-tuan-hoan-nuoc-o-do-thi-d396801.html). Hệ thống 560 hộp giá 150 triệu đồng, Cần Giờ.
+18. [Tép Bạc, 17/10/2026](https://tepbac.com/tin-tuc/full/nuoi-cua-trong-hop-nhua-loi-hua-bac-ty-va-cai-bay-hoan-von-39177.html). Bài phân tích, mục Góc nhìn.
