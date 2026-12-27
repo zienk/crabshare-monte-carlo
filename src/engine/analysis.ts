@@ -52,7 +52,7 @@ export interface LotResult {
   breakEven: BreakEven;
 }
 
-const perParty = <T>(f: (party: Party) => T): Record<Party, T> => ({
+export const perParty = <T>(f: (party: Party) => T): Record<Party, T> => ({
   investor: f('investor'),
   farmer: f('farmer'),
   platform: f('platform'),
@@ -69,6 +69,15 @@ function collect(blocks: BlockResult[], value: (b: BlockResult, i: number) => nu
   let at = 0;
   for (const b of blocks) for (let i = 0; i < b.n; i++) out[at++] = value(b, i);
   return out;
+}
+
+// Each party's results in the first n batches of a seed: block 0, then 1, and so on.
+export function runParties(s: Scenario, seed: number, n: number): Record<Party, Float64Array> {
+  const blocks: BlockResult[] = [];
+  for (let done = 0; done < n; done += BLOCK) {
+    blocks.push(runBlock(s, seed, blocks.length, Math.min(BLOCK, n - done), false));
+  }
+  return perParty((party) => collect(blocks, (b, i) => b[party][i]));
 }
 
 export function assembleLot(s: Scenario, seed: number, blocks: BlockResult[], driverBlocks: BlockResult[]): LotResult {
@@ -329,12 +338,8 @@ function withValue(s: Scenario, key: SweepKey, x: number): Scenario {
 }
 
 export function sweepPoint(s: Scenario, key: SweepKey, x: number, seed: number, n: number): SweepPoint {
-  const scenario = withValue(s, key, x);
-  const blocks: BlockResult[] = [];
-  for (let done = 0; done < n; done += BLOCK) {
-    blocks.push(runBlock(scenario, seed, blocks.length, Math.min(BLOCK, n - done), false));
-  }
-  const summaries = perParty((party) => summarize(collect(blocks, (b, i) => b[party][i]).sort()));
+  const results = runParties(withValue(s, key, x), seed, n);
+  const summaries = perParty((party) => summarize(results[party].sort()));
   return {
     x,
     loss: perParty((party) => summaries[party].loss),
