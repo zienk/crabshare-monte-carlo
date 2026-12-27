@@ -30,8 +30,11 @@ export default function ViabilityPage() {
     async (client: Client, signal: AbortSignal): Promise<Answered<T>> => ({ scenario, result: await question(client, signal) });
 
   const lot = useSimulation(ask((client, signal) => client.lot(scenario, seed, runs, signal)), [scenario, seed, runs]);
+  // Without any verdict the page has one thing to say, and one button to try again.
+  const nothing = lot.data === null && lot.status === 'error';
   // Everything else waits until the verdict is there, which then has all processors to itself.
-  const later = <T,>(question: (client: Client, signal: AbortSignal) => Promise<T>) => (lot.status === 'running' ? null : ask(question));
+  const later = <T,>(question: (client: Client, signal: AbortSignal) => Promise<T>) =>
+    lot.status === 'running' || nothing ? null : ask(question);
   const incentive = useSimulation(later((client, signal) => client.incentive(scenario, seed, signal)), [scenario, seed]);
   const grid = useSimulation(later((client, signal) => client.grid(scenario, seed, signal)), [scenario, seed]);
   const needs = useSimulation(later((client, signal) => client.needs(scenario, seed, signal)), [scenario, seed]);
@@ -76,23 +79,23 @@ export default function ViabilityPage() {
           </Part>
         </section>
 
-        <div className="mt-10 border-t border-hairline">
+        <div className="mt-10 border-t border-hairline" hidden={nothing}>
           <Section title="Vì sao ra kết quả này?">
             <Part run={lot} room="min-h-[536px] @min-[720px]:min-h-[265px]">
               {({ scenario, result }) => <WholeBatch scenario={scenario} lot={result} />}
             </Part>
             <Topic title="Quy tắc có khuyến khích nuôi tốt không?">
               <Part run={incentive} room="min-h-[617px] @min-[860px]:min-h-[448px]">
-                {({ result }) => <IncentiveLine incentive={result} />}
+                {({ scenario, result }) => <IncentiveLine scenario={scenario} incentive={result} />}
               </Part>
             </Topic>
           </Section>
 
           <Section title="Cải thiện được gì?">
             <Part run={lotAndGrid} room="min-h-[101px] @min-[720px]:min-h-[50px]">
-              {([{ result: lot }, { result: grid }]) => (
+              {([{ scenario, result: lot }, { result: grid }]) => (
                 <Answer
-                  sentences={bothSidesSentences({ total: lot.total.mean, platform: lot.parties.platform.mean, current: grid.current, cells: grid.cells })}
+                  sentences={bothSidesSentences({ total: lot.total, platform: lot.parties.platform.mean, current: grid.current, cells: grid.cells }, scenario)}
                 />
               )}
             </Part>

@@ -22,7 +22,7 @@ const NEEDS: Record<Need['key'], { name: string; unit: string; who: string }> = 
   survivalPct: {
     name: 'Tỷ lệ sống',
     unit: '%',
-    who: 'Cua sống nhiều hơn thì người nuôi phải chăm kỹ hơn, còn nhà đầu tư được phần lớn.',
+    who: 'Cua sống nhiều hơn thì nhà đầu tư được phần lớn. Người nuôi phải chăm kỹ hơn mà chưa chắc được thêm, xem “Quy tắc có khuyến khích nuôi tốt không?” ở trên.',
   },
   runningCost: {
     name: 'Chi phí nuôi',

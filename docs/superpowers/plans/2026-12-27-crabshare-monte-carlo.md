@@ -250,7 +250,7 @@ export interface PlatformPlan { batchesPerMonth: number; roeShare: number; fixed
 export interface PlatformChunk { futures: number; feeByMonth: Float64Array /* futures × 12 opening months × 101 prefix sums of platform money for 0..100 batches */; portfolio: Record<number, Float64Array> /* return per đồng invested */ }
 export function runPlatformChunk(meat: Scenario, roe: Scenario, plan: PlatformPlan, seed: number, chunk: number, futures: number): PlatformChunk;
 export const PORTFOLIO_SIZES = [1,2,3,5,10,20,50] as const;
-export interface PlatformResult { futures: number; neededBatches: number | null /* null = more than 100 */; fan: { month: number; p5: number; p25: number; p50: number; p75: number; p95: number }[]; endsPositive: number; portfolio: { batches: number; loss: number; p5: number; p50: number }[]; medianPerBatch: number }
+export interface PlatformResult { futures: number; neededBatches: number | null /* null = more than 100 */; fan: { month: number; p5: number; p25: number; p50: number; p75: number; p95: number }[]; endsPositive: number; portfolio: { batches: number; loss: number; p5: number; p50: number }[]; meanPerBatch: number }
 export function assemblePlatform(plan: PlatformPlan, chunks: PlatformChunk[]): PlatformResult;
 ```
 
@@ -372,7 +372,7 @@ formatMoney(v: number, opts?: { sign?: boolean }): string; formatPer100(p: numbe
 **Files:** Create `src/pages/platform/*`. Test: `e2e/platform.spec.ts`.
 
 - [ ] **Step 1:** Inputs: batches per month, share of roe batches, fixed cost per month (10,000,000 with the note "Số ví dụ, hãy thay bằng chi phí thật"), cost per batch, and under "Nâng cao" the two shared-shock percentages.
-- [ ] **Step 2:** Results: "Cần ít nhất X lô mỗi tháng" (or "Cần hơn 100 lô mỗi tháng") with the rule "đủ bù chi phí sau 12 tháng trong 90 trên 100 kịch bản"; the fee CrabShare keeps per batch; the fan chart for the chosen count with a zero line; "Chia vốn ra nhiều lô" as loss per 100 against 1, 2, 3, 5, 10, 20, 50 batches, with the limit that a shared price drop still hits every batch. `neededBatches` is null in two cases: when `medianPerBatch` is 0 or less, say "Mỗi lô thu không đủ bù chi phí của chính lô đó, nên thêm lô cũng không giúp được"; otherwise "Cần hơn 100 lô mỗi tháng". State under the chart that each batch's fee and running cost are counted in the month after it opens, so the batches of month 12 are not in yet. Check the plan with `validatePlan`.
+- [ ] **Step 2:** Results: "Cần ít nhất X lô mỗi tháng" (or "Cần hơn 100 lô mỗi tháng") with the rule "đủ bù chi phí sau 12 tháng trong 90 trên 100 kịch bản"; the fee CrabShare keeps per batch; the fan chart for the chosen count with a zero line; "Chia vốn ra nhiều lô" as loss per 100 against 1, 2, 3, 5, 10, 20, 50 batches, with the limit that a shared price drop still hits every batch. `neededBatches` is null in two cases: when `meanPerBatch` is 0 or less, say "Tính trung bình, mỗi lô thu không đủ bù chi phí, nên mở thêm lô cũng không giúp được"; otherwise "Cần hơn 100 lô mỗi tháng". State under the chart that each batch's fee and running cost are counted in the month after it opens, so the batches of month 12 are not in yet. Check the plan with `validatePlan`.
 - [ ] **Step 3:** Tests: raising the fixed cost raises the needed count; a huge cost shows "hơn 100 lô"; an invalid value keeps the old result; 390 px. Look at the three sizes, fix, commit `feat: add platform page`.
 
 ### Task 10: Pages "Giả định và nguồn" and "Độ tin cậy" (spec 5.4, 5.5)

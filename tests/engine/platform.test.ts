@@ -243,12 +243,12 @@ describe('assemblePlatform', () => {
     expect(reach(100)).toBe(1);
   });
 
-  test('median platform money per batch', () => {
-    expect(assemblePlatform(plan, [steady(10, 20, 90)]).medianPerBatch).toBe(20);
+  test('mean platform money per batch', () => {
+    expect(assemblePlatform(plan, [steady(10, 20), steady(90)]).meanPerBatch).toBe(40);
     const r = assemblePlatform({ ...plan, roeShare: 1 }, chunks({ ...plan, roeShare: 1 }, 1, 20));
     // 2% of the revenue of a typical roe batch.
     const typical = evaluate(roe, modeInputs(roe)).fee;
-    expect(Math.abs(r.medianPerBatch / typical - 1)).toBeLessThan(0.15);
+    expect(Math.abs(r.meanPerBatch / typical - 1)).toBeLessThan(0.15);
   });
 
   test('spreading money over 50 roe batches lowers the chance of a loss', () => {
