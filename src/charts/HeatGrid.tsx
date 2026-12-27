@@ -183,182 +183,185 @@ export function HeatGrid({
   const pinned = `translate(${scrolled / scale} 0)`;
 
   return (
-    <div ref={frameRef} className="relative" onPointerLeave={(event) => event.pointerType !== 'touch' && setShown(null)}>
-      <div
-        ref={scroller}
-        className="heat"
-        style={{ minHeight: height * scale }}
-        onScroll={(event) => setScrolled(event.currentTarget.scrollLeft)}
-      >
-        {width > 0 && (
-          <svg
-            ref={grid}
-            data-chart={cells.length > 0 ? true : undefined}
-            role="grid"
-            aria-label={
-              `${valueName}, theo ${rows.name.toLocaleLowerCase('vi')} và ${columns.name.toLocaleLowerCase('vi')}.` +
-              (present.length ? ` Từ ${formatValue(Math.min(...present))} đến ${formatValue(Math.max(...present))}.` : ' Chưa có kết quả.') +
-              (currentCell ? ` Đang dùng: ${numberNames[0]} ${currentCell.numbers[0]}, ${numberNames[1]} ${currentCell.numbers[1]}.` : '')
-            }
-            aria-rowcount={rows.items.length + 1}
-            aria-colcount={columns.items.length + 1}
-            width={drawnWidth * scale}
-            height={height * scale}
-            viewBox={`0 0 ${drawnWidth} ${height}`}
-            style={{ fontVariantNumeric: 'tabular-nums' }}
-          >
-            {byPlace.map((row, r) => (
-              <g key={rows.items[r].key} role="row" aria-label={`${rows.name} ${rows.items[r].label}`}>
-                {row.map((cell, c) => {
-                  if (!cell)
+    <>
+      {width > 0 && contentWidth > width && <p className="mb-2 text-small text-muted">Vuốt ngang để xem hết các cột.</p>}
+      <div ref={frameRef} className="relative" onPointerLeave={(event) => event.pointerType !== 'touch' && setShown(null)}>
+        <div
+          ref={scroller}
+          className="heat"
+          style={{ minHeight: height * scale }}
+          onScroll={(event) => setScrolled(event.currentTarget.scrollLeft)}
+        >
+          {width > 0 && (
+            <svg
+              ref={grid}
+              data-chart={cells.length > 0 ? true : undefined}
+              role="grid"
+              aria-label={
+                `${valueName}, theo ${rows.name.toLocaleLowerCase('vi')} và ${columns.name.toLocaleLowerCase('vi')}.` +
+                (present.length ? ` Từ ${formatValue(Math.min(...present))} đến ${formatValue(Math.max(...present))}.` : ' Chưa có kết quả.') +
+                (currentCell ? ` Đang dùng: ${numberNames[0]} ${currentCell.numbers[0]}, ${numberNames[1]} ${currentCell.numbers[1]}.` : '')
+              }
+              aria-rowcount={rows.items.length + 1}
+              aria-colcount={columns.items.length + 1}
+              width={drawnWidth * scale}
+              height={height * scale}
+              viewBox={`0 0 ${drawnWidth} ${height}`}
+              style={{ fontVariantNumeric: 'tabular-nums' }}
+            >
+              {byPlace.map((row, r) => (
+                <g key={rows.items[r].key} role="row" aria-label={`${rows.name} ${rows.items[r].label}`}>
+                  {row.map((cell, c) => {
+                    if (!cell)
+                      return (
+                        <g key={columns.items[c].key} role="gridcell" aria-label={`${columns.items[c].label}: ${gapName}`}>
+                          <rect x={cellX(c) + 0.5} y={cellY(r) + 0.5} width={cellWidth - 1} height={CELL_HEIGHT - 1} rx={3} fill="none" stroke={GRID} />
+                          {hasGaps && (
+                            <text x={cellX(c) + cellWidth / 2} y={cellY(r) + CELL_HEIGHT / 2 + 5} textAnchor="middle" fontSize={numberSize} fill={MUTED}>
+                              –
+                            </text>
+                          )}
+                        </g>
+                      );
+                    const place = { row: r, column: c };
+                    const fill = shade(cell.value);
+                    const ink = inkOn(fill);
+                    const [x, y] = [cellX(c), cellY(r)];
+                    const word = same(current, cell) ? 'đang dùng' : same(selected, cell) ? 'đang xem' : '';
+                    const hasWord = word !== '' && textWidth(word) + 8 <= cellWidth;
+                    const middle = x + cellWidth / 2;
+                    const base = y + (hasWord ? 19 : CELL_HEIGHT / 2 + 5);
+                    // The line stands in the middle, unless a long number needs it to step aside.
+                    const [left, right] = numberWidths(cell);
+                    const spare = cellWidth / 2 - DIVIDE - 4;
+                    const line = middle + Math.max(0, left - spare) - Math.max(0, right - spare);
                     return (
-                      <g key={columns.items[c].key} role="gridcell" aria-label={`${columns.items[c].label}: ${gapName}`}>
-                        <rect x={cellX(c) + 0.5} y={cellY(r) + 0.5} width={cellWidth - 1} height={CELL_HEIGHT - 1} rx={3} fill="none" stroke={GRID} />
-                        {hasGaps && (
-                          <text x={cellX(c) + cellWidth / 2} y={cellY(r) + CELL_HEIGHT / 2 + 5} textAnchor="middle" fontSize={numberSize} fill={MUTED}>
-                            –
+                      <g
+                        key={cell.column}
+                        role="gridcell"
+                        className={`heat__cell ${onSelect ? 'heat__cell--open' : ''}`}
+                        data-place={`${r}-${c}`}
+                        tabIndex={tabStop?.row === r && tabStop.column === c ? 0 : -1}
+                        aria-label={describe(cell, place)}
+                        aria-selected={onSelect ? same(selected, cell) : undefined}
+                        onKeyDown={(event) => onKeyDown(event, cell, place)}
+                        onFocus={(event) => {
+                          setFocus(place);
+                          if (event.currentTarget.matches(':focus-visible')) setShown(place);
+                        }}
+                        onBlur={() => setShown(null)}
+                        onPointerEnter={() => setShown(place)}
+                        onClick={() => onSelect?.({ row: cell.row, column: cell.column })}
+                      >
+                        <rect x={x} y={y} width={cellWidth} height={CELL_HEIGHT} rx={3} fill={fill} />
+                        <g fontSize={numberSize} fill={ink}>
+                          <text x={line - DIVIDE} y={base} textAnchor="end" fontWeight={cell.lead === 0 ? 600 : 400}>
+                            {cell.numbers[0]}
+                          </text>
+                          <line x1={line} x2={line} y1={base - 12} y2={base + 2} stroke={ink} strokeOpacity={0.45} />
+                          <text x={line + DIVIDE} y={base} fontWeight={cell.lead === 1 ? 600 : 400}>
+                            {cell.numbers[1]}
+                          </text>
+                        </g>
+                        {hasWord && (
+                          <text x={middle} y={y + 36} textAnchor="middle" fontSize={TEXT} fill={ink}>
+                            {word}
                           </text>
                         )}
                       </g>
                     );
-                  const place = { row: r, column: c };
-                  const fill = shade(cell.value);
-                  const ink = inkOn(fill);
-                  const [x, y] = [cellX(c), cellY(r)];
-                  const word = same(current, cell) ? 'đang dùng' : same(selected, cell) ? 'đang xem' : '';
-                  const hasWord = word !== '' && textWidth(word) + 8 <= cellWidth;
-                  const middle = x + cellWidth / 2;
-                  const base = y + (hasWord ? 19 : CELL_HEIGHT / 2 + 5);
-                  // The line stands in the middle, unless a long number needs it to step aside.
-                  const [left, right] = numberWidths(cell);
-                  const spare = cellWidth / 2 - DIVIDE - 4;
-                  const line = middle + Math.max(0, left - spare) - Math.max(0, right - spare);
-                  return (
-                    <g
-                      key={cell.column}
-                      role="gridcell"
-                      className={`heat__cell ${onSelect ? 'heat__cell--open' : ''}`}
-                      data-place={`${r}-${c}`}
-                      tabIndex={tabStop?.row === r && tabStop.column === c ? 0 : -1}
-                      aria-label={describe(cell, place)}
-                      aria-selected={onSelect ? same(selected, cell) : undefined}
-                      onKeyDown={(event) => onKeyDown(event, cell, place)}
-                      onFocus={(event) => {
-                        setFocus(place);
-                        if (event.currentTarget.matches(':focus-visible')) setShown(place);
-                      }}
-                      onBlur={() => setShown(null)}
-                      onPointerEnter={() => setShown(place)}
-                      onClick={() => onSelect?.({ row: cell.row, column: cell.column })}
-                    >
-                      <rect x={x} y={y} width={cellWidth} height={CELL_HEIGHT} rx={3} fill={fill} />
-                      <g fontSize={numberSize} fill={ink}>
-                        <text x={line - DIVIDE} y={base} textAnchor="end" fontWeight={cell.lead === 0 ? 600 : 400}>
-                          {cell.numbers[0]}
-                        </text>
-                        <line x1={line} x2={line} y1={base - 12} y2={base + 2} stroke={ink} strokeOpacity={0.45} />
-                        <text x={line + DIVIDE} y={base} fontWeight={cell.lead === 1 ? 600 : 400}>
-                          {cell.numbers[1]}
-                        </text>
-                      </g>
-                      {hasWord && (
-                        <text x={middle} y={y + 36} textAnchor="middle" fontSize={TEXT} fill={ink}>
-                          {word}
-                        </text>
-                      )}
-                    </g>
-                  );
-                })}
-              </g>
-            ))}
-            {outlined(selected, true)}
-            {outlined(current, false)}
-            {focus && cellAt(focus) && (
-              <rect
-                data-screen-only
-                className="heat__ring"
-                x={cellX(focus.column) - 3}
-                y={cellY(focus.row) - 3}
-                width={cellWidth + 6}
-                height={CELL_HEIGHT + 6}
-                rx={6}
-                fill="none"
-                stroke={FOCUS}
-                strokeWidth={2.5}
-              />
-            )}
-            <g role="row" fontSize={TEXT} fill={INK}>
-              {columns.items.map((column, c) => (
-                <text key={column.key} role="columnheader" x={cellX(c) + cellWidth / 2} y={top - 9} textAnchor="middle">
-                  {column.label}
-                </text>
+                  })}
+                </g>
               ))}
-            </g>
-            <g data-pinned transform={pinned}>
-              <rect x={-1} y={0} width={labelWidth - 3} height={gridBottom} fill="#fff" />
-              <g fontSize={TEXT} fill={MUTED} aria-hidden>
-                {heading.map((line, i) => (
-                  <text key={line} x={0} y={top - 9 - (heading.length - 1 - i) * 17}>
-                    {line}
-                  </text>
-                ))}
-                {columnHeading.map((line, i) => (
-                  <text key={line} x={labelWidth} y={top - 9 - (columnHeading.length - i) * 18}>
-                    {line}
+              {outlined(selected, true)}
+              {outlined(current, false)}
+              {focus && cellAt(focus) && (
+                <rect
+                  data-screen-only
+                  className="heat__ring"
+                  x={cellX(focus.column) - 3}
+                  y={cellY(focus.row) - 3}
+                  width={cellWidth + 6}
+                  height={CELL_HEIGHT + 6}
+                  rx={6}
+                  fill="none"
+                  stroke={FOCUS}
+                  strokeWidth={2.5}
+                />
+              )}
+              <g role="row" fontSize={TEXT} fill={INK}>
+                {columns.items.map((column, c) => (
+                  <text key={column.key} role="columnheader" x={cellX(c) + cellWidth / 2} y={top - 9} textAnchor="middle">
+                    {column.label}
                   </text>
                 ))}
               </g>
-              <g fontSize={TEXT} fill={INK}>
-                {rows.items.map((row, r) => (
-                  <text key={row.key} role="rowheader" x={0} y={cellY(r) + CELL_HEIGHT / 2 + 4.5}>
-                    {row.label}
-                  </text>
-                ))}
-              </g>
-            </g>
-            <g data-pinned transform={pinned} aria-hidden>
-              <TextLines lines={key} top={gridBottom + 12} />
-              <TextLines lines={keyTitle} top={gridBottom + 12 + key.length * 20} />
-              <g transform={`translate(0 ${shadesTop})`} fontSize={TEXT} fill={INK}>
-                <text x={0} y={15}>
-                  {formatValue(low)}
-                </text>
-                <g transform={`translate(${textWidth(formatValue(low)) + 8} 4)`}>
-                  {Array.from({ length: SHADES }, (_, i) => (
-                    <rect key={i} x={i * 24} width={22} height={14} rx={3} fill={heatColour(i / (SHADES - 1))} />
+              <g data-pinned transform={pinned}>
+                <rect x={-1} y={0} width={labelWidth - 3} height={gridBottom} fill="#fff" />
+                <g fontSize={TEXT} fill={MUTED} aria-hidden>
+                  {heading.map((line, i) => (
+                    <text key={line} x={0} y={top - 9 - (heading.length - 1 - i) * 17}>
+                      {line}
+                    </text>
                   ))}
-                  <text x={SHADES * 24 + 6} y={11}>
-                    {formatValue(high)}
-                  </text>
+                  {columnHeading.map((line, i) => (
+                    <text key={line} x={labelWidth} y={top - 9 - (columnHeading.length - i) * 18}>
+                      {line}
+                    </text>
+                  ))}
+                </g>
+                <g fontSize={TEXT} fill={INK}>
+                  {rows.items.map((row, r) => (
+                    <text key={row.key} role="rowheader" x={0} y={cellY(r) + CELL_HEIGHT / 2 + 4.5}>
+                      {row.label}
+                    </text>
+                  ))}
                 </g>
               </g>
-              <g transform={`translate(0 ${marksTop})`}>
-                <Legend items={marks.placed} />
+              <g data-pinned transform={pinned} aria-hidden>
+                <TextLines lines={key} top={gridBottom + 12} />
+                <TextLines lines={keyTitle} top={gridBottom + 12 + key.length * 20} />
+                <g transform={`translate(0 ${shadesTop})`} fontSize={TEXT} fill={INK}>
+                  <text x={0} y={15}>
+                    {formatValue(low)}
+                  </text>
+                  <g transform={`translate(${textWidth(formatValue(low)) + 8} 4)`}>
+                    {Array.from({ length: SHADES }, (_, i) => (
+                      <rect key={i} x={i * 24} width={22} height={14} rx={3} fill={heatColour(i / (SHADES - 1))} />
+                    ))}
+                    <text x={SHADES * 24 + 6} y={11}>
+                      {formatValue(high)}
+                    </text>
+                  </g>
+                </g>
+                <g transform={`translate(0 ${marksTop})`}>
+                  <Legend items={marks.placed} />
+                </g>
               </g>
-            </g>
-          </svg>
+            </svg>
+          )}
+        </div>
+        {shown && shownCell && shownX > labelWidth && shownX < width && (
+          <ChartTooltip
+            x={shownX}
+            y={cellY(shown.row) + CELL_HEIGHT + 8}
+            width={width}
+            scale={scale}
+            content={
+              <TooltipRows
+                title={
+                  <>
+                    <Line name={rows.name} value={rows.items[shown.row].label} />
+                    <Line name={columns.name} value={columns.items[shown.column].label} />
+                  </>
+                }
+                rows={shownCell.numbers.map((value, i) => ({ key: String(i), value, name: numberNames[i] }))}
+              />
+            }
+          />
         )}
       </div>
-      {shown && shownCell && shownX > labelWidth && shownX < width && (
-        <ChartTooltip
-          x={shownX}
-          y={cellY(shown.row) + CELL_HEIGHT + 8}
-          width={width}
-          scale={scale}
-          content={
-            <TooltipRows
-              title={
-                <>
-                  <Line name={rows.name} value={rows.items[shown.row].label} />
-                  <Line name={columns.name} value={columns.items[shown.column].label} />
-                </>
-              }
-              rows={shownCell.numbers.map((value, i) => ({ key: String(i), value, name: numberNames[i] }))}
-            />
-          }
-        />
-      )}
-    </div>
+    </>
   );
 }
 

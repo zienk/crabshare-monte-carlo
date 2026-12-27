@@ -5,7 +5,7 @@ import type { Scenario } from '../../engine/types';
 import type { Incentive, IncentiveVerdict } from '../../engine/viability';
 import { DataTable, formatMoney, formatNumber, Stat } from '../../ui';
 import { about, lossSentence, PARTY_NAME, roughly } from '../shared';
-import { costsNote, incentiveSentence, signedMoney, totalSentence } from './conclusions';
+import { costsNote, incentiveReasons, incentiveSentence, signedMoney, totalSentence } from './conclusions';
 import { lineOf } from './marks';
 import { Answer } from './Part';
 
@@ -82,7 +82,7 @@ function Shares({ rows }: { rows: { name: string; mean: number }[] }) {
 }
 
 /** Part 2, second half: does the farmer gain from keeping more crabs alive. */
-export function IncentiveLine({ incentive }: { incentive: Incentive & { verdict: IncentiveVerdict } }) {
+export function IncentiveLine({ scenario, incentive }: { scenario: Scenario; incentive: Incentive & { verdict: IncentiveVerdict } }) {
   const { points, verdict } = incentive;
   const line = (party: 'investor' | 'farmer') => ({
     key: party,
@@ -124,10 +124,9 @@ export function IncentiveLine({ incentive }: { incentive: Incentive & { verdict:
             Người nuôi {roughly(first.farmer)} khi cua sống {first.survivalPct}%, và {roughly(last.farmer)} khi cua sống{' '}
             {last.survivalPct}%.
           </p>
-          <p>
-            Tiền thức ăn và điện nước được trả cố định theo số cua lúc thả, còn cua chết thì không ăn
-            {verdict.kind === 'yes' ? '.' : ', nên cua chết thì người nuôi bớt tốn mà vẫn nhận đủ.'}
-          </p>
+          {incentiveReasons(verdict, scenario.rules).map((reason) => (
+            <p key={reason}>{reason}</p>
+          ))}
           <p className="text-small text-muted">Mô hình không tính việc người nuôi đổi cách làm vì tiền.</p>
         </div>
       </div>

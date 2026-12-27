@@ -168,6 +168,8 @@ test('identical batches, where every number is fixed, still give an answer', asy
   }));
   await finished(page);
   await expect(main(page)).not.toContainText(/NaN|undefined|Infinity/);
+  await expect(page.getByText(/^.*Không dời được \d+ số vì đang nhập cố định\.$/)).toBeVisible();
+  await expect(main(page).getByRole('cell', { name: 'nhập cố định' }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -186,11 +188,12 @@ test('a part that fails offers to try again', async ({ page }) => {
   await page.goto(`/${PAGE}`);
   await expect(page.getByRole('alert').first()).toContainText('Chưa tính được phần này.', SLOW);
   await expect(main(page).locator('h1')).toHaveText('Có ổn không?');
+  await expect(main(page).getByRole('heading', { level: 2 })).toHaveCount(1); // one notice, not one for every part
+  await expect(page.getByRole('alert')).toHaveCount(1);
   await page.unroute(/worker.*\.js/);
-  for (let i = 0; i < 12 && (await page.getByRole('alert').count()) > 0; i++) {
-    await page.getByRole('alert').first().getByRole('button', { name: 'Thử lại' }).click();
-    await finished(page);
-  }
+  await page.getByRole('button', { name: 'Thử lại' }).click();
+  await expect(main(page).getByRole('heading', { level: 2 })).toHaveCount(5, SLOW);
+  await finished(page);
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(main(page).locator('h1')).toHaveText('Không ổn cho cả nhà đầu tư và người nuôi');
 });
@@ -203,6 +206,7 @@ test.describe('at 390 px', () => {
     await expect(main(page).locator('h1')).toHaveText('Không ổn cho cả nhà đầu tư và người nuôi', SLOW);
     await expect(main(page).locator('h1')).toBeInViewport({ ratio: 1 });
     await finished(page);
+    await expect(page.getByText('Vuốt ngang để xem hết các cột.')).toBeVisible();
     await expectNoSidewaysScroll(page);
     expect(errors).toEqual([]);
   });
