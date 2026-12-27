@@ -343,6 +343,28 @@ describe('comparing two sets of rules', () => {
     expect([r.shortageA, r.shortageB]).toEqual([0.5, 0.25]);
     expect(assembleCompare([...pairs].reverse())).toEqual(r);
   });
+
+  test('the error of a mean difference comes from the pairs, not from the spread of the batches', () => {
+    // B gives 5 less, 1 less, 1 less and 5 less, although the batches themselves lie far apart.
+    const pairs = [
+      { a: block(0, [{ investor: -900, platform: 1 }, { investor: 100 }, { investor: 4000 }, { investor: 70 }]), b: block(0, [{ investor: -905, platform: 6 }, { investor: 99 }, { investor: 3999 }, { investor: 65 }]) },
+    ];
+    const r = assembleCompare(pairs);
+    expect(r.parties.investor.meanDiff).toBe(-3);
+    expect(r.parties.investor.seDiff).toBeCloseTo(Math.sqrt(16 / 3 / 4), 12);
+    expect(r.parties.farmer).toMatchObject({ meanDiff: 0, seDiff: 0 });
+    // Investor, farmer and platform of each batch added up: 0, −1, −1, −5.
+    expect(r.total.meanDiff).toBe(-1.75);
+    expect(r.total.seDiff).toBeCloseTo(Math.sqrt(14.75 / 3 / 4), 12);
+  });
+
+  test('a rule that only divides money leaves the three parties together where they were', () => {
+    const share = assembleCompare(compare(roe, withRules(roe, { baseSharePct: 30, utilPerCrabDay: 560 })));
+    expect(share.parties.farmer.meanDiff).toBeGreaterThan(0);
+    expect(share.total).toEqual({ meanDiff: 0, seDiff: 0 });
+    const noPreorder = assembleCompare(compare(roe, { ...roe, preorderPct: 0 }));
+    expect(noPreorder.total.meanDiff).toBeLessThan(-2 * noPreorder.total.seDiff);
+  });
 });
 
 describe('sweep', () => {

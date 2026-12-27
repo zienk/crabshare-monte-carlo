@@ -253,10 +253,14 @@ export function breakEven(s: Scenario): BreakEven {
   return { sellPrice, survivalPct };
 }
 
-export interface PairedParty {
+export interface MeanDiff {
+  meanDiff: number; // b − a
+  seDiff: number; // standard error of it; far below that of a or b, because the batches are the same
+}
+
+export interface PairedParty extends MeanDiff {
   a: PartySummary;
   b: PartySummary;
-  meanDiff: number; // b − a
   better: number; // share of batches in which b gives more than a
   worse: number;
 }
@@ -264,6 +268,7 @@ export interface PairedParty {
 export interface CompareResult {
   runs: number;
   parties: Record<Party, PairedParty>;
+  total: MeanDiff; // the three parties of each batch added up; 0 when the rules only divide money
   shortageA: number; // share of batches short of pre-ordered crabs
   shortageB: number;
 }
@@ -273,26 +278,38 @@ export function compareBlock(a: Scenario, b: Scenario, seed: number, block: numb
   return { a: runBlock(a, seed, block, n, false), b: runBlock(b, seed, block, n, false) };
 }
 
+function meanDiffOf(diff: Float64Array): MeanDiff {
+  const n = diff.length;
+  let sum = 0;
+  for (const d of diff) sum += d;
+  const meanDiff = sum / n;
+  let squares = 0;
+  for (const d of diff) squares += (d - meanDiff) ** 2;
+  return { meanDiff, seDiff: n > 1 ? Math.sqrt(squares / (n - 1) / n) : 0 };
+}
+
 export function assembleCompare(pairs: { a: BlockResult; b: BlockResult }[]): CompareResult {
   const allA = inOrder(pairs.map((p) => p.a));
   const allB = inOrder(pairs.map((p) => p.b));
   const runs = countRuns(allA);
+  const totalDiff = new Float64Array(runs);
+  const parties = perParty((party) => {
+    const a = collect(allA, (block, i) => block[party][i]);
+    const b = collect(allB, (block, i) => block[party][i]);
+    const diff = b.map((x, i) => x - a[i]);
+    let better = 0;
+    let worse = 0;
+    for (let i = 0; i < runs; i++) {
+      totalDiff[i] += diff[i];
+      if (diff[i] > 0) better++;
+      else if (diff[i] < 0) worse++;
+    }
+    return { a: summarize(a.sort()), b: summarize(b.sort()), ...meanDiffOf(diff), better: better / runs, worse: worse / runs };
+  });
   return {
     runs,
-    parties: perParty((party) => {
-      const a = collect(allA, (block, i) => block[party][i]);
-      const b = collect(allB, (block, i) => block[party][i]);
-      let sum = 0;
-      let better = 0;
-      let worse = 0;
-      for (let i = 0; i < runs; i++) {
-        const diff = b[i] - a[i];
-        sum += diff;
-        if (diff > 0) better++;
-        else if (diff < 0) worse++;
-      }
-      return { a: summarize(a.sort()), b: summarize(b.sort()), meanDiff: sum / runs, better: better / runs, worse: worse / runs };
-    }),
+    parties,
+    total: meanDiffOf(totalDiff),
     shortageA: countFlag(allA, FLAG.SHORTAGE) / runs,
     shortageB: countFlag(allB, FLAG.SHORTAGE) / runs,
   };
