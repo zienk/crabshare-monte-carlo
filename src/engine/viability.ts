@@ -1,27 +1,15 @@
 // Does the model hold up, why, and what would help (spec section 10). The yardsticks here are fixed by
-// the spec and never adjusted to a result.
-import { trace } from './batch';
+// the spec and never adjusted to a result. Every variant of a scenario is run on the same batches, so a
+// difference between two of them comes from the change and not from chance.
+import { perParty, runParties, sweepPoint } from './analysis';
+import { budgetWeightG } from './batch';
 import { INPUT_META, PARAM_META, type FieldMeta, type Provenance } from './defaults';
 import type { Shape } from './dist';
-import { modeInputs } from './draws';
-import { BLOCK, PARTIES, runBlock, type Party } from './simulate';
+import { PARTIES, type Party } from './simulate';
 import { summarize, type PartySummary } from './stats';
 import type { Range3, Scenario, UncertainKey } from './types';
 
 export type Verdict = 'ok' | 'shaky' | 'bad' | 'unclear' | 'missing';
-
-const byParty = <T>(of: (party: Party) => T) => Object.fromEntries(PARTIES.map((party) => [party, of(party)])) as Record<Party, T>;
-
-// The first n batches of a seed: block 0, then 1, and so on. Every variant of a scenario is run on the
-// same batches, so a difference between two of them comes from the change and not from chance.
-function run(s: Scenario, seed: number, n: number): Record<Party, Float64Array> {
-  const out = byParty(() => new Float64Array(n));
-  for (let start = 0; start < n; start += BLOCK) {
-    const block = runBlock(s, seed, start / BLOCK, Math.min(BLOCK, n - start), false);
-    for (const party of PARTIES) out[party].set(block[party], start);
-  }
-  return out;
-}
 
 // Money is whole đồng, so the sum is exact and adding batch by batch or party by party is the same.
 function meanOf(r: Record<Party, Float64Array>, parties: readonly Party[]): number {
@@ -30,7 +18,7 @@ function meanOf(r: Record<Party, Float64Array>, parties: readonly Party[]): numb
   return sum / r.investor.length;
 }
 
-const summaries = (r: Record<Party, Float64Array>) => byParty((party) => summarize(r[party].toSorted()));
+const summaries = (r: Record<Party, Float64Array>) => perParty((party) => summarize(r[party].toSorted()));
 
 const withInputs = (s: Scenario, inputs: Partial<Scenario['inputs']>): Scenario => ({ ...s, inputs: { ...s.inputs, ...inputs } });
 
@@ -48,15 +36,15 @@ export function verdictOf({ mean, seMean, loss }: PartySummary): Verdict {
 
 // The fee is never negative, so without its running cost CrabShare would always look fine.
 export function verdicts(s: Scenario, r: { parties: Record<Party, PartySummary> }): Record<Party, Verdict> {
-  return byParty((party) =>
+  return perParty((party) =>
     party === 'platform' && s.platformCostPerBatch === null ? 'missing' : verdictOf(r.parties[party]),
   );
 }
 
-// The budget weight and the feed percent as batch.ts applies them: the first step of a trace, and four
-// decimals. One division at the end keeps round amounts such as 900 đ exact.
+// The feed percent has four decimals, as in batch.ts. One division at the end keeps round amounts such
+// as 900 đ exact.
 function feedAllowance(s: Scenario): number {
-  const budgetG = trace(s, modeInputs(s))[0].value;
+  const budgetG = budgetWeightG(s.inputs.startWeightG.mode);
   return (budgetG * Math.round(s.rules.feedPctPerDay * 10_000) * s.rules.feedPricePerKg) / 1e9;
 }
 
@@ -87,13 +75,13 @@ export interface GridCell {
 export function gridCell(s: Scenario, allowance: number, sharePct: number, seed: number, n: number): GridCell | null {
   const changed = withRules(s, allowance, sharePct);
   if (!changed) return null;
-  const parties = summaries(run(changed, seed, n));
+  const parties = summaries(runParties(changed, seed, n));
   return {
     allowance,
     sharePct,
-    loss: byParty((party) => parties[party].loss),
-    median: byParty((party) => parties[party].p50),
-    mean: byParty((party) => parties[party].mean),
+    loss: perParty((party) => parties[party].loss),
+    median: perParty((party) => parties[party].p50),
+    mean: perParty((party) => parties[party].mean),
     worst: Math.max(parties.investor.loss, parties.farmer.loss),
   };
 }
@@ -125,8 +113,8 @@ export interface Incentive {
 
 // Survival is fixed; mass deaths and everything else stay random.
 export function incentivePoint(s: Scenario, survivalPct: number, seed: number, n: number): Incentive['points'][number] {
-  const r = run(withInputs(s, { survivalPct: fixed(survivalPct) }), seed, n);
-  return { survivalPct, farmer: meanOf(r, ['farmer']), investor: meanOf(r, ['investor']) };
+  const { farmer, investor } = sweepPoint(s, 'survivalPct', survivalPct, seed, n).mean;
+  return { survivalPct, farmer, investor };
 }
 
 export function assembleIncentive(points: Incentive['points']): Incentive {
@@ -197,7 +185,7 @@ export function neededLevel(s: Scenario, key: NeedKey, seed: number, n: number):
       key === 'runningCost'
         ? { feedActual: fixed(level * feedPart), utilActual: fixed(level * (1 - feedPart)) }
         : { [key]: fixed(level) };
-    return meanOf(run(withInputs(s, inputs), seed, n), PARTIES) >= 0;
+    return meanOf(runParties(withInputs(s, inputs), seed, n), PARTIES) >= 0;
   };
 
   const highIsGood = key === 'sellPrice' || key === 'survivalPct';
@@ -217,7 +205,7 @@ export function investorPriceCushion(s: Scenario, seed: number, n: number): numb
   const investorMean = (fallPct: number) => {
     const { low, mode, high } = s.inputs.sellPrice;
     const left = 1 - fallPct / 100;
-    return meanOf(run(withInputs(s, { sellPrice: { low: low * left, mode: mode * left, high: high * left } }), seed, n), ['investor']);
+    return meanOf(runParties(withInputs(s, { sellPrice: { low: low * left, mode: mode * left, high: high * left } }), seed, n), ['investor']);
   };
   if (investorMean(0) <= 0) return null;
   // Crab given away for free always loses the capital, so 100% never passes.
@@ -247,7 +235,7 @@ function shifted(s: Scenario, key: FlipRow['key'], toward: 'low' | 'high'): Scen
 // Spec 10.5. The three runs meet the same batches.
 export function flipRow(s: Scenario, key: FlipRow['key'], seed: number, n: number): FlipRow {
   const measure = (variant: Scenario) => {
-    const r = run(variant, seed, n);
+    const r = runParties(variant, seed, n);
     return { mean: meanOf(r, ['investor', 'farmer']), verdict: verdicts(variant, { parties: summaries(r) }) };
   };
   const base = measure(s);
