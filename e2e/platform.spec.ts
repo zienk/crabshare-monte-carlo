@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoSidewaysScroll, numberField, open, panelToggle, savedState, wrongInput } from './helpers';
 
 const WORKER = /assets\/worker-.*\.js/;
-const NEEDED = /^Với số đã nhập, cần (ít nhất \d+|hơn 100) lô mỗi tháng$/;
+const NEEDED = /^Với số đã nhập, (cần ít nhất \d+ lô mỗi tháng|100 lô mỗi tháng vẫn chưa đủ)$/;
 // One run takes one to two seconds alone on the machine, and several times that beside other work.
 const RUN = { timeout: 40_000 };
 
@@ -52,7 +52,7 @@ test('a higher fixed cost needs more batches, and a huge one more than 100', asy
   await expect(page.getByText('Chi phí cố định đang nhập là 12 triệu mỗi tháng.')).toBeVisible();
 
   await enter(page, { 'Chi phí cố định mỗi tháng': '500000000' });
-  await expect(headline(page)).toHaveText('Với số đã nhập, cần hơn 100 lô mỗi tháng');
+  await expect(headline(page)).toHaveText('Với số đã nhập, 100 lô mỗi tháng vẫn chưa đủ');
   expect(errors).toEqual([]);
 });
 

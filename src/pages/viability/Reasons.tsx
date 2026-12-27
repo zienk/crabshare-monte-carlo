@@ -4,8 +4,8 @@ import { PARTIES } from '../../engine/simulate';
 import type { Scenario } from '../../engine/types';
 import type { Incentive, IncentiveVerdict } from '../../engine/viability';
 import { DataTable, formatMoney, formatNumber, Stat } from '../../ui';
-import { about, lossSentence, PARTY_NAME, roughly } from '../shared';
-import { costsNote, incentiveReasons, incentiveSentence, signedMoney, totalSentence } from './conclusions';
+import { about, lossSentence, PARTY_NAME, roughly, uncountedNote } from '../shared';
+import { incentiveReasons, incentiveSentence, signedMoney, totalSentence } from './conclusions';
 import { lineOf } from './marks';
 import { Answer } from './Part';
 
@@ -13,15 +13,16 @@ import { Answer } from './Part';
 export function WholeBatch({ scenario, lot }: { scenario: Scenario; lot: LotResult }) {
   const { total, beforeExtra, parties } = lot;
   const counted = scenario.labourPerCrabDay !== null || scenario.equipmentPerCrabDay !== null;
+  const all = scenario.labourPerCrabDay !== null && scenario.equipmentPerCrabDay !== null;
   return (
     <>
       <Answer sentences={[totalSentence(total)]} />
       <div className="mt-6 grid gap-x-12 gap-y-8 @min-[720px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="space-y-4">
           <Stat
-            label="Tiền bán cua trừ mọi chi phí thật"
+            label="Tiền bán cua trừ các chi phí đã nhập"
             value={lossSentence(total.loss)}
-            note={`Lô ở giữa ${roughly(total.p50)}. ${costsNote(scenario) ?? 'Đã trừ công và máy móc'}.`}
+            note={[`Lô ở giữa ${roughly(total.p50)}.`, all && 'Đã trừ công và máy móc.', uncountedNote(scenario)].filter(Boolean).join(' ')}
           />
           {counted && (
             <Stat

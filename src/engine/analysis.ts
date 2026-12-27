@@ -48,6 +48,7 @@ export interface LotResult {
   meanShortageWhenShort: number; // crabs; 0 when no batch is short
   tiers: { none: number; half: number; full: number }; // share of batches in each survival tier
   drivers: Record<Party, Driver[]>; // strongest first
+  driverLoss: Record<Party, number>; // loss share of the batches the drivers come from, which differ from those above
   convergence: ConvergencePoint[]; // the investor's loss share as batches are added
   breakEven: BreakEven;
 }
@@ -120,6 +121,7 @@ export function assembleLot(s: Scenario, seed: number, blocks: BlockResult[], dr
     meanShortageWhenShort: short === 0 ? 0 : missing / short,
     tiers: { none: tiers.none / runs, half: tiers.half / runs, full: tiers.full / runs },
     drivers: computeDrivers(driverScenario(s), driverBlocks),
+    driverLoss: perParty((party) => collect(driverBlocks, (b, i) => (b[party][i] < 0 ? 1 : 0)).reduce((a, b) => a + b, 0) / countRuns(driverBlocks)),
     convergence,
     breakEven: breakEven(s),
   };

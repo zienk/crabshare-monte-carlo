@@ -19,8 +19,9 @@ const neverEnough = ({ neededBatches, meanPerBatch }: Needed) => neededBatches =
 export function neededSentence(result: Needed): string {
   if (neverEnough(result) && result.meanPerBatch === 0) return 'Mỗi lô không để lại đồng nào cho CrabShare, nên mở thêm lô cũng không giúp được';
   if (neverEnough(result)) return 'Tính trung bình, mỗi lô thu không đủ bù chi phí, nên mở thêm lô cũng không giúp được';
-  const count = result.neededBatches === null ? 'hơn 100' : `ít nhất ${result.neededBatches}`;
-  return `Với số đã nhập, cần ${count} lô mỗi tháng`;
+  // Batches of a month share the price, so with a thin margin no number of them may be enough.
+  if (result.neededBatches === null) return 'Với số đã nhập, 100 lô mỗi tháng vẫn chưa đủ';
+  return `Với số đã nhập, cần ít nhất ${result.neededBatches} lô mỗi tháng`;
 }
 
 /** `missing`: the crab types whose cost per batch is not entered. */

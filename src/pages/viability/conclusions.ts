@@ -1,11 +1,13 @@
 // Every sentence of the page that concludes something. They are pure functions of what the engine
 // returned, so that each outcome can be tested, also those the default numbers never reach. No amount
 // is worked out here: figures are only compared and written down.
+import type { LotResult } from '../../engine/analysis';
 import { PARTIES, type Party } from '../../engine/simulate';
 import type { PartySummary } from '../../engine/stats';
 import type { Rules, Scenario } from '../../engine/types';
 import {
   verdictOf,
+  verdicts,
   type FlipRow,
   type GridCell,
   type GridRules,
@@ -105,6 +107,12 @@ export const rulesText = ({ allowance, sharePct }: GridRules): string =>
   `trả người nuôi ${formatNumber(allowance)} đ mỗi con mỗi ngày và chia ${formatNumber(sharePct, 2)}% phần lời`;
 
 export const sameRules = (a: GridRules, b: GridRules): boolean => a.allowance === b.allowance && a.sharePct === b.sharePct;
+
+/**
+ * The rules in force as the top of the page judges them. The grid gives each set fewer batches, too few
+ * near break-even for the same verdict, and one page must not give two.
+ */
+export const asJudged = (cell: GridCell, s: Scenario, lot: Pick<LotResult, 'parties'>): GridCell => ({ ...cell, verdict: verdicts(s, lot) });
 
 const bothGain = ({ mean, verdict }: GridCell) => SIDES.every((side) => mean[side] > 0 && verdict[side] !== 'unclear');
 

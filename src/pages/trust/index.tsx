@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useApp } from '../../state/store';
 import { useSimulation } from '../../state/useSimulation';
 import { Disclaimer, formatNumber, PageHeader } from '../../ui';
-import { PRODUCT_NAME, ProductSwitch, RunError, TwoZone } from '../shared';
+import { PRODUCT_NAME, ProductSwitch, RunError, TwoZone, uncountedNote } from '../shared';
 import { changeCount, changeDetail, changesOf, conclude, variantsOf, type Rerun } from './conclusion';
 import { ConclusionPart, type ConclusionData } from './ConclusionPart';
 import { Convergence, marginOf } from './Convergence';
@@ -54,6 +54,7 @@ export default function TrustPage() {
       runs: formatNumber(of.lot.runs),
       seed: of.seed,
       reruns: rows,
+      uncounted: uncountedNote(of.scenario),
       waiting: variantsOf(of.scenario, of.seed).slice(rows.length),
     };
   }, [data, reruns.data, partial]);

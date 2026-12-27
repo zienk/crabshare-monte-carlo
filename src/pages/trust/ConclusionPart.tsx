@@ -14,6 +14,8 @@ export interface ConclusionData {
   runs: string;
   seed: number;
   reruns: Rerun[];
+  /** The costs these runs leave out. */
+  uncounted: string | null;
   /** Runs still to come: their rows keep their place. */
   waiting: Variant[];
 }
@@ -30,7 +32,7 @@ export function ConclusionPart({ data, busy }: { data: ConclusionData | null; bu
   );
 }
 
-function Reruns({ product, base, runs, seed, reruns, waiting, busy }: ConclusionData & { busy: boolean }) {
+function Reruns({ product, base, runs, seed, reruns, uncounted, waiting, busy }: ConclusionData & { busy: boolean }) {
   const changes = changesOf(base, reruns);
   const done = waiting.length === 0;
   const noCost = base.verdict.platform === 'missing';
@@ -108,7 +110,7 @@ function Reruns({ product, base, runs, seed, reruns, waiting, busy }: Conclusion
       <p className="mt-3 max-w-[100ch] text-small text-pretty text-muted">
         “Ổn”: trung bình có lời và dưới 50 trên 100 lô lỗ. “Không ổn”: trung bình lỗ và từ 50 trên 100 lô trở lên bị lỗ. “Bấp bênh”: chỉ đạt một
         trong hai. “Chưa đủ rõ”: trung bình quá gần 0 so với sai số.
-        {noCost && ' Chưa có kết luận về CrabShare, vì chưa nhập chi phí vận hành mỗi lô.'}
+        {uncounted && ` ${uncounted} Vì vậy “Cả ba bên cộng lại” thực tế sẽ thấp hơn${noCost ? ', và chưa có kết luận riêng về CrabShare' : ''}.`}
       </p>
       <Proof
         shows={

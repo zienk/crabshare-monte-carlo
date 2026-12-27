@@ -3,6 +3,7 @@ import type { LotResult } from '../../engine/analysis';
 import type { Scenario } from '../../engine/types';
 import type { Need } from '../../engine/viability';
 import { formatNumber } from '../../ui';
+import { uncountedNote } from '../shared';
 import { needsSentence, neededText, roughNumber } from './conclusions';
 import { lineOf } from './marks';
 import { Words } from './Part';
@@ -80,7 +81,7 @@ export function Needs({ scenario, needs, total }: { scenario: Scenario; needs: N
         <span className="hidden @min-[720px]:inline">
           Vạch xám là từ mức thấp tới mức cao đang nhập, vòng tròn là mức trung bình, vạch đứng là mức cần đạt.{' '}
         </span>
-        Mức trung bình tính trên cả khoảng thấp đến cao, nên có thể khác mức thường gặp.
+        Mức trung bình tính trên cả khoảng thấp đến cao, nên có thể khác mức thường gặp. {uncountedNote(scenario)}
       </p>
     </>
   );

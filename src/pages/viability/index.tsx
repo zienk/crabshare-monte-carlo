@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { perParty } from '../../engine/analysis';
 import { allowancePerCrabDay, GRID_ALLOWANCES, GRID_SHARES, verdicts, withRules } from '../../engine/viability';
 import type { Scenario } from '../../engine/types';
 import { useApp } from '../../state/store';
@@ -7,7 +8,7 @@ import { formatNumber, PageHeader, Section } from '../../ui';
 import type { Client } from '../../worker/client';
 import { PRODUCT_NAME, ScenarioPanel, TwoZone } from '../shared';
 import { AskFirst } from './AskFirst';
-import { bothSidesSentences, cushionSentence, rulesText, sameRules, verdictLine } from './conclusions';
+import { asJudged, bothSidesSentences, cushionSentence, rulesText, sameRules, verdictLine } from './conclusions';
 import { Needs } from './Needs';
 import { Answer, Part, Topic, Words } from './Part';
 import { IncentiveLine, WholeBatch } from './Reasons';
@@ -95,7 +96,15 @@ export default function ViabilityPage() {
             <Part run={lotAndGrid} room="min-h-[101px] @min-[720px]:min-h-[50px]">
               {([{ scenario, result: lot }, { result: grid }]) => (
                 <Answer
-                  sentences={bothSidesSentences({ total: lot.total, platform: lot.parties.platform.mean, current: grid.current, cells: grid.cells }, scenario)}
+                  sentences={bothSidesSentences(
+                    {
+                      total: lot.total,
+                      platform: lot.parties.platform.mean,
+                      current: { ...asJudged(grid.current, scenario, lot), mean: perParty((party) => lot.parties[party].mean) },
+                      cells: grid.cells,
+                    },
+                    scenario,
+                  )}
                 />
               )}
             </Part>
@@ -106,8 +115,10 @@ export default function ViabilityPage() {
                 `Hai quy tắc này chỉ chuyển tiền giữa nhà đầu tư và người nuôi. ${triedText(grid.data?.result.cells.length)}`
               }
             >
-              <Part run={grid} room="min-h-[1637px] @min-[860px]:min-h-[1004px]">
-                {({ scenario, result }) => <RuleTrial scenario={scenario} grid={result} />}
+              <Part run={lotAndGrid} room="min-h-[1637px] @min-[860px]:min-h-[1004px]">
+                {([{ scenario, result: lot }, { result: grid }]) => (
+                  <RuleTrial scenario={scenario} grid={{ ...grid, current: asJudged(grid.current, scenario, lot) }} />
+                )}
               </Part>
             </Topic>
             <Topic title="Mỗi con số phải tới mức nào thì cả lô hòa vốn?">

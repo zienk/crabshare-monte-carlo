@@ -70,7 +70,7 @@ export function lotRows(scenario: Scenario, lot: LotResult): Row[] {
       return [label, unit, low, mode, high, BADGE_TEXT[provenance]];
     }),
     ...keysOf(PARAM_META).map((key) => single(PARAM_META[key], scenario[key])),
-    ['Cách rải số ngẫu nhiên', '', '', scenario.shape === 'pert' ? 'Dồn về giữa (PERT)' : 'Rải rộng hơn (tam giác)', '', BADGE_TEXT.assumption],
+    ['Cách bốc số ngẫu nhiên', '', '', scenario.shape === 'pert' ? 'Dồn về giữa (PERT)' : 'Rải rộng hơn (tam giác)', '', BADGE_TEXT.assumption],
     ...keysOf(RULE_META).map((key) => single(RULE_META[key], rules[key])),
     ['Dừng khi cua sống chỉ còn', '%', '', rules.liquidateAtPct || 'không dừng', '', BADGE_TEXT.assumption],
   ];

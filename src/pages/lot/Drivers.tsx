@@ -12,7 +12,7 @@ export function Drivers({ scenario, lot, party, busy }: ResultsProps) {
   const drivers = lot.drivers[party];
   const labels = driverLabels(scenario.product);
   const who = PARTY_NAME[party];
-  const { loss } = lot.parties[party];
+  const [loss, own] = [lot.parties[party].loss, lot.driverLoss[party]].map(formatPer100);
   const varied = drivers.filter(({ constant }) => !constant);
   // Below this the direction of an effect is chance.
   const strongest = varied.filter(({ rho }) => Math.abs(rho) >= 0.05).slice(0, 5);
@@ -25,7 +25,12 @@ export function Drivers({ scenario, lot, party, busy }: ResultsProps) {
   return (
     <div>
       <h2 className="text-section font-semibold">{TITLE}</h2>
-      {!same && <p className="mt-0.5 mb-4 text-small text-muted">Xét từng yếu tố riêng, các số khác thay đổi độc lập.</p>}
+      {!same && (
+        <p className="mt-0.5 mb-4 text-small text-pretty text-muted">
+          Xét từng yếu tố riêng, các số khác thay đổi độc lập.
+          {own !== loss && ` Vì vậy mức tính chung trong hình là ${own}, còn kết quả chính ở trên là ${loss}.`}
+        </p>
+      )}
       <ChartFrame
         title={`${TITLE} (${who})`}
         titleHidden
@@ -56,7 +61,7 @@ export function Drivers({ scenario, lot, party, busy }: ResultsProps) {
             </FactList>
           </>
         ) : (
-          <DriverChart drivers={[...shown, ...drivers.filter(({ constant }) => constant)]} labels={labels} overall={loss} />
+          <DriverChart drivers={[...shown, ...drivers.filter(({ constant }) => constant)]} labels={labels} overall={lot.driverLoss[party]} />
         )}
       </ChartFrame>
       {!same && varied.length > 0 && (

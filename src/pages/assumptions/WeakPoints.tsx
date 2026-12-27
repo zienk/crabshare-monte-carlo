@@ -7,7 +7,7 @@ import { formatNumber, Section } from '../../ui';
 const REVIEW = 'https://tepbac.com/tin-tuc/full/nuoi-cua-trong-hop-nhua-loi-hua-bac-ty-va-cai-bay-hoan-von-39177.html';
 
 // Mean loss of the farmer before and after commit f3604e7, from the two versions of fixtures/python-check.json.
-const FARMER_LOSS: Record<ProductId, [string, string]> = { meat: ['1,45', '2,09'], roe: ['1,06', '1,60'] };
+export const FARMER_LOSS: Record<ProductId, [string, string]> = { meat: ['1,45', '2,09'], roe: ['1,06', '1,60'] };
 
 /** What is wrong with the default numbers, as far as the team knows. */
 export function WeakPoints({ product, id }: { product: ProductId; id: string }) {

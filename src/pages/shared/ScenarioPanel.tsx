@@ -3,9 +3,10 @@ import { defaultScenario, INPUT_META, PARAM_META } from '../../engine/defaults';
 import type { Range3, Scenario, UncertainKey } from '../../engine/types';
 import { PRODUCT_NAME } from '../../state/files';
 import { store, useApp } from '../../state/store';
-import { Button, NumberField, Range3Field, type SourceNoteProps } from '../../ui';
+import { Button, NumberField, Range3Field } from '../../ui';
 import { ChoiceField } from './ChoiceField';
 import { FieldGroup } from './FieldGroup';
+import { SHAPE_META } from './meta';
 import { ProductSwitch } from './ProductSwitch';
 
 type FieldKey = UncertainKey | keyof typeof PARAM_META | 'shape';
@@ -22,14 +23,6 @@ const GROUPS: { title: string; closed?: boolean; fields: FieldKey[] }[] = [
 ];
 
 const DEFAULTS = { meat: defaultScenario('meat'), roe: defaultScenario('roe') };
-
-const SHAPE_META: SourceNoteProps['meta'] = {
-  label: 'Cách rải số ngẫu nhiên',
-  help: 'Từ ba mức thấp, thường gặp và cao, số của mỗi lô rơi gần mức thường gặp nhiều hay ít.',
-  provenance: 'assumption',
-  note: 'Dồn về giữa là phân phối PERT, rải rộng hơn là phân phối tam giác. Nhóm chọn PERT.',
-  sources: [],
-};
 
 const isUncertain = (key: FieldKey): key is UncertainKey => key in INPUT_META.roe;
 const sameRange = (a: Range3, b: Range3) => a.low === b.low && a.mode === b.mode && a.high === b.high;

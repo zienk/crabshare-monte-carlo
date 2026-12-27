@@ -18,7 +18,7 @@ describe('the headline', () => {
   });
 
   test('more than 100 batches', () => {
-    expect(neededSentence({ neededBatches: null, meanPerBatch: 58_507 })).toBe('Với số đã nhập, cần hơn 100 lô mỗi tháng');
+    expect(neededSentence({ neededBatches: null, meanPerBatch: 58_507 })).toBe('Với số đã nhập, 100 lô mỗi tháng vẫn chưa đủ');
   });
 
   test.each([

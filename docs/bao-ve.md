@@ -13,7 +13,7 @@ Công cụ này **kiểm tra mô hình**, không phải để chứng minh dự 
 | Điều tìm được | Việc CrabShare có thể làm |
 |---|---|
 | Cua thịt lỗ ngay từ trước khi chia tiền: cả lô trung bình lỗ 2,26 triệu | Chưa nên mở lô cua thịt với giá và chi phí đang giả định. Giá bán trung bình phải từ khoảng 465.000 đ/kg cả lô mới hòa vốn, đang giả định trung bình 342.000 đ/kg |
-| Cua gạch gần hòa vốn: cả lô trung bình lời 0,14 triệu, nhưng đổi cách bốc số thì thành lỗ 0,62 triệu. Kết quả này dựa trên giá bán trung bình 600.000 đ/kg, trong khi báo ngày 3/11/2026 chỉ ghi 350.000–400.000 | Chỉ thử một lô nhỏ khi đã chốt được giá bán từ khoảng 591.000 đ/kg, và đã hỏi trại thật tiền thức ăn |
+| Cua gạch gần hòa vốn: cả lô trung bình lời 0,14 triệu, chưa trừ chi phí vận hành của CrabShare. Đổi cách bốc số thì thành lỗ 0,62 triệu. Kết quả này dựa trên giá bán trung bình 600.000 đ/kg, trong khi báo ngày 3/11/2026 chỉ ghi 350.000–400.000 | Chỉ thử một lô nhỏ khi đã chốt được giá bán từ khoảng 591.000 đ/kg, và đã hỏi trại thật tiền thức ăn |
 | Người nuôi lỗ gần như mọi lô. Hệ thống trả khoảng 704 đ mỗi con mỗi ngày, còn chi phí giả định trung bình khoảng 1.495 đ, gồm 965 đ thức ăn, điện nước và 530 đ công, máy móc | Xem lại định mức chi phí trước khi ký với trại |
 | Tiền thức ăn trả theo số cua lúc thả, còn cua chết thì không ăn. Với cua thịt, cua sống nhiều hơn mà người nuôi lại lỗ nhiều hơn. Với cua gạch, phải sống từ khoảng 85% thì người nuôi mới đỡ lỗ hơn, vì từ mức đó mới được chia đủ phần lời | Cân nhắc trả theo số cua còn sống |
 | Tiền thức ăn làm kết quả đổi nhiều nhất trong các số **chưa có nguồn chắc**. Giá bán còn làm kết quả đổi nhiều hơn, nhưng đã có nguồn tham khảo | Hỏi trại thật tiền thức ăn trước, rồi thay giá bán bằng giá thật của mình khi có |
@@ -89,7 +89,7 @@ Giá hòa vốn tính khi mọi số khác ở mức thường gặp và không 
 *Mở:* phần "Yếu tố nào quyết định lời lỗ?" ở trang "Một lô cua".
 
 **8. Sao CrabShare không lỗ lô nào?**
-Vì chưa trừ chi phí vận hành của CrabShare, và trang có ghi rõ điều này. Muốn biết CrabShare có sống được không thì xem trang "Cả nền tảng".
+Vì chưa trừ chi phí vận hành của CrabShare, và trang có ghi rõ điều này. Mọi con số "cả lô" cũng chưa trừ khoản này: riêng cua gạch, chỉ cần chi phí vận hành khoảng 141.000 đ mỗi lô là phần lời của cả lô hết sạch. Muốn biết CrabShare có sống được không thì xem trang "Cả nền tảng".
 
 **9. Sao không chỉnh số cho có lời?**
 Vì khi đó kết quả không còn dùng để quyết định được. Nhóm chỉ sửa một lần, ghi lại lý do, và gộp lại thì kết quả xấu đi chứ không đẹp lên (xem câu 3).

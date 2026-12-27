@@ -11,6 +11,7 @@ import type { FlipRow, GridCell, Need, StressCell, Verdict } from '../../src/eng
 import {
   askFirstSentence,
   averageSentence,
+  asJudged,
   bothSidesSentences,
   costsNote,
   cushionSentence,
@@ -42,6 +43,12 @@ const summary = (mean: number, loss: number, seMean = 5_000): PartySummary => ({
 function cell(allowance: number, sharePct: number, mean: GridCell['mean'], verdict: GridCell['verdict'] = all('bad', 'bad')): GridCell {
   return { allowance, sharePct, mean, verdict, median: mean, loss: { investor: 0.5, farmer: 0.5, platform: 0 }, worst: 0.5 };
 }
+
+test('the rules in force carry the verdict of the larger run, not that of their cell in the grid', () => {
+  const lot = { parties: { investor: summary(-16_500, 0.48), farmer: summary(-800_000, 0.9), platform: summary(124_000, 0) } };
+  const small = cell(704, 20, means(-250, -790_000), all('unclear', 'bad'));
+  expect(asJudged(small, defaultScenario('meat'), lot)).toEqual({ ...small, verdict: all('shaky', 'bad') });
+});
 
 describe('the verdict in one line', () => {
   test.each([

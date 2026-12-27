@@ -5,6 +5,7 @@ import { PLAN_META, toPercent } from '../../state/plan';
 import { defaultState, type AppState } from '../../state/state';
 import { BADGE_TEXT, formatNumber, type BadgeKind } from '../../ui';
 import { PRODUCT_NAME } from '../shared';
+import { SHAPE_META, STOP_META } from '../shared/meta';
 
 type Meta = Omit<FieldMeta, 'key' | 'min' | 'max' | 'step'>;
 /** Three levels, one number, a choice in words, or null for an empty box. */
@@ -50,23 +51,6 @@ const SAME_FOR_ALL = [
 ] as const;
 const EVENTS = ['massDeathPct', 'massDeathMaxSurvivalPct', 'buyerDefaultPct'] as const;
 
-// These two have no entry in the metadata of the engine. The words are those of the input panels.
-const SHAPE_META: Meta = {
-  label: 'Cách rải số ngẫu nhiên',
-  unit: '',
-  help: 'Từ ba mức thấp, thường gặp và cao, số của mỗi lô rơi gần mức thường gặp nhiều hay ít.',
-  provenance: 'assumption',
-  note: 'Dồn về giữa là phân phối PERT, rải rộng hơn là phân phối tam giác. Nhóm chọn PERT.',
-  sources: [],
-};
-const STOP_META: Meta = {
-  label: 'Dừng khi cua sống chỉ còn',
-  unit: '',
-  help: 'Số cua còn sống xuống tới mức này thì nhà đầu tư biểu quyết bán sớm.',
-  provenance: 'assumption',
-  note: 'Đây là cách mô phỏng quyết định của nhà đầu tư, không mô phỏng từng phiếu bầu.',
-  sources: [],
-};
 const shapeName = (shape: Scenario['shape']) => (shape === 'pert' ? 'dồn về giữa' : 'rải rộng hơn');
 const stopName = (mark: Rules['liquidateAtPct']) => (mark === 0 ? 'không dừng sớm' : `${mark}%`);
 

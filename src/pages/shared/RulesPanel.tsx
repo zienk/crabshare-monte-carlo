@@ -2,9 +2,10 @@ import { DEFAULT_RULES, defaultScenario, PARAM_META, RULE_META } from '../../eng
 import type { Rules } from '../../engine/types';
 import type { Issue } from '../../engine/validate';
 import type { RuleSet } from '../../state/state';
-import { formatNumber, NumberField, type SourceNoteProps } from '../../ui';
+import { formatNumber, NumberField } from '../../ui';
 import { ChoiceField } from './ChoiceField';
 import { FieldGroup } from './FieldGroup';
+import { STOP_META } from './meta';
 
 type RuleKey = keyof typeof RULE_META | 'preorderPct' | 'liquidateAtPct';
 
@@ -16,13 +17,7 @@ const GROUPS: { title: string; fields: RuleKey[] }[] = [
 ];
 
 const META = { ...RULE_META, preorderPct: PARAM_META.preorderPct };
-const LIQUIDATION_META: SourceNoteProps['meta'] = {
-  label: 'Dừng khi cua sống chỉ còn',
-  help: 'Số cua còn sống xuống tới mức này thì nhà đầu tư biểu quyết bán sớm. Chọn “Không” là luôn nuôi tới cuối vụ.',
-  provenance: 'assumption',
-  note: 'Đây là cách mô phỏng quyết định của nhà đầu tư, không mô phỏng từng phiếu bầu.',
-  sources: [],
-};
+const LIQUIDATION_META = { ...STOP_META, help: `${STOP_META.help} Chọn “Không” là luôn nuôi tới cuối vụ.` };
 const LIQUIDATION: { value: Rules['liquidateAtPct']; label: string }[] = [
   { value: 0, label: 'Không' },
   { value: 70, label: '70%' },

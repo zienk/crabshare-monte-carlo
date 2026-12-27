@@ -185,6 +185,17 @@ describe('drivers', () => {
     }
   });
 
+  test('the overall loss is that of the same batches: the two sides of an event average to it', () => {
+    const drivers = driverRun(roe);
+    const r = assembleLot(roe, 1, run(roe, 10), drivers);
+    const happened = drivers.flatMap((b) => [...b.flags]).filter((flags) => flags & FLAG.BUYER_DEFAULT).length / DRIVER_RUNS;
+    for (const party of PARTIES) {
+      const { lossLow, lossHigh } = find(r, party, 'buyerDefault');
+      expect(r.driverLoss[party]).toBeCloseTo((1 - happened) * lossLow + happened * lossHigh, 10);
+    }
+    expect(r.driverLoss.investor).not.toBeCloseTo(r.parties.investor.loss, 2);
+  });
+
   test('one fixed input is constant while the others keep their effect', () => {
     const r = lot(withInputs(roe, { sellPrice: fixed(600_000) }), 1);
     expect(find(r, 'investor', 'sellPrice')).toMatchObject({ rho: 0, constant: true });

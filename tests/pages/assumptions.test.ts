@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
+import check from '../../fixtures/python-check.json';
 import { defaultScenario } from '../../src/engine/defaults';
 import type { ProductId } from '../../src/engine/types';
 import { assumptionCsv, assumptionGroups, countKinds, RULES_COMMIT, valueText } from '../../src/pages/assumptions/rows';
+import { FARMER_LOSS } from '../../src/pages/assumptions/WeakPoints';
 import { defaultState } from '../../src/state/state';
 
 const { plan } = defaultState();
@@ -19,6 +21,11 @@ describe.each<ProductId>(['meat', 'roe'])('%s', (product) => {
   test('the defaults are not marked as changed, and the kinds add up to all rows', () => {
     const count = countKinds(assumptionGroups(usual, plan));
     expect(count).toEqual({ source: 5, partial: 4, assumption: 19, system: 10, edited: 0 });
+  });
+
+  test('the loss of the farmer that the page writes is that of the present defaults', () => {
+    const written = Number(FARMER_LOSS[product][1].replace(',', '.'));
+    expect(-check.scenarios[`${product}-default`].farmer.mean / 1e6).toBeCloseTo(written, 2);
   });
 
   test('rows called sourced have a link, and all links are web addresses', () => {

@@ -29,7 +29,7 @@ const OTHER_LABELS: Record<string, string> = {
   plan: 'Cả nền tảng',
   active: 'Loại cua đang xem',
   product: 'Loại cua',
-  shape: 'Cách rải số ngẫu nhiên',
+  shape: 'Cách bốc số ngẫu nhiên',
   liquidateAtPct: 'Dừng nuôi sớm',
   seed: 'Số khởi đầu',
   runs: 'Số lô mỗi lần chạy',
