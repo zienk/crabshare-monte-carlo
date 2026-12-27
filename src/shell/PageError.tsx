@@ -22,7 +22,7 @@ export class PageError extends Component<PageErrorProps, { failed: boolean }> {
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <main className="max-w-[720px] px-4 pt-10 sm:px-8">
+      <main className="max-w-[720px] px-4 pt-6">
         <h1 className="sr-only">Trang gặp lỗi</h1>
         <Notice kind="error" action={<Button onClick={() => location.reload()}>Tải lại trang</Button>}>
           Trang này gặp lỗi nên không hiện được. Hãy tải lại trang, các số đã nhập vẫn còn. Nếu vẫn lỗi, hãy mở trình đơn ở góc phải và chọn

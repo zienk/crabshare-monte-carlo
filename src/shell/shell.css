@@ -183,11 +183,14 @@
     clip-path: inset(50%);
   }
   .zones__white {
-    position: relative;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     outline: none;
   }
   .zones__content {
+    flex: 1;
+    width: 100%;
     max-width: 1104px;
     padding: 24px 16px 80px;
   }

@@ -37,8 +37,8 @@ const pathOf = (key: RuleKey) => (key === 'preorderPct' ? key : `rules.${key}`);
 
 function written(key: RuleKey, value: number): string {
   if (key === 'liquidateAtPct') return LIQUIDATION.find((mark) => mark.value === value)?.label.toLocaleLowerCase('vi') ?? '';
-  // The whole unit already stands beside the name of the field.
-  return `${formatNumber(value, 2)}${META[key].unit.startsWith('%') ? '%' : ' đ'}`;
+  // The full unit stands beside the name of the field. The fixed space keeps the amount in one piece.
+  return `${formatNumber(value, 2)}${META[key].unit.startsWith('%') ? '%' : '\u00a0đ'}`;
 }
 
 export interface RulesPanelProps extends RuleSet {
