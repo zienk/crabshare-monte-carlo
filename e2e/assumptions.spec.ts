@@ -5,7 +5,7 @@ import { expectNoSidewaysScroll, open, openFile, rangeField, savedFile } from '.
 
 const row = (page: Page, name: string) => page.getByRole('row', { name: new RegExp(`^${name}`) });
 const kind = (page: Page, name: string) => page.getByRole('group', { name: 'Loại căn cứ' }).getByRole('button', { name: new RegExp(`^\\d+ ${name}$`) });
-const dataRows = (page: Page) => page.locator('main tbody tr');
+const dataRows = (page: Page) => page.locator('main .section:not(:has(figure)) tbody tr');
 
 test('every number has its value, its kind and its links', async ({ page }) => {
   const errors = await open(page, '#/gia-dinh');
@@ -75,4 +75,23 @@ test('a phone shows every row without sideways scrolling, with long numbers too'
   await expect(row(page, 'Giá bán chào')).toContainText('2.345.678');
   await expectNoSidewaysScroll(page);
   await expect(row(page, 'Giá bán chào').getByText('Thường gặp', { exact: true })).toBeVisible();
+});
+
+test('prices that were found stand by month, each with its page and what became of it', async ({ page }) => {
+  const errors = await open(page, '#/gia-dinh');
+  await expect(page.getByRole('heading', { name: 'Giá thật ghi được theo từng tháng' })).toBeVisible();
+  const chart = page.getByRole('group', { name: /^Giá bán mỗi kg từ 1\/2025 đến 12\/2026: \d+ lần ghi nhận/ });
+  await expect(chart).toBeVisible();
+  await chart.focus();
+  await chart.press('ArrowRight');
+  await expect(chart).toContainText('Tháng 1/2025');
+  await page.getByRole('button', { name: 'Xem bảng số' }).click();
+  const table = page.getByRole('region', { name: /^Giá bán cua thịt: mọi giá đã tìm được/ });
+  expect(await table.getByRole('row').count()).toBeGreaterThan(50);
+  await expect(table.getByText('Không: hạng C, chỉ để đối chiếu').first()).toBeAttached();
+  await expect(table.getByRole('link').first()).toHaveAttribute('href', /^https?:/);
+  await page.getByRole('radiogroup', { name: 'Loại giá' }).getByText('Giá mua về nuôi').click();
+  await expect(page.getByRole('group', { name: /^Giá mua về nuôi mỗi kg/ })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  expect(errors).toEqual([]);
 });
