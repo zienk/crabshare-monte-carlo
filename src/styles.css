@@ -1,0 +1,474 @@
+@import 'tailwindcss';
+
+@import '@fontsource/be-vietnam-pro/latin-400.css';
+@import '@fontsource/be-vietnam-pro/latin-500.css';
+@import '@fontsource/be-vietnam-pro/latin-600.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-400.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-500.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-600.css';
+
+/* Tokens of docs/ui-direction.md. Tailwind's own colours, sizes, radii and shadows are switched off. */
+@theme {
+  --font-*: initial;
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+
+  --color-*: initial;
+  --color-forest: #092924;
+  --color-forest-ink: #f3efe7;
+  --color-tab: #ff5b24;
+  --color-paper: #f4f1ea;
+  --color-white: #ffffff;
+  --color-ink: #15130f;
+  --color-muted: #6b655a;
+  --color-hairline: rgba(21, 19, 15, 0.12);
+  --color-edge: rgba(21, 19, 15, 0.18);
+  --color-action: #ec5a1f;
+  --color-link: #a43514;
+  --color-loss: #dc4a1c;
+  --color-gain: #1d8a5a;
+  --color-set-a: #9a9385;
+  --color-set-b: #15130f;
+  --color-error: #c2262c;
+  --color-error-soft: #fdeaea;
+
+  --text-*: initial;
+  --text-headline: clamp(1.875rem, 1.45rem + 1.75vw, 2.5rem);
+  --text-headline--line-height: 1.2;
+  --text-headline--letter-spacing: -0.02em;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.4;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.55;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.5;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --radius-*: initial;
+  --radius-control: 6px;
+  --radius-box: 3px;
+
+  --shadow-*: initial;
+  --shadow-popover: 0 6px 24px rgba(21, 19, 15, 0.16);
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 560px;
+  --breakpoint-lg: 900px;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-white);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  summary,
+  label:has(input[type='radio']) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .link {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* Buttons */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 4px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .button:disabled {
+    opacity: 0.5;
+  }
+  .button--primary {
+    background: var(--color-action);
+    color: var(--color-ink);
+  }
+  .button--primary:hover:not(:disabled) {
+    background: #f26c35;
+  }
+  .button--plain {
+    background: var(--color-white);
+    color: var(--color-ink);
+    border-color: var(--color-edge);
+  }
+  .button--plain:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  .button--quiet {
+    min-height: 32px;
+    padding: 4px 8px;
+    gap: 6px;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+  .button--quiet:hover:not(:disabled) {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  /* Segmented switch */
+  .segmented {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-control);
+    background: var(--color-white);
+  }
+  .segmented--fill {
+    display: grid;
+  }
+  .segmented__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 4px 14px;
+    font-weight: 500;
+    text-align: center;
+  }
+  .segmented__option + .segmented__option {
+    border-left: 1px solid var(--color-edge);
+  }
+  .segmented__option:first-child {
+    border-radius: 5px 0 0 5px;
+  }
+  .segmented__option:last-child {
+    border-radius: 0 5px 5px 0;
+  }
+  .segmented__option:hover:not(:has(:checked)) {
+    background: var(--color-paper);
+  }
+  .segmented__option:has(:checked) {
+    background: var(--color-ink);
+    color: var(--color-white);
+  }
+  .segmented__option:has(:focus-visible),
+  .columns__option:has(:focus-visible) {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+
+  /* The same switch as columns that carry figures, joined to what stands below it */
+  .columns {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .columns__option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 16px 12px;
+  }
+  .columns__option:first-child {
+    padding-left: 0;
+  }
+  .columns__option + .columns__option {
+    border-left: 1px solid var(--color-hairline);
+  }
+  .columns__option::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+  }
+  .columns__figure {
+    font-size: var(--text-section);
+    line-height: var(--text-section--line-height);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  @media (width < 560px) {
+    .columns__option {
+      padding-inline: 10px 6px;
+    }
+    .columns__figure {
+      font-size: var(--text-body);
+    }
+  }
+  .columns__option:hover::after {
+    background: var(--color-hairline);
+  }
+  .columns__option:has(:checked)::after {
+    background: var(--color-ink);
+  }
+
+  /* Number fields */
+  .field-input {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-control);
+    background: var(--color-white);
+    font-size: var(--text-body);
+    font-variant-numeric: tabular-nums;
+  }
+  .field-input:hover {
+    border-color: rgba(21, 19, 15, 0.4);
+  }
+  .field-input:focus-visible {
+    outline-offset: 1px;
+  }
+  .field-input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+  .field-input[aria-invalid='true'] {
+    border-color: var(--color-error);
+    background: var(--color-error-soft);
+  }
+  .field-boxes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+
+  /* Source badges, the only tinted labels */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: var(--text-small);
+    line-height: 20px;
+    white-space: nowrap;
+  }
+  .badge--source {
+    background: #dbe8e4;
+    color: #092924;
+  }
+  .badge--partial {
+    background: #e8ead6;
+    color: #40461a;
+  }
+  .badge--assumption {
+    background: #f8e6c0;
+    color: #5e4108;
+  }
+  .badge--system {
+    background: #e4e0d6;
+    color: #15130f;
+  }
+  .badge--edited {
+    background: #15130f;
+    color: #ffffff;
+  }
+  button.badge:hover {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  .popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    overflow-y: auto;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-control);
+    background: var(--color-white);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-popover);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    font-weight: 400;
+    white-space: normal;
+  }
+
+  /* Collapsible group */
+  .disclosure > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    list-style: none;
+    font-weight: 600;
+  }
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .disclosure__caret {
+    flex: none;
+    transition: rotate 120ms ease-out;
+  }
+  .disclosure[open] > summary .disclosure__caret {
+    rotate: 90deg;
+  }
+
+  /* Tables */
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .table th,
+  .table td {
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .table th:first-child,
+  .table td:first-child {
+    padding-left: 0;
+  }
+  .table th:last-child,
+  .table td:last-child {
+    padding-right: 0;
+  }
+  .table tbody th {
+    min-width: 7rem;
+    font-weight: 500;
+  }
+  .table .is-number {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .table thead th {
+    position: sticky;
+    top: 0;
+    background: var(--color-white);
+    vertical-align: bottom;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--color-muted);
+    border-bottom: 0;
+    box-shadow: inset 0 -1px var(--color-edge);
+  }
+  /* Page sections are parted by space and a hairline */
+  .section {
+    padding-top: 40px;
+  }
+  .section + .section {
+    margin-top: 40px;
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  /* Charts */
+  .chart {
+    position: relative;
+    border-radius: 2px;
+  }
+  .chart:focus-visible {
+    outline-offset: 6px;
+  }
+  .chart svg {
+    display: block;
+    overflow: visible;
+    font-family: var(--font-sans);
+  }
+  .chart__marker {
+    outline: none;
+  }
+  .chart__marker rect {
+    cursor: ew-resize;
+  }
+  .chart__marker text {
+    pointer-events: none;
+    user-select: none;
+  }
+  .chart__marker .marker-ring {
+    opacity: 0;
+  }
+  .chart__marker:focus-visible .marker-ring {
+    opacity: 1;
+  }
+  /* The grid scrolls sideways inside its own frame when the cells do not fit. */
+  .heat {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .heat svg {
+    display: block;
+    font-family: var(--font-sans);
+  }
+  .heat__cell {
+    outline: none;
+  }
+  .heat__cell text {
+    pointer-events: none;
+  }
+  .heat__cell--open {
+    cursor: pointer;
+  }
+  .heat__ring {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .heat:has(.heat__cell:focus-visible) .heat__ring {
+    opacity: 1;
+  }
+  .chart__tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: max-content;
+    /* In em, so it grows with the scale of the chart. */
+    max-width: min(24em, 100%);
+    padding: 8px 12px;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-control);
+    background: var(--color-white);
+    box-shadow: var(--shadow-popover);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    pointer-events: none;
+  }
+}
+
+@media (pointer: coarse) {
+  /* Below 16 px, phones zoom the page when a field takes focus. */
+  .field-input {
+    font-size: 1rem;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
