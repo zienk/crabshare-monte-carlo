@@ -332,3 +332,48 @@ Thêm một phép thử ngược: giá bán giảm bao nhiêu phần trăm thì 
   8. Làm sao biết tính đúng, và điều chưa biết: phép tính đã kiểm, dự báo thì chưa. Nêu rõ cả lô cua gạch đổi từ lời sang lỗ khi đổi cách rải số.
   9. CrabShare nên làm gì tiếp: ba việc, mỗi việc gắn với một kết quả. Đây là hướng để bàn, không phải điều đã chứng minh.
 - Kết quả xấu được nói thẳng ở đúng chỗ của nó. Màn cuối mang tính xây dựng nhưng không hứa có lời.
+
+## 12. Trang "Từng ngày" (`#/tung-ngay`) và biểu đồ theo thời gian
+
+Yêu cầu ngày 28/12/2026: nhìn được mô phỏng thay đổi theo thời gian, biểu đồ chuyên sâu, và phải đúng với cách một lô thật diễn ra.
+
+### 12.1 Cách vẽ và lý do
+
+| Chọn | Vì |
+|---|---|
+| Vẽ 20 đường lô tiêu biểu đè lên dải 50 và 90 trên 100 lô | Dải đứng một mình làm người xem tưởng trong dải là an toàn, ngoài dải là không thể (Padilla, Kay, Hullman 2020, phần Cone of Uncertainty). Vẽ hết mọi đường thì rối, nên chọn ít đường tách nhau (Zou và cộng sự 2024, mục 6.1) |
+| Mỗi đường đại diện đúng 5 trên 100 lô, chọn theo thứ hạng kết quả cuối | Người xem phản ứng quá mức khi thấy một đường xấu trong nhóm ít đường không rõ đại diện cho bao nhiêu (Padilla, Kay, Hullman 2020, phần Ensemble displays) |
+| Chỉ cho chạy theo ngày, không cho chạy qua các lô ngẫu nhiên trong cùng hình | Khi hình có trục thời gian, người xem dễ hiểu nhầm hoạt hình lấy mẫu là sự việc đang diễn ra (cùng chương, phần Ensemble displays) |
+| Người xem tự bấm chạy, kéo tới ngày bất kỳ, chạy xong thì dừng | Hình tĩnh vẫn đọc được đủ ý, in vào báo cáo được |
+| Giữ 100 hộp cho phân bố kết quả cuối | Đếm trên 100 giúp quyết định khi có rủi ro tốt hơn dải và đường mật độ (cùng chương, phần Quantile dotplots) |
+
+Nguồn: Padilla L., Kay M., Hullman J. (2020), Uncertainty Visualization, Handbook of Computational Statistics and Data Science. Zou R. và cộng sự (2024), Designing and Evaluating Sampling Strategies for Multiple-Forecast Visualization, arXiv:2411.02576.
+
+### 12.2 Dòng tiền từng ngày của một lô
+
+Ngày 0 là ngày thả cua. Tính ở mỗi ngày nguyên d từ 0 tới ngày quyết toán `dEnd`; sau đó giữ nguyên. `t = min(d, tEnd × days) / days`.
+
+- **Nuôi:** số con còn sống `round(N × f(t))`. Thức ăn, điện nước, công, khấu hao cộng dồn theo đúng công thức mục 3.7 tại t.
+- **Bán, khi thu hoạch bình thường:** ngày `days` giao đủ cho người đặt trước và thu tiền, kể cả cọc bị mất. Phần bán lẻ bán đều trong 14 ngày sau đó, nên trung bình mỗi con chờ 7 ngày như mục 3.7. Phần dư bán xả vào ngày `days + 14`. `dEnd = days + 14`.
+- **Thanh lý:** bán hết và thu tiền ngày dL, `dEnd = dL`. **Chết hết:** `dEnd` là ngày nguyên đầu tiên không còn con nào.
+- **Tiền CrabShare chuyển cho người nuôi:** ngày 0 là tiền mua cua và đợt 1; đợt 2 khi `d ≥ days / 2` (`HoldingStartPolicy.ComputeMidCycleEligibleAt`), nếu lô có nhận đợt 2. Trả bù và thù lao vào `dEnd`.
+- **Số dư cộng dồn từng bên:**
+  - Cả lô: tiền bán − tiền mua cua − thức ăn − điện nước − công − khấu hao, và trừ chi phí vận hành của CrabShare vào `dEnd`.
+  - Nhà đầu tư: `−capital` từ ngày 0, tới `dEnd` là kết quả của nhà đầu tư.
+  - Người nuôi: tiền đã nhận − tiền đã chi.
+- **Ràng buộc kiểm được:** tại `dEnd`, từng đồng bằng đúng kết quả mục 3.7 của lô đó, cho cả ba dòng.
+
+Đơn giản hóa: quyết toán ngay khi bán xong con cuối. Tiền góp vốn vào trước ngày 0 không tính thêm ngày.
+
+### 12.3 Trang
+
+- 10.000 lô đầu của cùng số khởi đầu với trang "Một lô cua". Chọn xem: cả lô, người nuôi, nhà đầu tư.
+- Hình chính: trục ngang là ngày, dải 50 và 90 trên 100 lô, 20 đường tiêu biểu, một đường đang chọn nổi lên, vạch ngày kéo được, cột phải là 20 kết quả cuối.
+- Lô đang chọn: 100 ô, mỗi ô một con cua, đổi trạng thái theo ngày: đang nuôi, đã chết, chờ bán, đã bán. Kèm câu nói việc xảy ra trong ngày đó và tiền đã chi, đã thu.
+- Nút chạy, nút chọn lô: thường gặp, tệ nhất, tốt nhất trong 20 lô, và bấm vào đường bất kỳ.
+- Một câu rút ra cho từng bên: cả lô bỏ ra nhiều nhất bao nhiêu và lúc nào; người nuôi bắt đầu hụt tiền từ ngày nào; nhà đầu tư bị giữ vốn bao lâu.
+- Người bật chế độ giảm chuyển động thì nút chạy nhảy theo ngày, không trượt.
+
+### 12.4 Giá thật theo tháng
+
+Trang "Giả định và nguồn" có hình các mức giá đã thu thập: trục ngang là tháng, mỗi chấm là một tỉnh trong một tháng, nền là khoảng thấp, thường gặp, cao đang dùng. Hình cho thấy số nhập có nằm đúng chỗ giá thật hay không, và chỗ nào chưa có số liệu.
