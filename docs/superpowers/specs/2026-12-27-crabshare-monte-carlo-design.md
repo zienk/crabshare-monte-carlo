@@ -1,0 +1,233 @@
+# Thiết kế: Mô phỏng Monte Carlo cho CrabShare
+
+Ngày 27/12/2026. Trạng thái: hướng làm và năm trang đã được duyệt trong trao đổi. Repo: `C:\CODE\crabshare-monte-carlo`.
+
+## 1. Mục đích
+
+Thầy hướng dẫn yêu cầu mô phỏng nhiều trường hợp lời lỗ khi chưa có số liệu thật. Công cụ này trả lời ba câu hỏi cho đồ án CrabShare:
+
+1. Một lô cua có khả năng lỗ bao nhiêu, và ai chịu phần lỗ đó?
+2. Yếu tố nào quyết định lời lỗ?
+3. Nếu đổi một quy tắc của nền tảng thì bên nào lợi, bên nào thiệt?
+
+Người dùng là nhóm làm đồ án, lúc viết báo cáo và lúc bảo vệ. Họ không rành thống kê, nên chữ trên màn hình phải dễ hiểu, thuật ngữ chỉ là chú thích nhỏ.
+
+**Mục tiêu**
+- Mô phỏng đúng quy tắc tiền đang chạy trong CrabShare, chứng minh được bằng so khớp với code C#.
+- Kéo số là thấy kết quả đổi ngay. Chạy ngoại tuyến trên máy, không cần server.
+- Mọi số đầu vào ghi rõ có nguồn hay tự đặt. Xuất được bảng và hình cho báo cáo.
+- Cùng seed thì ra cùng kết quả, trên mọi máy và mọi số luồng.
+
+**Không làm**
+- Không nối API hay CSDL CrabShare, không đăng nhập, không nhiều người dùng.
+- Không có giao diện tối. Không có loại "cua cái non" vì chưa tìm được số tham khảo.
+- Không dự báo giá theo mùa.
+
+**Coi như hỏng nếu**
+- Người xem tưởng đây là lời hứa lợi nhuận. Vì vậy mọi trang kết quả có dòng "Kết quả đúng theo giả định đã nhập, không phải dự báo".
+- Công cụ bị gắn vào web CrabShare, nơi cấm hiển thị lợi nhuận kỳ vọng (BR-219).
+
+## 2. Các hướng đã cân nhắc
+
+| Hướng | Được | Mất |
+|---|---|---|
+| **TypeScript + React + Vite, tính bằng Web Worker (đã chọn)** | Không cần server, kéo số thấy ngay, giao diện đẹp, cùng công nghệ với web CrabShare | Phải viết lại công thức chia tiền |
+| Python + Streamlit | Viết nhanh | Giao diện hạn chế, cần server, công thức cũng phải viết lại |
+| C# + Blazor | Dùng thẳng thư viện quyết toán | Tải nặng, làm biểu đồ lâu |
+
+Bù cho điểm mất: so khớp từng đồng với thư viện C#, và một bản tính độc lập bằng Python viết từ tài liệu này, không chép từ TypeScript.
+
+## 3. Mô hình một lô
+
+Tiền là số nguyên đồng. `round` là làm tròn nửa ra xa số 0. Khối lượng tính bằng gam. Mọi công thức ở mục này là chuẩn để viết cả hai bản TypeScript và Python.
+
+### 3.1 Số ngẫu nhiên của mỗi lô
+
+Mỗi số có ba mức thấp, thường gặp, cao, theo phân phối PERT: Beta trên [a, c] với α = 1 + 4(b−a)/(c−a), β = 1 + 4(c−b)/(c−a). Khi a = c thì số đó cố định. Có tùy chọn chuyển tất cả sang phân phối tam giác để kiểm tra.
+
+| Khóa | Ý nghĩa | Cua thịt | Cua gạch | Nguồn |
+|---|---|---|---|---|
+| `survivalPct` | Tỷ lệ sống khi không có sự cố, % | 55 / 85 / 96 | 55 / 85 / 96 | Có nguồn (hai đầu) |
+| `buyPrice` | Giá mua cua, đ/kg | 130.000 / 180.000 / 230.000 | 250.000 / 300.000 / 350.000 | Có nguồn một phần |
+| `sellPrice` | Giá bán chào khi mở lô, đ/kg | 230.000 / 330.000 / 500.000 | 350.000 / 600.000 / 850.000 | Có nguồn |
+| `days` | Số ngày nuôi, làm tròn thành số nguyên | 20 / 25 / 45 | 15 / 24 / 33 | Có nguồn |
+| `startWeightG` | Khối lượng cua mua vào, g | 200 / 225 / 250 | 200 / 225 / 250 | Có nguồn |
+| `gainPerDayG` | Tăng trọng, g/ngày | 0,50 / 0,55 / 0,60 | 0,50 / 0,55 / 0,60 | Có nguồn |
+| `feedActual` | Thức ăn thực tế, đ/con/ngày | 350 / 700 / 1.000 | 350 / 700 / 1.000 | Có nguồn một phần |
+| `utilActual` | Điện nước thực tế, đ/con/ngày | 350 / 500 / 1.000 | 350 / 500 / 1.000 | Giả định |
+| `grade2Pct` | Phần cua sống bị xếp loại 2, % | 0 / 10 / 30 | 0 / 10 / 30 | Giả định |
+| `sellThroughPct` | Phần cua chưa đặt trước bán hết trong 14 ngày theo giá đã khóa, % | 60 / 85 / 100 | 60 / 85 / 100 | Giả định |
+| `surplusDiscountPct` | Mức giảm khi bán xả cua còn dư, % | 10 / 25 / 50 | 10 / 25 / 50 | Giả định |
+
+`buyPrice` và `sellPrice` lấy mẫu xong thì làm tròn tới đồng.
+
+**Liên hệ giữa các số** dùng Gaussian copula, tức nối hai số chuẩn z trước khi đổi sang PERT:
+- giá bán và giá mua: hệ số 0,6 (giả định), `z_mua = ρ·z_bán + √(1−ρ²)·e`
+- mức bán hết và mức giảm giá xả: hệ số −0,5 (giả định), cùng cách nối
+- các số còn lại độc lập
+
+**Sự cố riêng**
+- Chết hàng loạt: xác suất 5% mỗi lô (giả định). Thời điểm τ đều trong (0, 1) của vụ nuôi. Phần đàn còn lại sau sự cố m đều trong (0, 50%).
+- Người đặt trước bỏ cọc: xác suất 5% mỗi lô (giả định), coi mỗi lô có một người đặt trước.
+
+**Số chọn, không ngẫu nhiên**
+- Số con của lô N: 100. Phần đặt trước: 30% số con (giả định, hệ thống cho tối đa 50%).
+- Tiền công và khấu hao máy móc của người nuôi, đ/con/ngày: để trống, hiện "chưa tính", tính là 0.
+- Chi phí vận hành của CrabShare cho mỗi lô, đ: để trống, hiện "chưa tính", tính là 0.
+
+### 3.2 Quy tắc của CrabShare
+
+Giá trị mặc định đọc từ code tại commit `2a0dd2bf`.
+
+| Khóa | Mặc định | Khoảng cho phép |
+|---|---|---|
+| `platformFeePct` | 2% | 0–20 |
+| `baseSharePct` (phần người nuôi) | 20% | 0–50, hệ thống cho 10–30 |
+| `survivalThresholdPct` | 85% | 70–100, hệ thống cho 75–95 |
+| `lowTierPct` (dưới mốc này không có thù lao) | 70% | 0–100 |
+| `midTierFactorPct` (giữa hai mốc) | 50% của phần người nuôi | 0–100 |
+| `grade2DiscountPct` | 15% | 0–50 |
+| `depositPct` | 20% | 0–100 |
+| `feedPctPerDay` | 4,5% khối lượng ban đầu | 0–15 |
+| `feedPricePerKg` | 35.000 đ | 0–200.000 |
+| `utilPerCrabDay` | 350 đ | 0–5.000 |
+| `liquidateAtPct` | không thanh lý | không, 70, 50, 30 |
+
+### 3.3 Khóa vốn khi mở lô
+
+1. Khối lượng dự toán `budgetG` theo khoảng chứa mức thường gặp của `startWeightG`: 100–125→113, 125–150→138, 150–200→175, 200–250→225, 250–300→275, 300–350→325 (đầu dưới thuộc khoảng, đầu trên không). Ngoài khoảng thì lấy khoảng gần nhất.
+2. `seedBudget = round(N × budgetG/1000 × buyPrice)`
+3. `feedBudget = round(N × budgetG/1000 × feedPctPerDay × (days + 3,5) × feedPricePerKg)`
+4. `utilBudget = round(N × utilPerCrabDay × (days + 7))`
+5. `costPerCrab = ceil((seedBudget + feedBudget + utilBudget) / N)`; `capital = standard = costPerCrab × N`
+6. `opsBudget = feedBudget + utilBudget`; đợt 1 `opsM1 = trunc(opsBudget × 50%)`; đợt 2 `opsM2 = opsBudget − opsM1`
+
+### 3.4 Nuôi
+
+- Phần đàn còn sống tại thời điểm t (0 đến 1): `f(t) = 1 − (1 − s)·t`, nhân thêm m khi có sự cố và t ≥ τ. `alive(t) = round(N × f(t))`.
+- Tiền mua cua thực tế `seedPayable = round(N × startWeightG/1000 × buyPrice)`. Đã chi `seedPaid = min(seedBudget, seedPayable)`. Phần tiết kiệm `savings = max(0, seedBudget − seedPayable)`. Phần vượt `overage = max(0, seedPayable − seedBudget)` do người nuôi chịu.
+- Số ngày-con ăn tới t: `N × days × ∫₀ᵗ f`.
+
+**Dừng sớm.** Nếu `liquidateAtPct = X`: tìm `t_c` nhỏ nhất, `t_c < 1`, mà `f(t_c) ≤ X/100`. Ngày bán `dL = ceil(t_c × days) + 3` (72 giờ bỏ phiếu). Nếu `dL ≥ days` thì không kịp thanh lý, thu hoạch bình thường.
+
+**Chết hết.** Nếu `alive(1) = 0` và không thanh lý: `t_c` là lúc `N × f(t)` xuống dưới 0,5; doanh thu 0; tính chi phí tới `t_c`.
+
+### 3.5 Bán hàng
+
+**Thu hoạch bình thường.** A = alive(1); khối lượng mỗi con `w = startWeightG + gainPerDayG × days`.
+
+1. `g2 = round(A × grade2Pct)`; cua đạt `P = A − g2`.
+2. Số đặt trước `Q = floor(N × preorderShare)`.
+3. Người mua không bỏ cọc: giao `min(Q, P)` theo giá đã khóa; thiếu thì hoàn cọc, ghi nhận số con thiếu. Người mua bỏ cọc: giao 0, doanh thu thêm `round(depositPct × Q × wPlan/1000 × sellPrice)` với `wPlan` là khối lượng tính từ ba mức thường gặp.
+4. Cua đạt còn lại và cua loại 2 bán trong 14 ngày: `round(số con × sellThroughPct)` cho từng loại. Cua đạt theo giá khóa, cua loại 2 theo `round(sellPrice × (1 − grade2DiscountPct))`.
+5. Phần dư bán xả với giá `round(giá của loại đó × (1 − surplusDiscountPct))`.
+6. Mỗi dòng doanh thu `round(số con × w/1000 × giá)`. Doanh thu là tổng các dòng và tiền cọc bị mất.
+
+**Thanh lý.** Bán hết `alive(dL/days)` con, khối lượng tới ngày dL, giá `round((buyPrice + (sellPrice − buyPrice) × dL/days) × (1 − surplusDiscountPct))`. Người đặt trước được hoàn cọc.
+
+### 3.6 Quyết toán
+
+1. Đã giải ngân `disbursed`: bình thường là `seedPaid + opsBudget`. Thanh lý hoặc chết hết: `seedPaid + opsM1`, cộng `opsM2` nếu `t_c ≥ 0,5`.
+2. Chi phí được trừ `deductible`: bình thường `max(0, standard − savings)`. Thanh lý hoặc chết hết: `min(standard, max(disbursed, seedPayable + thức ăn và điện nước thực tế tới lúc dừng))`.
+3. Phí `fee = round(revenue × platformFeePct)`. `pool = revenue − fee − deductible`.
+4. Tỷ lệ sống tính bậc: cắt 2 chữ số thập phân, `trunc2(100 × (1 − chết/N))`, tại lúc thu hoạch hoặc thanh lý. Dưới `lowTierPct` thì 0; dưới `survivalThresholdPct` thì `baseSharePct × midTierFactorPct`; còn lại `baseSharePct`.
+5. `remuneration = floor(max(0, pool) × tỷ lệ)`. `distributable = pool − remuneration` khi pool dương, ngược lại là pool. Nhà đầu tư lỗ tối đa bằng `capital`, phần vượt là `uncovered`.
+6. Bù cho người nuôi `topUp = max(0, deductible − disbursed − uncovered)`.
+
+### 3.7 Kết quả từng bên
+
+- **Nhà đầu tư** (gộp cả lô): `max(distributable, −capital)`.
+- **Người nuôi**: tiền vận hành đã nhận + `topUp` + `remuneration` − `overage` − thức ăn thực tế − điện nước thực tế − công − khấu hao.
+  - Thức ăn thực tế: `round(feedActual × (ngày-con trong vụ + 7 × số con bán trong kỳ 14 ngày + 14 × số con bán xả))`.
+  - Điện nước thực tế: `round(utilActual × (N × số ngày nuôi + 7 × số con bán trong kỳ + 14 × số con bán xả))`. Hộp trống vẫn chạy trong vụ.
+  - Công và khấu hao: đơn giá × N × số ngày nuôi.
+- **CrabShare**: `fee` − chi phí vận hành mỗi lô.
+- **Người mua đặt trước**: lô có bị thiếu hàng hay không, thiếu bao nhiêu con.
+
+**Bảo toàn tiền** trong mọi lô: `capital + revenue = (capital + kết quả nhà đầu tư) + remuneration + fee + disbursed + topUp + phần làm tròn chưa chi`, trong đó phần làm tròn chưa chi luôn bằng 0 vì `topUp` đã nhận nó.
+
+### 3.8 Điều đơn giản hóa, phải ghi trên trang Độ tin cậy
+
+- Cua chết đều trong vụ, trừ sự cố chết hàng loạt. Không có cua chết trong 14 ngày bán.
+- Cả lô dùng một giá và một khối lượng trung bình.
+- Giá chào bị khóa từ lúc duyệt lô, đúng như hợp đồng, nên biến động thị trường thể hiện ở phần không bán hết và mức giảm khi bán xả.
+- Quy tắc thanh lý mô phỏng quyết định của nhà đầu tư, không mô phỏng từng phiếu bầu.
+
+## 4. Thống kê
+
+- Mặc định 100.000 lô, chọn được 10.000 hoặc 1.000.000. Lấy mẫu ngẫu nhiên thường.
+- Bộ sinh số xoshiro128++. Chia khối 10.000 lô, khối thứ k dùng luồng nhảy k lần `jump()`. Kết quả không phụ thuộc số luồng.
+- Mỗi lô luôn rút đủ số ngẫu nhiên theo thứ tự cố định, kể cả số không dùng. Nhờ vậy hai bộ quy tắc được so trên cùng những lô ngẫu nhiên.
+- Mỗi bên báo: số lô lỗ trên 100, mức giữa, 5% xấu nhất (P5), 5% tốt nhất (P95), trung bình của 5% lô xấu nhất (CVaR), trung bình.
+- Lỗ nghĩa là kết quả nhỏ hơn 0 đồng.
+- Sai số của tỷ lệ lỗ: ±1,96 × √(p(1−p)/n).
+- Yếu tố ảnh hưởng tính trên 20.000 lô đầu: hệ số Spearman, kèm tỷ lệ lỗ trong 10% lô có giá trị thấp nhất và 10% cao nhất của yếu tố đó.
+- Nhiều lô cùng tháng chịu chung cú sốc: một phần phương sai của z giá bán (mặc định 50%) và của z chết hàng loạt (mặc định 30%) là chung trong tháng. Tỷ lệ chết hàng loạt của từng lô vẫn đúng 5%. Các tháng độc lập nhau, ghi rõ là đơn giản hóa.
+
+## 5. Năm trang
+
+Menu trên cùng, địa chỉ dạng `#/lo`, `#/quy-tac`, `#/nen-tang`, `#/gia-dinh`, `#/tin-cay`. Kịch bản dùng chung cho mọi trang, tự lưu trong trình duyệt, có nút "Đặt lại mặc định".
+
+### 5.1 Một lô cua
+```
+[ Cua thịt | Cua gạch ]              37 trên 100 lô bị lỗ
+ Tỷ lệ sống    55 · 85 · 96          (50 chấm, mỗi chấm 2 lô, vạch 0, vạch kéo được)
+ Giá bán       350 · 600 · 850       "Khả năng mất hơn [2 triệu]: 14 trên 100 lô"
+ ...                                 Nhà đầu tư | Người nuôi | CrabShare | Người đặt trước
+ Chết hàng loạt 5 trên 100           Yếu tố nào quyết định lời lỗ? (chọn bên)
+ [Tải số liệu] [Tải kịch bản]        Hòa vốn: giá bán từ X đ/kg, tỷ lệ sống từ Y%
+```
+- Cột trái: mỗi số có ba ô thấp, thường gặp, cao và nhãn "Có nguồn", "Có nguồn một phần" hoặc "Giả định". Nhóm ít dùng thu gọn được.
+- Yếu tố ảnh hưởng: mỗi hàng một yếu tố, hai chấm nối nhau là tỷ lệ lỗ khi yếu tố đó ở 10% thấp nhất và 10% cao nhất, xếp theo mức ảnh hưởng.
+- Hòa vốn: giữ các số khác ở mức thường gặp, không sự cố, tìm giá bán và tỷ lệ sống để nhà đầu tư vừa đủ vốn.
+- Lô bị thanh lý hoặc thiếu hàng đặt trước hiện số trên 100 lô.
+
+### 5.2 So sánh quy tắc
+- Cột trái: các quy tắc ở mục 3.2 và phần đặt trước. Bộ A là quy tắc đang dùng, bộ B là bộ đang sửa.
+- Bảng cho từng bên: số lô lỗ trên 100, mức giữa, 5% xấu nhất ở A và B, chênh lệch trung bình, và "B tốt hơn ở X trên 100 lô, kém hơn ở Y".
+- Một câu tóm tắt tự sinh: ai lợi, ai thiệt khi chuyển từ A sang B.
+- "Thử từng mức": chọn một số (giá bán, giá mua, tỷ lệ sống, phần đặt trước, phí, phần người nuôi, mốc sống), chạy 11 mức, mỗi mức 20.000 lô, vẽ số lô lỗ trên 100 của nhà đầu tư và người nuôi.
+
+### 5.3 Cả nền tảng
+- Số nhập: số lô mỗi tháng (1–100), tỷ lệ lô cua gạch, chi phí cố định mỗi tháng (mặc định 10 triệu, ghi "số ví dụ, hãy thay bằng chi phí thật"), chi phí mỗi lô.
+- Kết quả: "Cần ít nhất X lô mỗi tháng" để sau 12 tháng tiền phí đủ bù chi phí trong 90 trên 100 kịch bản. Hơn 100 lô thì ghi "hơn 100 lô".
+- Biểu đồ quạt: số dư của CrabShare qua 12 tháng, dải 5–95, dải 25–75, đường giữa. 2.000 kịch bản.
+- "Chia vốn ra nhiều lô": khả năng lỗ của một nhà đầu tư khi chia đều tiền vào 1, 2, 3, 5, 10, 20, 50 lô cùng tháng.
+
+### 5.4 Giả định và nguồn
+Bảng mọi số đang dùng: tên, ba mức hoặc giá trị, loại nguồn, ghi chú, liên kết. Số bị sửa khác mặc định có nhãn "Đã sửa". Xuất CSV. Nguồn lấy từ `so-lieu-mo-phong-lo-cua.md` trong repo CrabShare, chép vào repo này.
+
+### 5.5 Độ tin cậy
+- Tỷ lệ lỗ theo số lô đã chạy, kèm dải sai số.
+- Chạy lại với 5 seed khác, với phân phối tam giác, và không nối các số. Bảng cho thấy kết luận có đổi không.
+- So khớp với C#: số ca, số ca lệch, commit CrabShare.
+- So với bản tính độc lập bằng Python: từng chỉ số, hai kết quả, chênh lệch và ngưỡng cho phép.
+- Đối chiếu nghiên cứu Cà Mau (Nguyễn Việt Bắc và cộng sự, 2024): dùng một giá bán 340.000 đ/kg suy ra từ bảng của bài, công thức sản lượng × giá − chi phí ra lời lỗ của bốn độ mặn lệch dưới 1.500 đ/kg. Ghi rõ giá này do nhóm suy ra, bài không nêu.
+- "Giải một lô từng bước": chọn lô mức thường gặp hoặc lô ngẫu nhiên số k, hiện từng phép tính từ vốn tới tiền mỗi bên, kèm chia cho ba nhà đầu tư mẫu góp 50%, 30%, 20%.
+- Danh sách đơn giản hóa ở mục 3.8.
+
+## 6. Giao diện
+
+- Theo CrabShare: chữ Be Vietnam Pro, nền giấy `#f4f1ea`, thẻ trắng, chữ `#15130f`, nhấn cam `#ec5a1f`, xanh rừng `#193d30`. Phẳng, viền mảnh, không gradient, không bóng lớn.
+- Màu có nghĩa: lỗ là cam đỏ, lời là xanh rừng, luôn đi kèm chữ. Ba bên phân biệt bằng nhãn và vị trí, không bằng màu.
+- Chữ ngắn, đời thường: "5% lô xấu nhất" là chữ chính, "P5" là chú thích nhỏ. Tiền hiện "1,25 triệu" hoặc "12.300 đ".
+- Biểu đồ có chú thích khi rê chuột, dùng được bằng bàn phím ở phần điều khiển, có nút tải PNG.
+- Dùng tốt ở màn hình 1366 px trở lên và máy chiếu. Ở 390 px không vỡ khung.
+- Kéo số: kết quả 100.000 lô hiện trong 0,5 giây trên máy này. Kết quả cũ mờ nhẹ trong lúc tính, không nhảy khung.
+
+## 7. Khi nhập sai hoặc có lỗi
+
+- Ô sai (không phải số, thấp hơn mức cho phép, thứ tự ba mức sai) báo ngay cạnh ô, nói cách sửa. Kết quả giữ theo bộ số hợp lệ gần nhất, kèm dòng báo.
+- Kịch bản tải lên sai định dạng thì báo lỗi và giữ kịch bản cũ.
+- Worker lỗi thì hiện thông báo và nút thử lại.
+
+## 8. Chứng minh đúng
+
+1. **So khớp C#:** chương trình nhỏ trong `tools/parity` biên dịch trực tiếp mã nguồn `CrabShare.SettlementEngine`, sinh tối thiểu 2.000 ca, gồm ca lỗ, ca chạm trần, ca lẻ đồng. TypeScript phải khớp từng đồng. File kết quả nằm trong repo để chạy test không cần C#.
+2. **Bản Python độc lập:** viết từ mục 3 và 4 của tài liệu này bằng thư viện chuẩn, không đọc mã TypeScript. Sai lệch phải nằm trong 4 lần sai số chuẩn gộp, cho cả hai loại cua và ít nhất một kịch bản có thanh lý.
+3. **Tính chất:** bảo toàn tiền trong mọi lô; nhà đầu tư không lỗ quá vốn; tỷ lệ sống 0 thì doanh thu bán cua bằng 0; PERT có trung bình (a+4b+c)/6; hệ số liên hệ đạt giá trị đã nhập; kết quả không đổi khi đổi số luồng.
+4. **Giao diện:** test trình duyệt cho năm trang, nhập sai, tải lên sai, và chiều rộng 390 px.
+
+## 9. Để người dựng tự quyết
+
+Cách chia file, thư viện vẽ (gợi ý tự vẽ SVG với d3-scale), cách chia việc cho worker, cách nội suy hàm ngược của PERT, tên test.
