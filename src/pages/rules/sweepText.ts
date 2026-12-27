@@ -11,7 +11,7 @@ export const SWEEP_GROUPS: { title: string; keys: SweepKey[] }[] = [
 ];
 
 type InputKey = 'sellPrice' | 'buyPrice' | 'survivalPct';
-const isInput = (key: SweepKey): key is InputKey => key === 'sellPrice' || key === 'buyPrice' || key === 'survivalPct';
+export const isInput = (key: SweepKey): key is InputKey => key === 'sellPrice' || key === 'buyPrice' || key === 'survivalPct';
 
 export const metaOf = (s: Scenario, key: SweepKey): FieldMeta =>
   isInput(key) ? INPUT_META[s.product][key] : key === 'preorderPct' ? PARAM_META[key] : RULE_META[key];

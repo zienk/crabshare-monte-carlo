@@ -31,6 +31,10 @@ const list = (items: string[]) => (items.length < 2 ? items.join() : `${items.sl
 /** A share as a count out of 100 for running text: "98", "hơn 99", "chưa tới 1". */
 export const countInText = (share: number): string => formatPer100(share).replace('>', 'hơn ').replace('<', 'chưa tới ');
 
+/** Keeps an amount with its unit, and the name of a party, on one line. */
+export const unbroken = (text: string): string =>
+  text.replace(/(\d) (đ|triệu)/g, '$1\u00a0$2').replace(/nhà đầu tư|người nuôi/gi, (name) => name.replaceAll(' ', '\u00a0'));
+
 const CHANCE = 'quá nhỏ, chưa phân biệt được với may rủi';
 
 /** "được thêm trung bình 1,2 triệu" */
@@ -41,11 +45,10 @@ type RuleKey = keyof Rules | 'preorderPct';
 /** "phí nền tảng từ 2% thành 5%", for every rule that differs. */
 function changedRules(a: Scenario, b: Scenario): { key: RuleKey; name: string; text: string }[] {
   const plain = (Object.keys(RULE_META) as (keyof typeof RULE_META)[]).map((key) => ({ key, meta: RULE_META[key], from: a.rules[key], to: b.rules[key] }));
-  const stop = (pct: number) => (pct === 0 ? 'không dừng' : `còn ${pct}%`);
+  const stop = (pct: number) => (pct === 0 ? 'không có' : `${pct}%`);
   const rows = [
     ...plain.map((row) => {
-      // The fixed space keeps an amount in one piece.
-      const written = (value: number) => `${formatNumber(value, 2)}${row.meta.unit.startsWith('%') ? '%' : '\u00a0đ'}`;
+      const written = (value: number) => `${formatNumber(value, 2)}${row.meta.unit.startsWith('%') ? '%' : ' đ'}`;
       return { ...row, name: lowerFirst(row.meta.label), written };
     }),
     { key: 'liquidateAtPct' as const, name: 'mốc dừng nuôi sớm', from: a.rules.liquidateAtPct, to: b.rules.liquidateAtPct, written: stop },
@@ -70,26 +73,30 @@ function totalNote(total: MeanDiff, changed: ReturnType<typeof changedRules>): s
 export interface Summary {
   title: string;
   sentence: string;
-  /** What changed, what the allowance covers, and the three parties added up. */
+  /** Which rules B changes. */
+  changes: string;
+  /** What the allowance covers, pre-orders that fall short, and the three parties added up. */
   notes: string[];
 }
 
 /** `a` and `b` are the scenarios that gave `result`. */
-export function compareSummary(a: Scenario, b: Scenario, { parties, total }: CompareResult): Summary {
+export function compareSummary(a: Scenario, b: Scenario, { parties, total, shortageA, shortageB }: CompareResult): Summary {
   if (sameRuleSet(ruleSetOf(a), ruleSetOf(b))) {
     return {
       title: 'Hai bộ quy tắc đang giống nhau',
       sentence: 'Chọn một cách thử nhanh hoặc sửa một quy tắc trong phần Bộ quy tắc B để xem ai được lợi, ai chịu thiệt.',
+      changes: '',
       notes: [],
     };
   }
   const changed = changedRules(a, b);
-  const changes = `${list(changed.map(({ text }) => text))}`;
+  const allChanges = list(changed.map(({ text }) => text));
+  const changes = `Bộ B đổi ${allChanges}.`;
   const which = (change: Change) => PARTIES.filter((party) => changeOf(parties[party]) === change);
   const [gain, lose, same, unclear] = [which('gain'), which('lose'), which('same'), which('unclear')];
 
   if (same.length === PARTIES.length) {
-    return { title: 'Hai bộ cho kết quả như nhau', sentence: `Đổi ${changes} không làm lô nào ra kết quả khác.`, notes: [] };
+    return { title: 'Hai bộ cho kết quả như nhau', sentence: 'Quy tắc vừa đổi không làm lô nào ra kết quả khác.', changes, notes: [] };
   }
 
   const names = (group: Party[]) => (group.length === PARTIES.length ? 'cả ba bên' : list(group.map(partyInText)));
@@ -107,14 +114,17 @@ export function compareSummary(a: Scenario, b: Scenario, { parties, total }: Com
     sentences.push(`Dù được thêm, ${list(losing.map((party) => `${partyInText(party)} vẫn lỗ ở ${countInText(parties[party].b.loss)} trên 100 lô`))}.`);
   }
 
-  const notes = [`Bộ B đổi ${changes}.`];
+  const notes: string[] = [];
   const [paidA, paidB] = [allowancePerCrabDay(a), allowancePerCrabDay(b)];
   if (paidA !== paidB) {
     notes.push(
-      `Mỗi con mỗi ngày, người nuôi được trả ${formatMoney(paidA)} tiền thức ăn và điện nước ở bộ A, ${formatMoney(paidB)} ở bộ B. ` +
-        `Chi thực tế trung bình là ${formatMoney(averageRunningCost(b))}.`,
+      `Mỗi con mỗi ngày, hệ thống trả ${formatMoney(paidA)} tiền thức ăn và điện nước ở bộ A, ${formatMoney(paidB)} ở bộ B. ` +
+        `Thực tế tốn trung bình ${formatMoney(averageRunningCost(b))}.`,
     );
   }
+  if (shortageA !== shortageB) {
+    notes.push(`Lô thiếu cua giao cho người đặt trước: ${countInText(shortageA)} trên 100 ở bộ A, ${countInText(shortageB)} trên 100 ở bộ B.`);
+  }
   notes.push(totalNote(total, changed));
-  return { title: upperFirst(title), sentence: sentences.join(' '), notes };
+  return { title: upperFirst(title), sentence: sentences.join(' '), changes, notes };
 }

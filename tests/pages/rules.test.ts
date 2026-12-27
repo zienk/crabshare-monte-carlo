@@ -52,9 +52,10 @@ describe('who gains and who pays', () => {
   });
 
   test('different rules with the same results are not called equal rules', () => {
-    const { title, sentence } = compareSummary(meat, fee5, resultOf({}));
+    const { title, sentence, changes } = compareSummary(meat, fee5, resultOf({}));
     expect(title).toBe('Hai bộ cho kết quả như nhau');
-    expect(sentence).toBe('Đổi phí nền tảng từ 2% thành 5% không làm lô nào ra kết quả khác.');
+    expect(sentence).toBe('Quy tắc vừa đổi không làm lô nào ra kết quả khác.');
+    expect(changes).toBe('Bộ B đổi phí nền tảng từ 2% thành 5%.');
   });
 
   test('a gain for one side names the side that pays', () => {
@@ -108,16 +109,22 @@ describe('who gains and who pays', () => {
 
   test('says which rules B changes', () => {
     const b = { ...withRules(meat, { feedPricePerKg: 40_000, liquidateAtPct: 50 }), preorderPct: 0 };
-    const { notes } = compareSummary(meat, b, resultOf({ farmer: paired(9_000) }));
-    expect(notes[0]).toBe('Bộ B đổi giá thức ăn dự toán từ 35.000\u00a0đ thành 40.000\u00a0đ, mốc dừng nuôi sớm từ không dừng thành còn 50% và phần đặt trước từ 30% thành 0%.');
+    const { changes } = compareSummary(meat, b, resultOf({ farmer: paired(9_000) }));
+    expect(changes).toBe('Bộ B đổi giá thức ăn dự toán từ 35.000 đ thành 40.000 đ, mốc dừng nuôi sớm từ không có thành 50% và phần đặt trước từ 30% thành 0%.');
   });
 
   test('compares what the farmer is paid with what the farmer spends, when that rule changes', () => {
     const r = resultOf({ farmer: paired(9_000) });
     expect(compareSummary(meat, quick(meat, 'norm'), r).notes).toContain(
-      'Mỗi con mỗi ngày, người nuôi được trả 704 đ tiền thức ăn và điện nước ở bộ A, 965 đ ở bộ B. Chi thực tế trung bình là 965 đ.',
+      'Mỗi con mỗi ngày, hệ thống trả 704 đ tiền thức ăn và điện nước ở bộ A, 965 đ ở bộ B. Thực tế tốn trung bình 965 đ.',
     );
-    expect(compareSummary(meat, fee5, r).notes.join()).not.toContain('Chi thực tế');
+    expect(compareSummary(meat, fee5, r).notes.join()).not.toContain('Thực tế tốn');
+  });
+
+  test('pre-order buyers who get fewer crabs are mentioned when that changes', () => {
+    const r = { ...resultOf({ farmer: paired(9_000) }), shortageB: 0.004 };
+    expect(compareSummary(meat, fee5, r).notes).toContain('Lô thiếu cua giao cho người đặt trước: 4 trên 100 ở bộ A, chưa tới 1 trên 100 ở bộ B.');
+    expect(compareSummary(meat, fee5, { ...r, shortageB: 0.04 }).notes.join()).not.toContain('đặt trước');
   });
 
   describe('the three parties added up', () => {
