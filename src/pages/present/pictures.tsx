@@ -33,14 +33,13 @@ export interface RackProps {
   before?: number;
   /** The boxes drop into their places one after the other. */
   filling?: boolean;
-  className?: string;
 }
 
 /** The rack of the whole app: 100 boxes, one box one batch, orange lost, green gained, empty not known. */
-export function Rack({ loss, before, filling = false, className = '' }: RackProps) {
+export function Rack({ loss, before, filling = false }: RackProps) {
   const lost = loss === null ? 0 : boxesOf(loss);
   return (
-    <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className={`present__rack ${filling ? 'is-filling' : ''} ${className}`} data-lost={loss === null ? undefined : lost} aria-hidden>
+    <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className={`present__rack ${filling ? 'is-filling' : ''}`} data-lost={loss === null ? undefined : lost} aria-hidden>
       {Array.from({ length: COLUMNS * ROWS }, (_, i) => {
         const { x, y } = placeOf(i);
         return <rect key={i} x={x + 0.4} y={y + 0.4} width={SIZE - 0.8} height={SIZE - 0.8} rx={2.6} className="present__empty" />;
@@ -65,11 +64,11 @@ export function Rack({ loss, before, filling = false, className = '' }: RackProp
 const BINS = 18;
 
 /** 100 batches over one number between its low and high level, as one way of drawing puts them. Empty boxes: no result is meant. */
-export function SpreadRack({ range, shape, className = '' }: { range: Range3; shape: Shape; className?: string }) {
+export function SpreadRack({ range, shape }: { range: Range3; shape: Shape }) {
   const bins = stacks(range, shape);
   const levels = Math.max(...stacks(range, 'pert'), ...stacks(range, 'triangular')); // one height for both, to compare
   return (
-    <svg viewBox={`0 0 ${BINS * STEP - 2} ${levels * STEP}`} className={`present__rack ${className}`} aria-hidden>
+    <svg viewBox={`0 0 ${BINS * STEP - 2} ${levels * STEP}`} className="present__rack" aria-hidden>
       {bins.flatMap((count, bin) =>
         Array.from({ length: count }, (_, level) => (
           <rect key={`${bin}-${level}`} x={bin * STEP + 0.5} y={(levels - level - 1) * STEP + 0.5} width={SIZE - 1} height={SIZE - 1} rx={2.5} className="present__drawn" />
@@ -99,9 +98,9 @@ export interface BarPart {
 }
 
 /** Amounts laid end to end. `full` is the amount that takes the whole width, so bars under each other share a scale. */
-export function Bar({ parts, full, label, className = '' }: { parts: BarPart[]; full: number; label?: string; className?: string }) {
+export function Bar({ parts, full }: { parts: BarPart[]; full: number }) {
   return (
-    <div className={`present__bar ${className}`} role={label ? 'img' : undefined} aria-label={label}>
+    <div className="present__bar">
       {parts.map(({ key, size, tone, children }) => (
         <div key={key} className={`present__part is-${tone}`} style={{ width: `${(100 * size) / full}%` }}>
           {children}
