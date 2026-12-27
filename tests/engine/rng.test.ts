@@ -16,6 +16,12 @@ test('same seed and block repeat; different blocks and seeds differ', () => {
   expect(take(Rng.forBlock(43, 1), 16)).not.toEqual(a);
 });
 
+// Pinned so that a change in seeding, which would change every published result, cannot pass unnoticed.
+test('the first outputs of seed 42 stay the same', () => {
+  expect(take(Rng.forBlock(42, 0), 3)).toEqual([80372098, 2594957127, 2747729271]);
+  expect(take(Rng.forBlock(42, 1), 3)).toEqual([3737426973, 2916760612, 2290536912]);
+});
+
 test('forBlock(seed, 3) equals block 0 stream jumped three times', () => {
   const jumped = Rng.forBlock(7, 0);
   jumped.jump();
