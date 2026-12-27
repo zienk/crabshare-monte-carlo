@@ -7,9 +7,10 @@ import { driverScenario } from '../../src/engine/analysis';
 import { modeInputs } from '../../src/engine/draws';
 import { BLOCK, MAX_SEED, runBlock } from '../../src/engine/simulate';
 import type { BatchInputs, Scenario } from '../../src/engine/types';
-import { changeCount, changesOf, conclude, meanRange, variantsOf, type Conclusion, type Rerun } from '../../src/pages/trust/conclusion';
+import { changeCount, changeDetail, changesOf, conclude, meanRange, variantsOf, type Conclusion, type Rerun } from '../../src/pages/trust/conclusion';
 import { extremes } from '../../src/pages/trust/extremes';
-import { compareCases, type ParityFile } from '../../src/pages/trust/parity';
+import { headline } from '../../src/pages/trust/Overview';
+import { compareCases, sameAsSettle, type ParityFile } from '../../src/pages/trust/parity';
 import { checkRows, closest, PYTHON_CASES, PYTHON_RUNS } from '../../src/pages/trust/python';
 import { GROUPS, randomBatch, resultText, sampleInvestors, wordsOf } from '../../src/pages/trust/worked';
 
@@ -31,6 +32,16 @@ describe('comparison with the C# answers', () => {
     expect(result.losses).toBeGreaterThan(500);
     expect(result.capped).toBeGreaterThan(100);
     expect(result.capped).toBeLessThan(result.losses);
+    // The short form inside the simulation is compared too, with batches of its own.
+    expect(result).toMatchObject({ batches: 3000, batchMismatches: 0 });
+  });
+
+  test('a batch the simulation divides differently by one đồng is noticed', () => {
+    const o = evaluate(roe, modeInputs(roe));
+    expect(o.remuneration).toBeGreaterThan(0);
+    expect(sameAsSettle(o)).toBe(true);
+    expect(sameAsSettle({ ...o, remuneration: o.remuneration - 1 })).toBe(false);
+    expect(sameAsSettle({ ...o, investor: o.investor + 1 })).toBe(false);
   });
 
   test('one đồng in one answer is found, and its place is named', () => {
@@ -38,6 +49,14 @@ describe('comparison with the C# answers', () => {
     cases[6].result.lines[0].profitShare += 1;
     expect(compareCases({ ...file, cases })).toMatchObject({ cases: 20, mismatches: 1, firstMismatches: [7] });
   });
+});
+
+test('the headline claims the checks only once all of them passed', () => {
+  const [yes, no, open] = [{ passed: true }, { passed: false }, { passed: undefined }];
+  expect(headline([yes, yes], false)).toBe('Phép tính đã được kiểm, dự báo thì chưa');
+  expect(headline([yes, open], false)).toContain('Đang kiểm');
+  expect(headline([yes, open], true)).toContain('Chưa kiểm xong');
+  for (const others of [yes, open]) expect(headline([others, no], true)).toContain('không đạt');
 });
 
 describe('comparison with the Python program', () => {
@@ -92,6 +111,8 @@ describe('does the conclusion change', () => {
     ]);
     expect(changeCount(changes, 3)).toBe('Có đổi ở 1 trên 3 lần chạy lại');
     expect(changeCount([], 3)).toBe('Không đổi ở cả 3 lần chạy lại');
+    expect(changeDetail([])).toBe('kết luận về từng bên giữ nguyên');
+    expect(changeDetail(changes)).toBe('người nuôi từ “Không ổn” sang “Bấp bênh”');
     expect(meanRange('investor', [base, flipped])).toEqual([lot.parties.investor.mean, lot.parties.investor.mean]);
   });
 });

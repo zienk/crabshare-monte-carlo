@@ -8,7 +8,7 @@ const MEANING: Record<Shown, string> = {
   source: 'Nhóm đã mở trang gốc và đối chiếu khoảng số. Mức thường gặp phần lớn do nhóm chọn trong khoảng đó.',
   partial: 'Chỉ một phần của số này có nguồn. Phần còn lại do nhóm đặt hoặc suy ra, ghi rõ ở từng dòng.',
   assumption: 'Nhóm tự đặt vì chưa tìm được nguồn, hoặc vì đây là lựa chọn của nhóm.',
-  system: `Đọc từ code CrabShare tại commit ${RULES_COMMIT}. Đây là quy tắc đang chạy, không phải số đo ngoài đời.`,
+  system: `Đọc từ code CrabShare tại commit ${RULES_COMMIT}. Code đổi sau đó thì phải đọc lại. Đây là quy tắc, không phải số đo ngoài đời.`,
   edited: 'Bạn đã sửa các số này. Căn cứ ghi trong bảng là của mức mặc định.',
 };
 

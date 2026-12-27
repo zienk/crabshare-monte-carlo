@@ -40,7 +40,11 @@ export function ExtremePart({ cases }: { cases: Extreme[] }) {
         />
       </Compact>
       <Proof
-        shows="Mô hình không gãy ở mức tận cùng. Ở cả bốn ca, tiền vào bằng tiền ra tới từng đồng, và nhà đầu tư không mất quá số vốn đã góp."
+        shows={
+          cases.every(({ ok }) => ok)
+            ? 'Mô hình không gãy ở mức tận cùng. Ở cả bốn ca, tiền vào bằng tiền ra tới từng đồng, và nhà đầu tư không mất quá số vốn đã góp.'
+            : 'Có ca ra sai, nên phép tính đang có lỗi. Chưa nên tin kết quả cho tới khi sửa xong.'
+        }
         not="Các mức ở giữa có sát thực tế không."
       />
     </Part>
@@ -48,13 +52,13 @@ export function ExtremePart({ cases }: { cases: Extreme[] }) {
 }
 
 /** What the model says real batches will do, written down before there is one. */
-export function RealBatchPart({ product, lot, busy }: { product: ProductId; lot: LotResult; busy: boolean }) {
+export function RealBatchPart({ product, crabs, lot, busy }: { product: ProductId; crabs: number; lot: LotResult; busy: boolean }) {
   const money = (value: number) => formatMoney(about(value), { sign: true });
   return (
     <Part
       id="lo-that"
       title="Khi có lô thật thì so thế nào?"
-      note={`Nếu mô hình và giả định đúng, cứ 100 lô ${PRODUCT_NAME[product].toLocaleLowerCase('vi')} thật thì khoảng 90 lô có kết quả nằm giữa mức thấp và mức cao dưới đây.`}
+      note={`Nếu mô hình và giả định đúng, cứ 100 lô ${PRODUCT_NAME[product].toLocaleLowerCase('vi')} thật, mỗi lô ${formatNumber(crabs)} con, thì khoảng 90 lô có kết quả nằm giữa mức thấp và mức cao dưới đây.`}
     >
       <Fade busy={busy}>
         <div className="max-w-[640px]">
@@ -77,8 +81,15 @@ export function RealBatchPart({ product, lot, busy }: { product: ProductId; lot:
         </div>
       </Fade>
       <ul className="mt-4 max-w-[88ch] list-disc space-y-1 pl-5 text-pretty">
-        <li>Một lô nằm ngoài khoảng chưa nói lên điều gì. Nhiều lô nằm ngoài thì giả định hoặc mô hình đã sai, phải sửa.</li>
-        <li>Phải ghi lại khoảng này trước khi mở lô, không đổi sau khi đã biết kết quả.</li>
+        <li>Một lô nằm trong hay nằm ngoài khoảng đều chưa nói lên điều gì.</li>
+        <li>
+          Với 20 lô, khoảng 2 lô nằm ngoài là bình thường. Từ 6 lô trở lên thì phải xem lại giả định và mô hình: nếu mọi thứ đúng và các lô không ảnh
+          hưởng nhau, chuyện đó chỉ xảy ra khoảng 1 trên 100 lần.
+        </li>
+        <li>
+          Khoảng này chỉ đúng với số con và các con số đang nhập. Lô thật có số con, giá mua hay giá chào khác thì nhập đúng số của lô đó rồi ghi lại khoảng
+          mới, trước khi mở lô. Biết kết quả rồi thì không đổi nữa.
+        </li>
         <li>Trong lúc chờ, nên nhờ 2–3 chủ trại xem kết quả có hợp lý không. Việc này máy không làm thay được.</li>
       </ul>
     </Part>

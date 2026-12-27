@@ -4,7 +4,7 @@ import { MAX_SEED, PARTIES, type Party } from '../../engine/simulate';
 import type { PartySummary } from '../../engine/stats';
 import type { Scenario } from '../../engine/types';
 import { verdictOf, verdicts, type Verdict } from '../../engine/viability';
-import { PARTY_NAME } from '../shared';
+import { PARTY_NAME, VERDICT_NAME } from '../shared';
 
 /** The three parties, and their sum: what the batch earns before anybody divides it. */
 export type Judged = Party | 'total';
@@ -74,6 +74,14 @@ export const changesOf = (base: Conclusion, reruns: Rerun[]): Change[] =>
 export function changeCount(changes: Change[], reruns: number): string {
   const changed = new Set(changes.map(({ variant }) => variant.key)).size;
   return changed === 0 ? `Không đổi ở cả ${reruns} lần chạy lại` : `Có đổi ở ${changed} trên ${reruns} lần chạy lại`;
+}
+
+/** The first change in short, "cả ba bên cộng lại từ “Ổn” sang “Không ổn”"; the table names all of them. */
+export function changeDetail(changes: Change[]): string {
+  if (changes.length === 0) return 'kết luận về từng bên giữ nguyên';
+  const [{ who, from, to }] = changes;
+  const name = who === 'platform' ? JUDGED_NAME[who] : JUDGED_NAME[who].toLocaleLowerCase('vi');
+  return `${name} từ “${VERDICT_NAME[from]}” sang “${VERDICT_NAME[to]}”`;
 }
 
 /** The lowest and the highest mean over all runs. */

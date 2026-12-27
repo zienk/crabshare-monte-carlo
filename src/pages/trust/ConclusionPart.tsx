@@ -1,12 +1,15 @@
+import type { ProductId } from '../../engine/types';
 import type { Verdict } from '../../engine/viability';
 import { formatMoney, formatPer100 } from '../../ui';
-import { about, amountInWords, VERDICT_NAME } from '../shared';
+import { about, amountInWords, PRODUCT_NAME, VERDICT_NAME } from '../shared';
 import { changeCount, changesOf, JUDGED, JUDGED_NAME, meanRange, type Conclusion, type Judged, type Rerun, type Variant } from './conclusion';
 import { Compact, Fade, Part, Proof } from './Part';
 
 const lower = (text: string) => (text === 'CrabShare' ? text : text.replace(/^./, (first) => first.toLocaleLowerCase('vi')));
 
 export interface ConclusionData {
+  /** The crab type of these runs, which can be the one before while the new ones work. */
+  product: ProductId;
   base: Conclusion;
   runs: string;
   seed: number;
@@ -20,14 +23,14 @@ export function ConclusionPart({ data, busy }: { data: ConclusionData | null; bu
     <Part
       id="ket-luan"
       title="Kết luận có đổi không?"
-      note="Chạy lại với các loạt lô ngẫu nhiên khác và với cách bốc số khác, rồi so kết luận về từng bên với lần chạy đang dùng."
+      note="Chạy lại với các loạt lô ngẫu nhiên khác và với cách bốc số khác, rồi so kết luận về từng bên với lần chạy đang dùng. Mỗi loại cua có kết luận riêng, nên xem cả hai."
     >
       {data ? <Reruns {...data} busy={busy} /> : <div className="h-[640px] text-muted">Đang tính…</div>}
     </Part>
   );
 }
 
-function Reruns({ base, runs, seed, reruns, waiting, busy }: ConclusionData & { busy: boolean }) {
+function Reruns({ product, base, runs, seed, reruns, waiting, busy }: ConclusionData & { busy: boolean }) {
   const changes = changesOf(base, reruns);
   const done = waiting.length === 0;
   const noCost = base.verdict.platform === 'missing';
@@ -46,7 +49,9 @@ function Reruns({ base, runs, seed, reruns, waiting, busy }: ConclusionData & { 
         )}
         {done && (
           <>
-            <p className="text-section font-semibold">{changeCount(changes, reruns.length)}.</p>
+            <p className="text-section font-semibold">
+              {PRODUCT_NAME[product]}: {lower(changeCount(changes, reruns.length))}.
+            </p>
             {changes.map(({ variant, who, from, to }) => (
               <p key={variant.key + who} className="mt-1 text-section">
                 Khi {lower(variant.label)}, kết luận về {lower(JUDGED_NAME[who])} đổi từ “{VERDICT_NAME[from]}” sang “{VERDICT_NAME[to]}”.
@@ -74,7 +79,7 @@ function Reruns({ base, runs, seed, reruns, waiting, busy }: ConclusionData & { 
           </thead>
           <tbody>
             <tr>
-              <RunName label="Đang dùng" term={`${runs} lô, seed ${seed}`} />
+              <RunName label="Đang dùng" term={`${runs} lô ${PRODUCT_NAME[product].toLocaleLowerCase('vi')}, seed ${seed}`} />
               {shown.map((who) => (
                 <Cell key={who} who={who} at={base} />
               ))}

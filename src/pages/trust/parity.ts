@@ -1,5 +1,10 @@
 // CrabShare's own answers against ours, case by case (spec section 8).
+import { evaluate } from '../../engine/batch';
+import { defaultScenario } from '../../engine/defaults';
+import { drawBatch, DRAW, makeSampler, modeInputs } from '../../engine/draws';
+import { Rng } from '../../engine/rng';
 import { settle, type SettlementInput, type SettlementResult } from '../../engine/settlement';
+import type { BatchOutcome, Scenario } from '../../engine/types';
 
 export interface ParityFile {
   crabshareCommit: string;
@@ -16,6 +21,45 @@ export interface ParityResult {
   capped: number; // cases in which the loss passes the capital
   mismatches: number;
   firstMismatches: number[]; // places in the file, counted from 1
+  /** The simulation has its own short form of the same steps: random batches worked out both ways. */
+  batches: number;
+  batchMismatches: number;
+}
+
+type Settled = Pick<BatchOutcome, 'revenue' | 'deductible' | 'remunerationPct' | 'fee' | 'capital' | 'remuneration' | 'investor'>;
+
+/** Whether settle(), which is compared with the C# code, divides this batch as the simulation did. */
+export function sameAsSettle(o: Settled): boolean {
+  const r = settle({
+    actualRevenue: o.revenue,
+    lockedStandardCost: o.deductible,
+    operatorSharePct: o.remunerationPct,
+    taxWithholdingPct: 0,
+    platformFee: o.fee,
+    shares: [{ investorId: 1, capital: o.capital }],
+  });
+  return o.remuneration === r.operatorRemuneration && o.investor === r.lines[0].profitShare;
+}
+
+const BATCHES = 1_000; // of each scenario
+
+/** Both crab types, and one with many deaths and an early sale, for the paths that are rare. */
+function compareBatches(): Pick<ParityResult, 'batches' | 'batchMismatches'> {
+  const roe = defaultScenario('roe');
+  const scenarios: Scenario[] = [defaultScenario('meat'), roe, { ...roe, massDeathPct: 40, rules: { ...roe.rules, liquidateAtPct: 50 } }];
+  let batchMismatches = 0;
+  for (const s of scenarios) {
+    const rng = Rng.forBlock(1, 0);
+    const draws = new Float64Array(DRAW.COUNT);
+    const sample = makeSampler(s);
+    const inputs = modeInputs(s);
+    for (let i = 0; i < BATCHES; i++) {
+      drawBatch(rng, draws);
+      sample(draws, inputs);
+      if (!sameAsSettle(evaluate(s, inputs))) batchMismatches++;
+    }
+  }
+  return { batches: BATCHES * scenarios.length, batchMismatches };
 }
 
 const numbersOf = (r: SettlementResult) => [
@@ -45,6 +89,7 @@ export function compareCases({ crabshareCommit, generatedAt, cases }: ParityFile
     capped: cases.filter(({ result }) => result.uncoveredLoss > 0).length,
     mismatches: wrong.length,
     firstMismatches: wrong.slice(0, 5),
+    ...compareBatches(),
   };
 }
 

@@ -6,9 +6,13 @@ import { Section } from '../../ui';
 // From sections 2, 3 and 5 of docs/so-lieu-tham-khao.md; the link is its source 18.
 const REVIEW = 'https://tepbac.com/tin-tuc/full/nuoi-cua-trong-hop-nhua-loi-hua-bac-ty-va-cai-bay-hoan-von-39177.html';
 
+// Mean loss of the farmer before and after commit f3604e7, from the two versions of fixtures/python-check.json.
+const FARMER_LOSS: Record<ProductId, [string, string]> = { meat: ['1,45', '2,09'], roe: ['1,06', '1,60'] };
+
 /** What is wrong with the default numbers, as far as the team knows. */
 export function WeakPoints({ product, id }: { product: ProductId; id: string }) {
   const usual = defaultScenario(product).inputs.survivalPct.mode;
+  const [before, after] = FARMER_LOSS[product];
   return (
     <div id={id} tabIndex={-1} className="mt-10 scroll-mt-(--bar) border-t border-hairline outline-none">
       <Section title="Những chỗ còn yếu" note="Nói về bộ số mặc định. Các chỗ này cần hỏi hoặc đo thêm trước khi tin vào kết quả.">
@@ -31,6 +35,11 @@ export function WeakPoints({ product, id }: { product: ProductId; id: string }) 
           </Point>
           <Point name="Số lấy từ báo">
             Là lời chủ trại kể, chưa ai kiểm lại. Phần lớn trại nuôi hộp trên báo bán cua lột, cua cốm, không bán cua thịt hay cua gạch.
+          </Point>
+          <Point name="Ba số sửa sau khi đã thấy kết quả">
+            Tiền thức ăn, tiền công và hao mòn máy móc của người nuôi được sửa sau lần chạy đầu tiên, vì lúc đó mới tìm được nguồn. Lần sửa làm người
+            nuôi lỗ nặng hơn, trung bình từ {before} lên {after} triệu mỗi lô. Riêng mức thức ăn thường gặp vẫn lấy theo định mức của CrabShare, không
+            phải số đo ở trại. Các số khác không đổi từ bản đầu tiên.
           </Point>
           <Point name="Tiền công">
             Mức mặc định chỉ đúng khi trại nuôi khoảng 1.000 hộp cùng lúc. Một lô 100 con không nuôi nổi một người làm cả ngày.

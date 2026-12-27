@@ -15,7 +15,7 @@ Thầy hướng dẫn yêu cầu mô phỏng nhiều trường hợp lời lỗ 
 Câu 4 và 5 là phần giúp CrabShare ra quyết định, và là mạch chính khi trình bày trước hội đồng (mục 10 và 11).
 
 **Nguyên tắc: thử trung thực, rồi góp ý xây dựng.** Công cụ kiểm tra mô hình có ổn không, không phải để chứng minh dự án thành công.
-- Số đầu vào và thước đo được chọn trước khi xem kết quả. Chỉ đổi khi có nguồn mới, và ghi lại lý do, dù kết quả đẹp lên hay xấu đi.
+- Số đầu vào và thước đo được chọn trước khi xem kết quả. Chỉ đổi khi có nguồn mới, và ghi lại lý do, dù kết quả đẹp lên hay xấu đi. Đã đổi một lần sau khi thấy kết quả: chi phí của người nuôi (`docs/so-lieu-tham-khao.md`, mục 5).
 - Luôn hiện kết quả của quy tắc đang dùng trước, tốt hay xấu đều nói rõ.
 - Sau đó mới chỉ nguyên nhân và cách cải thiện. Được phép kết luận "đổi quy tắc không giải quyết được".
 
