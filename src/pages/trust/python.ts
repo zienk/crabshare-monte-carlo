@@ -8,6 +8,7 @@ import type { Scenario } from '../../engine/types';
 
 export const PYTHON_RUNS = fixture.runs;
 export const PYTHON_SEED = 1;
+export const PYTHON_DATE = new Date(fixture.generatedAt).toLocaleDateString('vi-VN');
 export type PythonCase = keyof typeof fixture.scenarios;
 
 const roe = defaultScenario('roe');

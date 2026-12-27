@@ -35,11 +35,11 @@ export default function AssumptionsPage() {
   return (
     <TwoZone>
       <PageHeader
-        title={`${count.assumption} trên ${total} số là giả định`}
+        title={`${count.assumption} trên ${total} số là giả định${count.edited > 0 ? `, ${count.edited} số bạn đã sửa` : ''}`}
         lead={
           <>
-            Mọi số dùng để mô phỏng {PRODUCT_NAME[product].toLocaleLowerCase('vi')}, và mỗi số lấy từ đâu. Nhóm chọn bộ số mặc định trước khi xem
-            kết quả, chỉ đổi khi có nguồn mới.{' '}
+            Các số chỉnh được khi mô phỏng {PRODUCT_NAME[product].toLocaleLowerCase('vi')}, và mỗi số lấy từ đâu. Vài số cố định theo quy tắc
+            CrabShare, như 3 ngày bỏ phiếu, không nằm trong bảng.{' '}
             <button type="button" className="link" onClick={showWeak}>
               Xem những chỗ còn yếu
             </button>

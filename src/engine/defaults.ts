@@ -162,7 +162,7 @@ const SAME_FOR_BOTH = {
     step: 5,
     help: 'Mỗi con cua nặng bao nhiêu lúc mua về.',
     provenance: 'source',
-    note: 'Khuyến nông Cà Mau nêu cỡ 150–250 g. Mức thường gặp do nhóm chọn.',
+    note: 'Khuyến nông Cà Mau nêu cỡ 150–250 g. Mức thấp và mức thường gặp do nhóm chọn.',
     from: [14],
   },
   gainPerDayG: {

@@ -42,8 +42,8 @@ export function StudyPart() {
         . Ở độ mặn 15‰, phần tóm tắt của bài ghi sống 64,8%, còn bảng ghi 66,8%. Ở đây lấy theo bảng.
       </p>
       <Proof
-        shows="Cách tính tiền bán từ tỷ lệ sống và khối lượng khớp với số đo thật ở cả bốn nhóm, cả nhóm lỗ lẫn nhóm lời."
-        not="Giá bán có đúng không, vì giá được suy ra từ chính bảng này. Phép so cũng không kiểm phần đặt trước, bán xả và chia tiền."
+        shows="Với chung một giá bán, công thức tiền bán ra gần đúng lời lỗ bài báo ghi ở cả bốn nhóm, cả nhóm lỗ lẫn nhóm lời."
+        not="Mô phỏng có sát thực tế không. Giá bán được suy ra từ chính bảng này, nên khớp một phần là nhờ chọn giá. Phép so chỉ dùng một công thức, không chạy phần đặt trước, bán xả và chia tiền của mô phỏng."
       />
     </Part>
   );

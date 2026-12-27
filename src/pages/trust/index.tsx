@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react';
 import { useApp } from '../../state/store';
 import { useSimulation } from '../../state/useSimulation';
 import { Disclaimer, formatNumber, PageHeader } from '../../ui';
-import { ProductSwitch, RunError, TwoZone } from '../shared';
-import { changeCount, changesOf, conclude, variantsOf, type Rerun } from './conclusion';
+import { PRODUCT_NAME, ProductSwitch, RunError, TwoZone } from '../shared';
+import { changeCount, changeDetail, changesOf, conclude, variantsOf, type Rerun } from './conclusion';
 import { ConclusionPart, type ConclusionData } from './ConclusionPart';
 import { Convergence, marginOf } from './Convergence';
 import { extremes } from './extremes';
 import { ExtremePart, RealBatchPart, Simplifications } from './LastParts';
-import { Overview, type CheckLine } from './Overview';
+import { headline, Overview, type CheckLine } from './Overview';
 import { runParity } from './parity';
 import { ParityPart } from './ParityPart';
 import { Part, Proof } from './Part';
@@ -49,6 +49,7 @@ export default function TrustPage() {
     if (!of) return null;
     const rows = reruns.data?.rows ?? partial;
     return {
+      product: of.scenario.product,
       base: conclude(of.scenario, of.lot),
       runs: formatNumber(of.lot.runs),
       seed: of.seed,
@@ -81,45 +82,59 @@ export default function TrustPage() {
   const extremeCases = useMemo(() => extremes(shown), [shown]);
 
   const state = (run: { error: string | null }) => (run.error ? 'chưa tính được' : 'đang tính…');
-  const finished = conclusion && conclusion.waiting.length === 0 ? changesOf(conclusion.base, conclusion.reruns) : null;
+  // The table keeps the runs of the numbers before until the new ones are complete, dimmed. The overview never does.
+  const current = base.status === 'done';
+  const upToDate = current && reruns.status === 'done' && reruns.data?.of === data;
+  const finished = upToDate && conclusion ? changesOf(conclusion.base, conclusion.reruns) : null;
   const wrongExtremes = extremeCases.filter(({ ok }) => !ok).length;
   const pythonResult = Object.keys(pythonRows).length === PYTHON_CASES.length ? pythonCount(pythonRows) : null;
   // It waits for the runs above, so when those fail it has no result either.
   const pythonFailed = { error: python.error ?? (free ? null : (base.error ?? null)) };
+  const differs = parity.data !== null && parity.data.mismatches + parity.data.batchMismatches > 0;
+  const overLimit = Object.values(pythonRows).some((rows) => rows.some(({ ok }) => !ok));
   const checks: CheckLine[] = [
-    { part: 'on-dinh', name: 'Chạy thêm lô thì kết quả có đứng yên không', result: data ? `sai số ${marginOf(data.lot)} lô trên 100` : state(base) },
+    { part: 'on-dinh', name: 'Chạy thêm lô thì kết quả có đứng yên không', result: current && data ? `sai số ${marginOf(data.lot)} lô trên 100` : state(base) },
     {
       part: 'ket-luan',
       name: 'Chạy lại theo cách khác thì kết luận có đổi không',
       result: finished ? changeCount(finished, conclusion!.reruns.length).replace(/^[KC]/, (first) => first.toLowerCase()) : state(reruns.error ? reruns : base),
+      detail: `${PRODUCT_NAME[validScenario.product]}: ${finished ? changeDetail(finished) : 'chưa có kết quả'}`,
       alarm: finished !== null && finished.length > 0,
     },
     {
       part: 'ma-csharp',
       name: 'Chia tiền có giống code C# của CrabShare không',
-      result: parity.data ? `${formatNumber(parity.data.cases)} ca, ${formatNumber(parity.data.mismatches)} ca lệch` : state(parity),
-      alarm: parity.data !== null && parity.data.mismatches > 0,
+      result: parity.data
+        ? `${formatNumber(parity.data.cases)} ca, ${formatNumber(parity.data.mismatches)} ca lệch${parity.data.batchMismatches > 0 ? `; mô phỏng lệch ${formatNumber(parity.data.batchMismatches)} lô` : ''}`
+        : state(parity),
+      alarm: differs,
+      passed: parity.data ? !differs : undefined,
     },
     {
       part: 'python',
       name: 'Một chương trình viết riêng có ra cùng số không',
       result: pythonResult ?? state(pythonFailed),
-      alarm: pythonResult !== null && Object.values(pythonRows).some((rows) => rows.some(({ ok }) => !ok)),
+      alarm: overLimit,
+      passed: overLimit ? false : pythonResult ? true : undefined,
     },
-    { part: 'nghien-cuu', name: 'Có khớp một nghiên cứu đã công bố không', result: `lệch nhiều nhất ${formatNumber(studyGap)} đ/kg` },
+    { part: 'nghien-cuu', name: 'Công thức tiền bán có hợp với một nghiên cứu không', result: `lệch nhiều nhất ${formatNumber(studyGap)} đ/kg` },
     {
       part: 'cuc-doan',
       name: 'Các ca cực đoan có ra đúng không',
       result: `${extremeCases.length} ca, ${wrongExtremes} ca sai`,
       alarm: wrongExtremes > 0,
+      passed: wrongExtremes === 0,
     },
   ];
 
   return (
     <TwoZone>
       <PageHeader
-        title="Phép tính đã được kiểm, dự báo thì chưa"
-        lead="Dự báo chưa kiểm được vì chưa có lô cua thật nào để so. Trang này cho thấy từng phép kiểm, và mỗi phép kiểm chưa nói lên điều gì."
+        title={headline(
+          checks.filter((check) => 'passed' in check),
+          parity.error !== null || pythonFailed.error !== null,
+        )}
+        lead="Dự báo chỉ kiểm được khi có lô cua thật để so, và hiện chưa có lô nào. Trang này cho thấy từng phép kiểm, và mỗi phép kiểm chưa nói lên điều gì."
         actions={
           <div className="w-56">
             <ProductSwitch />
@@ -136,7 +151,7 @@ export default function TrustPage() {
         >
           <RunError run={base} />
           {data ? (
-            <Convergence product={data.scenario.product} lot={data.lot} busy={base.status === 'running'} />
+            <Convergence product={data.scenario.product} lot={data.lot} busy={!current} />
           ) : (
             <div className="h-[360px] text-muted">{!base.error && 'Đang tính…'}</div>
           )}
@@ -145,7 +160,7 @@ export default function TrustPage() {
             not="Giả định có đúng không. Giả định sai thì chạy bao nhiêu lô cũng vẫn ra kết quả sai."
           />
         </Part>
-        <ConclusionPart data={conclusion} busy={base.status === 'running' || (reruns.status === 'running' && reruns.data !== null)} />
+        <ConclusionPart data={conclusion} busy={!current || (reruns.data !== null && !upToDate)} />
         {reruns.error && (
           <div className="mt-6">
             <RunError run={reruns} />
@@ -156,7 +171,7 @@ export default function TrustPage() {
         <StudyPart />
         <WorkedPart scenario={shown} seed={shownSeed} runs={data?.lot.runs ?? runs} lot={data?.lot ?? null} />
         <ExtremePart cases={extremeCases} />
-        {data && <RealBatchPart product={data.scenario.product} lot={data.lot} busy={base.status === 'running'} />}
+        {data && <RealBatchPart product={data.scenario.product} crabs={data.scenario.crabs} lot={data.lot} busy={!current} />}
         <Simplifications />
       </div>
       <div className="mt-10">
