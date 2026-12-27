@@ -11,8 +11,13 @@ const TITLE = 'Yếu tố nào quyết định lời lỗ?';
 export function Drivers({ scenario, lot, party, busy }: ResultsProps) {
   const drivers = lot.drivers[party];
   const labels = driverLabels(scenario.product);
+  const who = PARTY_NAME[party];
   const { loss } = lot.parties[party];
   const varied = drivers.filter(({ constant }) => !constant);
+  // Below this the direction of an effect is chance.
+  const strongest = varied.filter(({ rho }) => Math.abs(rho) >= 0.05).slice(0, 5);
+  // With an early stop the second half of the allowance is not paid out, so the explanation would be wrong.
+  const gainsFromDeath = party === 'farmer' && scenario.rules.liquidateAtPct === 0;
   const note = driverNote(drivers, scenario.massDeathPct);
   const same = sameForAll(drivers);
 
@@ -22,11 +27,20 @@ export function Drivers({ scenario, lot, party, busy }: ResultsProps) {
       {same ? (
         <>
           <p className="mt-2">{same}</p>
-          <h3 className="mt-5 font-semibold">Ảnh hưởng nhiều nhất tới số tiền</h3>
-          <div className="mt-1 max-w-[520px]">
+          <h3 className="mt-5 font-semibold">Ảnh hưởng nhiều nhất tới tiền của {party === 'platform' ? who : who.toLocaleLowerCase('vi')}</h3>
+          <div className="mt-1">
             <FactList>
-              {varied.slice(0, 5).map((row) => (
-                <Fact key={row.key} name={labels[row.key].name} value={direction(row)} />
+              {strongest.map((row) => (
+                <Fact
+                  key={row.key}
+                  name={labels[row.key].name}
+                  value={direction(row)}
+                  note={
+                    gainsFromDeath && row.key === 'massDeath' && row.rho > 0
+                      ? 'cua chết thì bớt tiền thức ăn, tiền hệ thống trả vẫn vậy'
+                      : undefined
+                  }
+                />
               ))}
             </FactList>
           </div>
@@ -35,7 +49,7 @@ export function Drivers({ scenario, lot, party, busy }: ResultsProps) {
         <>
           <p className="mt-0.5 mb-4 text-small text-muted">Xét từng yếu tố riêng, các số khác thay đổi độc lập.</p>
           <ChartFrame
-            title={`${TITLE} (${PARTY_NAME[party]})`}
+            title={`${TITLE} (${who})`}
             titleHidden
             fileName={`yeu-to-${scenario.product}-${party}`}
             busy={busy}

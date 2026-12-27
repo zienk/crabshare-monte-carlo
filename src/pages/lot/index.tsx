@@ -41,7 +41,7 @@ export default function LotPage() {
           figure: data ? formatMoney(about(data.lot.parties[id].p50), { sign: true }) : '–',
           note: (
             <>
-              mức giữa<span className="max-sm:hidden">{data && `, ${countInWords(data.lot.parties[id].loss)} lỗ`}</span>
+              Mức giữa<span className="max-sm:hidden">{data && `, ${countInWords(data.lot.parties[id].loss)} lỗ`}</span>
             </>
           ),
         }))}
@@ -51,13 +51,12 @@ export default function LotPage() {
           title={data ? lossSentence(data.lot.parties[party].loss) : error ? 'Chưa có kết quả' : 'Đang tính…'}
           lead={
             <>
-              {PARTY_NAME[party]}, tính trên {formatNumber(data?.lot.runs ?? runs)} lô {crab} ngẫu nhiên.
-              {party === 'platform' && shown.platformCostPerBatch === null && ' Chưa trừ chi phí vận hành vì chưa có số liệu.'}
+              {PARTY_NAME[party]}, mô phỏng {formatNumber(data?.lot.runs ?? runs)} lô {crab}.
+              {party === 'platform' && shown.platformCostPerBatch === null && ' Chưa trừ chi phí vận hành.'}
             </>
           }
           actions={
             <Button
-              kind="primary"
               icon={FileCsv}
               disabled={!data}
               onClick={() => data && download(`mot-lo-${shown.product === 'meat' ? 'cua-thit' : 'cua-gach'}.csv`, toCsv(lotRows(data.scenario, data.lot)))}

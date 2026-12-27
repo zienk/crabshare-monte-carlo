@@ -76,7 +76,7 @@ describe('when the loss count hardly moves, a sentence says so', () => {
 });
 
 test('the direction of a driver follows the sign of its effect', () => {
-  expect(direction({ ...price, rho: -0.6 })).toBe('càng cao, tiền càng giảm');
-  expect(direction({ ...price, rho: 0.6 })).toBe('càng cao, tiền càng tăng');
-  expect(direction({ ...driver('massDeath', 0, 0), rho: -0.3 })).toBe('xảy ra thì tiền giảm');
+  expect(direction({ ...price, rho: -0.6 })).toBe('càng cao càng giảm');
+  expect(direction({ ...price, rho: 0.6 })).toBe('càng cao càng tăng');
+  expect(direction({ ...driver('massDeath', 0, 0), rho: -0.3 })).toBe('xảy ra thì giảm');
 });

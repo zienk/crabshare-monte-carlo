@@ -4,11 +4,12 @@ import type { LotResult } from '../../engine/analysis';
 import type { Party } from '../../engine/simulate';
 import { quantileDots, shareBelow, type PartySummary } from '../../engine/stats';
 import type { Scenario } from '../../engine/types';
-import { DataTable, formatMoney, formatNumber, Section, Stat } from '../../ui';
+import { DataTable, formatMoney, formatNumber, formatPer100, Section, Stat } from '../../ui';
 import { lossSentence, PARTY_NAME, PRODUCT_NAME } from '../shared';
 import { Drivers } from './Drivers';
 import { Facts } from './Facts';
 import { FarmingCost } from './FarmingCost';
+import { StatRow } from './StatRow';
 import { about, countInWords, defaultMarker, markerSentence, roughly, toneOf } from './words';
 
 export interface ResultsProps {
@@ -32,7 +33,7 @@ export function Results({ scenario, lot, party, busy }: ResultsProps) {
   const crab = PRODUCT_NAME[scenario.product];
 
   return (
-    <>
+    <div className="@container">
       <div className="mt-6">
         <ChartFrame
           title={`${lossSentence(summary.loss)} (${party === 'platform' ? who : lower(who)}, ${lower(crab)})`}
@@ -43,12 +44,12 @@ export function Results({ scenario, lot, party, busy }: ResultsProps) {
         >
           <RackPlot values={values} marker={marker} onMarker={(value) => setMoved({ place, value })} />
           <p className="mt-3 text-section">
-            {markerSentence(marker)}: <span className="font-semibold">{countInWords(shareBelow(lot.sorted[party], marker))}</span>
+            {markerSentence(marker)}: <span className="font-semibold whitespace-nowrap">{countInWords(shareBelow(lot.sorted[party], marker))}</span>
           </p>
         </ChartFrame>
       </div>
 
-      <div className="mt-8 grid gap-y-5 sm:grid-cols-3 sm:[&>*+*]:pl-[17px]">
+      <StatRow className="mt-8">
         <Stat label="Trung bình mỗi lô" value={roughly(summary.mean)} tone={toneOf(summary.mean)} />
         <Stat
           label="5 lô xấu nhất trong 100"
@@ -57,20 +58,18 @@ export function Results({ scenario, lot, party, busy }: ResultsProps) {
           note="CVaR 5%"
         />
         <OwnStat scenario={scenario} lot={lot} party={party} />
-      </div>
+      </StatRow>
 
       <div className="mt-10 border-t border-hairline">
         {party === 'farmer' && <FarmingCost scenario={scenario} />}
         <Section>
-          <div className="@container">
-            <div className="grid gap-x-14 gap-y-10 @min-[840px]:grid-cols-[minmax(0,1fr)_264px]">
-              <Drivers scenario={scenario} lot={lot} party={party} busy={busy} />
-              <Facts scenario={scenario} lot={lot} />
-            </div>
+          <div className="grid gap-x-14 gap-y-10 @min-[840px]:grid-cols-[minmax(0,1fr)_280px]">
+            <Drivers scenario={scenario} lot={lot} party={party} busy={busy} />
+            <Facts scenario={scenario} lot={lot} />
           </div>
         </Section>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -100,14 +99,22 @@ function OwnStat({ scenario, lot, party }: Omit<ResultsProps, 'busy'>): ReactNod
   );
 }
 
+const twoLines = (label: string, term: string) => (
+  <>
+    {label}
+    <br />
+    <span className="text-small font-normal text-muted">{term}</span>
+  </>
+);
+
 function PartyTable({ lot }: { lot: LotResult }) {
-  const rows: ({ name: string } & PartySummary)[] = [
+  const rows: ({ name: ReactNode } & PartySummary)[] = [
     { name: PARTY_NAME.investor, ...lot.parties.investor },
     { name: PARTY_NAME.farmer, ...lot.parties.farmer },
-    { name: 'Người nuôi, chưa trừ công và máy móc', ...lot.beforeExtra.farmer },
+    { name: twoLines(PARTY_NAME.farmer, 'chưa trừ công và máy móc'), ...lot.beforeExtra.farmer },
     { name: PARTY_NAME.platform, ...lot.parties.platform },
   ];
-  const money = (key: 'p50' | 'mean' | 'cvar5' | 'p5' | 'p95', label: string) => ({
+  const money = (key: 'p50' | 'mean' | 'cvar5' | 'p5' | 'p95', label: ReactNode) => ({
     key,
     label,
     numeric: true,
@@ -122,11 +129,13 @@ function PartyTable({ lot }: { lot: LotResult }) {
           key: 'loss',
           label: 'Lô lỗ trên 100',
           numeric: true,
-          render: ({ loss, se }) => `${formatNumber(100 * loss, 1, { fixed: true })} ±${formatNumber(196 * se, 1, { fixed: true })}`,
+          // A share that only rounds to 0 or 100 is written as in the headline.
+          render: ({ loss, se }) =>
+            /[<>]/.test(formatPer100(loss)) ? formatPer100(loss) : `${formatNumber(100 * loss, 1, { fixed: true })} ±${formatNumber(196 * se, 1, { fixed: true })}`,
         },
-        money('p50', 'Mức giữa (P50)'),
+        money('p50', twoLines('Mức giữa', 'P50')),
         money('mean', 'Trung bình'),
-        money('cvar5', '5 lô xấu nhất (CVaR 5%)'),
+        money('cvar5', twoLines('5 lô xấu nhất trong 100', 'CVaR 5%')),
         money('p5', 'P5'),
         money('p95', 'P95'),
       ]}

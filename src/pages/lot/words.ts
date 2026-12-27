@@ -59,5 +59,5 @@ const EVENTS: Driver['key'][] = ['massDeath', 'buyerDefault'];
 /** Which way a number moves the party's money. */
 export function direction({ key, rho }: Driver): string {
   const way = rho < 0 ? 'giảm' : 'tăng';
-  return EVENTS.includes(key) ? `xảy ra thì tiền ${way}` : `càng cao, tiền càng ${way}`;
+  return EVENTS.includes(key) ? `xảy ra thì ${way}` : `càng cao càng ${way}`;
 }
