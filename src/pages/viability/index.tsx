@@ -29,12 +29,13 @@ export default function ViabilityPage() {
   const ask = <T,>(question: (client: Client, signal: AbortSignal) => Promise<T>) =>
     async (client: Client, signal: AbortSignal): Promise<Answered<T>> => ({ scenario, result: await question(client, signal) });
 
-  // In the order of the page. The verdict is urgent work, so it comes first; the rest waits its turn.
   const lot = useSimulation(ask((client, signal) => client.lot(scenario, seed, runs, signal)), [scenario, seed, runs]);
-  const incentive = useSimulation(ask((client, signal) => client.incentive(scenario, seed, signal)), [scenario, seed]);
-  const grid = useSimulation(ask((client, signal) => client.grid(scenario, seed, signal)), [scenario, seed]);
-  const needs = useSimulation(ask((client, signal) => client.needs(scenario, seed, signal)), [scenario, seed]);
-  const flips = useSimulation(ask((client, signal) => client.flips(scenario, seed, signal)), [scenario, seed]);
+  // Everything else waits until the verdict is there, which then has all processors to itself.
+  const later = <T,>(question: (client: Client, signal: AbortSignal) => Promise<T>) => (lot.status === 'running' ? null : ask(question));
+  const incentive = useSimulation(later((client, signal) => client.incentive(scenario, seed, signal)), [scenario, seed]);
+  const grid = useSimulation(later((client, signal) => client.grid(scenario, seed, signal)), [scenario, seed]);
+  const needs = useSimulation(later((client, signal) => client.needs(scenario, seed, signal)), [scenario, seed]);
+  const flips = useSimulation(later((client, signal) => client.flips(scenario, seed, signal)), [scenario, seed]);
 
   // The bad cases are run for the fairest rules too, so they wait for the grid and fail with it.
   const tried = grid.status === 'done' ? grid.data : null;
@@ -70,25 +71,25 @@ export default function ViabilityPage() {
         </div>
         <section className="mt-8">
           <h2 className="mb-4 text-section font-semibold">Từng bên hiện tại có ổn không?</h2>
-          <Part run={lot} room="min-h-[760px] @min-[720px]:min-h-[330px]">
+          <Part run={lot} room="min-h-[943px] @min-[720px]:min-h-[365px]">
             {({ scenario, result }) => <Verdicts scenario={scenario} lot={result} />}
           </Part>
         </section>
 
         <div className="mt-10 border-t border-hairline">
           <Section title="Vì sao ra kết quả này?">
-            <Part run={lot} room="min-h-[560px] @min-[720px]:min-h-[330px]">
+            <Part run={lot} room="min-h-[536px] @min-[720px]:min-h-[265px]">
               {({ scenario, result }) => <WholeBatch scenario={scenario} lot={result} />}
             </Part>
             <Topic title="Quy tắc có khuyến khích nuôi tốt không?">
-              <Part run={incentive} room="min-h-[620px] @min-[860px]:min-h-[460px]">
+              <Part run={incentive} room="min-h-[617px] @min-[860px]:min-h-[448px]">
                 {({ result }) => <IncentiveLine incentive={result} />}
               </Part>
             </Topic>
           </Section>
 
           <Section title="Cải thiện được gì?">
-            <Part run={lotAndGrid} room="min-h-[54px]">
+            <Part run={lotAndGrid} room="min-h-[101px] @min-[720px]:min-h-[50px]">
               {([{ result: lot }, { result: grid }]) => (
                 <Answer
                   sentences={bothSidesSentences({ total: lot.total.mean, platform: lot.parties.platform.mean, current: grid.current, cells: grid.cells })}
@@ -102,30 +103,30 @@ export default function ViabilityPage() {
                 `Hai quy tắc này chỉ chuyển tiền giữa nhà đầu tư và người nuôi. ${triedText(grid.data?.result.cells.length)}`
               }
             >
-              <Part run={grid} room="min-h-[1420px] @min-[860px]:min-h-[980px]">
+              <Part run={grid} room="min-h-[1637px] @min-[860px]:min-h-[1004px]">
                 {({ scenario, result }) => <RuleTrial scenario={scenario} grid={result} />}
               </Part>
             </Topic>
             <Topic title="Mỗi con số phải tới mức nào thì cả lô hòa vốn?">
-              <Part run={lotAndNeeds} room="min-h-[620px] @min-[720px]:min-h-[500px]">
+              <Part run={lotAndNeeds} room="min-h-[857px] @min-[720px]:min-h-[441px]">
                 {([{ result: lot }, { scenario, result }]) => <Needs scenario={scenario} needs={result.needs} total={lot.total} />}
               </Part>
             </Topic>
           </Section>
 
           <Section title="Gặp tình huống xấu thì sao?">
-            <Part run={stress} room="min-h-[680px] @min-[720px]:min-h-[540px]">
+            <Part run={stress} room="min-h-[829px] @min-[720px]:min-h-[575px]">
               {({ scenario, other, result }) => <Stress scenario={scenario} stress={result} other={other} />}
             </Part>
             <Topic title="Giá bán giảm tới đâu thì nhà đầu tư hết lời?">
-              <Part run={needs} room="min-h-[24px]">
+              <Part run={needs} room="min-h-[23px]">
                 {({ result }) => <Words sentences={[cushionSentence(result.priceCushion)]} />}
               </Part>
             </Topic>
           </Section>
 
           <Section title="Nên đi hỏi con số nào trước?">
-            <Part run={flips} room="min-h-[1180px]">
+            <Part run={flips} room="min-h-[1260px] @min-[720px]:min-h-[763px]">
               {({ scenario, result }) => <AskFirst scenario={scenario} flips={result} />}
             </Part>
           </Section>
@@ -138,6 +139,7 @@ export default function ViabilityPage() {
 const ALL = GRID_ALLOWANCES.length * GRID_SHARES.length;
 
 function triedText(count = ALL): string {
+  if (count === 0) return '';
   const skipped = count < ALL ? ` Bỏ qua ${ALL - count} bộ có mức trả không đủ tiền thức ăn.` : '';
   return `Đã thử ${count} bộ trên cùng các lô ngẫu nhiên. Mỗi bộ chạy 10.000 lô, nên số có thể lệch một chút so với phần trên.${skipped}`;
 }

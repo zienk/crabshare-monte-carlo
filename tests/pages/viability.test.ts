@@ -1,7 +1,12 @@
 // The sentences that conclude something on the page "Có ổn không", for every outcome, also those the
 // default numbers never reach.
 import { describe, expect, test } from 'vitest';
+import { perParty, runParties } from '../../src/engine/analysis';
+import { defaultScenario } from '../../src/engine/defaults';
+import { PARTIES, type Party } from '../../src/engine/simulate';
 import type { PartySummary } from '../../src/engine/stats';
+import type { Scenario } from '../../src/engine/types';
+import { gridCell, gridRules, stressCell, withRules } from '../../src/engine/viability';
 import type { FlipRow, GridCell, Need, StressCell, Verdict } from '../../src/engine/viability';
 import {
   askFirstSentence,
@@ -287,4 +292,57 @@ describe('which number to ask about first', () => {
 test('the rules in words', () => {
   expect(rulesText({ allowance: 704.375, sharePct: 20 })).toBe('trả người nuôi 704 đ mỗi con mỗi ngày và chia 20% phần lời');
   expect(rulesText({ allowance: 1_100, sharePct: 12.5 })).toBe('trả người nuôi 1.100 đ mỗi con mỗi ngày và chia 12,5% phần lời');
+});
+
+// Sentences that are always on the page must hold for the model itself, not only for one result.
+describe.each(['meat', 'roe'] as const)('fixed sentences, against the engine, for %s', (product) => {
+  const base = defaultScenario(product);
+  const RUNS = 5_000;
+  const meansOf = (s: Scenario) => {
+    const r = runParties(s, 1, RUNS);
+    return perParty((party) => r[party].reduce((sum, x) => sum + x, 0) / RUNS);
+  };
+  const scaled = (key: 'sellPrice' | 'buyPrice' | 'feedActual', by: number): Scenario => {
+    const { low, mode, high } = base.inputs[key];
+    return { ...base, inputs: { ...base.inputs, [key]: { low: low * by, mode: mode * by, high: high * by } } };
+  };
+  const before = meansOf(base);
+  const gain = (s: Scenario): Record<Party, number> => {
+    const after = meansOf(s);
+    return perParty((party) => after[party] - before[party]);
+  };
+
+  test('a higher sale price goes mostly to the investor, and a little to the other two', () => {
+    const { investor, farmer, platform } = gain(scaled('sellPrice', 1.1));
+    expect(Math.min(farmer, platform)).toBeGreaterThan(0);
+    expect(investor).toBeGreaterThan(farmer + platform);
+  });
+  test('a lower purchase price goes mostly to the investor', () => {
+    const { investor, farmer } = gain(scaled('buyPrice', 0.9));
+    expect(investor).toBeGreaterThan(Math.abs(farmer));
+  });
+  test('more crabs alive help mostly the investor', () => {
+    const { investor, farmer } = gain({ ...base, inputs: { ...base.inputs, survivalPct: { low: 65, mode: 90, high: 98 } } });
+    expect(investor).toBeGreaterThan(Math.abs(farmer));
+  });
+  test('a lower running cost goes almost wholly to the farmer', () => {
+    const { investor, farmer, platform } = gain(scaled('feedActual', 0.8));
+    expect(farmer).toBeGreaterThan(0);
+    expect(Math.abs(investor) + Math.abs(platform)).toBeLessThan(farmer / 50);
+  });
+
+  test('"no rules help both sides" agrees with every set of rules tried', () => {
+    const cells = gridRules(base).map(({ allowance, sharePct }) => gridCell(base, allowance, sharePct, 1, RUNS)!);
+    const total = PARTIES.reduce((sum, party) => sum + before[party], 0);
+    expect(bothSidesSentences({ total, platform: before.platform, current: cells[0], cells })[0]).toMatch(/^Không mức trả hay phần chia nào/);
+    expect(cells.filter((cell) => cell.mean.investor > 0 && cell.mean.farmer > 0)).toEqual([]);
+  });
+
+  test.each([0, 50] as const)('two sets of rules share one total, also when farming stops at %s%% alive', (liquidateAtPct) => {
+    const s = { ...base, rules: { ...base.rules, liquidateAtPct } };
+    const other = withRules(s, 1_300, 30)!;
+    for (const id of ['base', 'price', 'disease', 'cost', 'all'] as const) {
+      expect(stressCell(other, id, 1, RUNS).totalLoss).toBe(stressCell(s, id, 1, RUNS).totalLoss);
+    }
+  });
 });
