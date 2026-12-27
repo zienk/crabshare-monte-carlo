@@ -9,7 +9,7 @@ import { changeOf, countInText } from './summary';
 const money = (value: number) => formatMoney(value, { sign: true });
 
 const MEASURES: { label: string; term?: string; of(summary: PartySummary): string }[] = [
-  { label: 'Mức giữa', term: 'một nửa số lô cao hơn', of: (s) => money(s.p50) },
+  { label: 'Mức giữa', term: 'nửa số lô cao hơn', of: (s) => money(s.p50) },
   { label: '5 lô xấu nhất trong 100', term: 'trung bình, CVaR 5%', of: (s) => money(s.cvar5) },
   { label: 'Số lô lỗ trên 100', of: (s) => formatPer100(s.loss) },
 ];
@@ -64,7 +64,7 @@ export function CompareTable({ parties, result }: { parties: Party[]; result: Co
     <table className="table table-fixed">
       <caption className="sr-only">Kết quả mỗi lô ở bộ A và bộ B: {parties.map((party) => PARTY_NAME[party]).join(', ')}</caption>
       <colgroup>
-        <col className={single ? 'w-[38%]' : 'w-[20%]'} />
+        <col className={single ? 'w-[40%]' : 'w-[20%]'} />
         {parties.flatMap((party) => [<col key={`${party}a`} />, <col key={`${party}b`} />])}
       </colgroup>
       <thead>

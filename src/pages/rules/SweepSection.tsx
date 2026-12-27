@@ -87,7 +87,7 @@ function Sweep({ scenario, of, points, busy }: SweepProps) {
   return (
     <div>
       {/* Two lines are kept free, so the charts stay in place when the sentence gets shorter. */}
-      <p aria-live="polite" className="max-w-[88ch] min-h-[2lh] transition-opacity duration-150" style={{ opacity: busy ? 0.55 : 1 }}>
+      <p aria-live="polite" className="max-w-[88ch] min-h-[2lh] text-pretty transition-opacity duration-150" style={{ opacity: busy ? 0.55 : 1 }}>
         {unbroken(text)}{' '}
         {fixed && (
           <>
@@ -98,7 +98,7 @@ function Sweep({ scenario, of, points, busy }: SweepProps) {
             .
           </>
         )}
-        {!fixed && !inRange && `${currentName} là ${level(current)}, nằm ngoài khoảng thử này.`}
+        {!fixed && !inRange && `Mức ${currentName.toLocaleLowerCase('vi')} là ${level(current)}, nằm ngoài khoảng thử này.`}
       </p>
       {!fixed && (
         <div className="mt-5 grid gap-x-10 gap-y-8 min-[1280px]:grid-cols-2">

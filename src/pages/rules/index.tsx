@@ -62,9 +62,9 @@ function Comparison({ a, b, result, busy }: { a: Scenario; b: Scenario; result: 
     <div aria-busy={busy} className="transition-opacity duration-150" style={{ opacity: busy ? 0.55 : 1 }}>
       <div aria-live="polite">
         <PageHeader title={unbroken(title)} />
-        <p className="mt-2 max-w-[80ch] text-section">{unbroken(sentence)}</p>
+        <p className="mt-2 max-w-[80ch] text-section text-pretty">{unbroken(sentence)}</p>
       </div>
-      <p className="mt-2 max-w-[88ch] text-muted">
+      <p className="mt-2 max-w-[88ch] text-pretty text-muted">
         {unbroken(changes)} Hai bộ chạy trên cùng {formatNumber(result.runs)} lô {PRODUCT_NAME[a.product].toLocaleLowerCase('vi')} ngẫu nhiên.
       </p>
       <div className="mt-6 space-y-8">
@@ -72,7 +72,7 @@ function Comparison({ a, b, result, busy }: { a: Scenario; b: Scenario; result: 
           <CompareTable key={parties.join()} parties={[...parties]} result={result} />
         ))}
       </div>
-      <div className="mt-4 max-w-[100ch] space-y-1">
+      <div className="mt-4 max-w-[100ch] space-y-1 text-pretty">
         {notes.map((note) => (
           <p key={note}>{unbroken(note)}</p>
         ))}

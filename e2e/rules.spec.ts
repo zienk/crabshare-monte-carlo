@@ -123,6 +123,17 @@ test('a fixed number is explained instead of drawn', async ({ page }) => {
   await expect(rangeField(page, 'Giá bán chào', 'Cao')).toHaveValue('330.000');
 });
 
+test('a value in force outside the tried range is told in words', async ({ page }) => {
+  await open(page, '#/lo');
+  await numberField(page, 'Phần đặt trước').fill('60');
+  await page.getByRole('link', { name: 'So sánh quy tắc' }).click();
+  // The pre-order share of set B stays, so the sets differ now.
+  await expect(page.getByText('Bộ B đổi phần đặt trước từ 60% thành 30%.')).toBeVisible();
+  await page.getByRole('main').getByRole('button', { name: 'Phần đặt trước', exact: true }).click();
+  await expect(page.getByText('Mức đang dùng là 60%, nằm ngoài khoảng thử này.')).toBeVisible();
+  await expect(chart(page, LOSSES)).toHaveAttribute('aria-label', /tại 50\.$/);
+});
+
 test('the old result stays in place while a new run works', async ({ page }) => {
   await open(page, '#/quy-tac');
   await expect(title(page)).toHaveText(SAME);
