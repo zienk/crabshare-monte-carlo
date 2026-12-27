@@ -106,10 +106,11 @@ const Term = ({ name, term }: { name: string; term: string }) => (
 /** Spec 3.8, and the tax, which CrabShare lets the farmer enter at settlement. */
 export function Simplifications() {
   const items: [string, ReactNode][] = [
-    ['Cua chết', 'Chết đều trong vụ, trừ khi có chết hàng loạt. Không tính cua chết trong 14 ngày bán, nên doanh thu thật có thể thấp hơn.'],
+    ['Cua chết', 'Chết nhiều ở đầu vụ rồi ít dần, trừ khi có chết hàng loạt. Không tính cua chết trong 14 ngày bán, nên doanh thu thật có thể thấp hơn.'],
     ['Giá và khối lượng', 'Cả lô dùng một giá và một khối lượng trung bình, không tính từng con to nhỏ khác nhau.'],
     ['Giá chào', 'Khóa từ lúc duyệt lô, đúng như hợp đồng. Thị trường lên xuống thì thể hiện ở phần không bán hết và mức giảm khi bán xả.'],
     ['Dừng nuôi sớm', 'Mô phỏng quyết định chung của nhà đầu tư, không mô phỏng từng phiếu bầu. Quy tắc đang dùng là không dừng sớm.'],
+    ['Quyết toán', 'Xong ngay sau ngày bán cuối. Ngoài đời còn phải chờ 7 đến 14 ngày cho người mua phản hồi, nên vốn nằm lại lâu hơn.'],
     ['Phí nền tảng', 'Phí của lô mở tháng này về CrabShare vào tháng sau, vì nuôi, bán và quyết toán mất hơn một tháng.'],
     ['Thuế', 'Chưa trừ thuế của nhà đầu tư. Trong CrabShare, người nuôi nhập mức thuế lúc quyết toán.'],
   ];

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import check from '../../fixtures/python-check.json';
 import { evaluate } from '../../src/engine/batch';
 import { defaultScenario } from '../../src/engine/defaults';
 import { DRAW, makeSampler, modeInputs } from '../../src/engine/draws';
@@ -257,7 +258,7 @@ describe('assemblePlatform', () => {
     expect(portfolio.map((x) => x.batches)).toEqual([1, 2, 3, 5, 10, 20, 50]);
     expect(portfolio[6].loss).toBeLessThan(portfolio[0].loss);
     expect(portfolio[6].p5).toBeGreaterThan(portfolio[0].p5);
-    expect(Math.abs(portfolio[0].loss - 0.157)).toBeLessThan(0.04);
+    expect(Math.abs(portfolio[0].loss - check.scenarios['roe-default'].investor.loss)).toBeLessThan(0.04);
     for (const { loss, p5, p50 } of portfolio) {
       expect(loss).toBeGreaterThanOrEqual(0);
       expect(p5).toBeGreaterThanOrEqual(-1);

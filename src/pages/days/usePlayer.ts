@@ -14,10 +14,12 @@ export function usePlayer(lastDay: number) {
     if (!playing) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const start = performance.now();
+    const first = from.current;
     let frame = 0;
     const next = (now: number) => {
       const passed = still ? Math.floor((now - start) / STEP_MS) : ((now - start) / 1000) * (lastDay / SECONDS);
-      const reached = Math.min(lastDay, from.current + Math.max(0, passed));
+      const reached = Math.min(lastDay, first + Math.max(0, passed));
+      from.current = reached; // where to go on when the number of days changes on the way
       setAt(reached);
       if (reached >= lastDay) setPlaying(false);
       else frame = requestAnimationFrame(next);

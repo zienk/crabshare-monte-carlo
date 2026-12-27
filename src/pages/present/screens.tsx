@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { LATEST_ROE_PRICE } from '../../engine/defaults';
 import type { Shape } from '../../engine/dist';
 import type { ProductId } from '../../engine/types';
 import { allowancePerCrabDay, averageOf, verdicts } from '../../engine/viability';
@@ -7,7 +6,7 @@ import { formatMoney, formatNumber } from '../../ui';
 import { lossSentence, PARTY_NAME, PRODUCT_NAME, uncountedNote } from '../shared/words';
 import { SIDES } from '../viability/conclusions';
 import { Bar, Rack, SpreadRack } from './pictures';
-import { farmerPay, MOVED, nameOfNumber, numbersBySource, RUNS, SCENARIOS, typicalBatch, type Results } from './results';
+import { CHEAPEST_ROE, farmerPay, MOVED, nameOfNumber, numbersBySource, RUNS, SCENARIOS, typicalBatch, type Results } from './results';
 import {
   afterChange,
   average,
@@ -20,7 +19,7 @@ import {
   divisionTitle,
   exactly,
   farmerNote,
-  latestLine,
+  cheapestLine,
   leftOver,
   lotTitle,
   nextSteps,
@@ -87,7 +86,7 @@ function Flow() {
       <div className="present__flow">
         <p className="present__head">
           <span>
-            Nhà đầu tư góp vốn <strong>{exactly(batch.capital)}</strong>
+            Lô dùng vốn của nhà đầu tư <strong>{exactly(batch.capital)}</strong>
           </span>
         </p>
         <Bar
@@ -168,7 +167,7 @@ function Sources({ results: { ask } }: ScreenProps) {
 }
 
 /** 4 and 5. One kind of crab under the rules in force: two parties, 100 boxes each. */
-function Now({ results: { lots, latest }, product, filling }: ScreenProps & { product: ProductId; filling?: boolean }) {
+function Now({ results: { lots, cheapest }, product, filling }: ScreenProps & { product: ProductId; filling?: boolean }) {
   const lot = lots?.[product];
   return (
     <>
@@ -199,8 +198,8 @@ function Now({ results: { lots, latest }, product, filling }: ScreenProps & { pr
         <span className="is-gain">lời</span>
       </p>
       {product === 'roe' && (
-        <p className="present__latest">
-          {latest ? tie(latestLine(averageOf(SCENARIOS.roe.inputs.sellPrice, SCENARIOS.roe.shape), latest, LATEST_ROE_PRICE)) : WAITING}
+        <p className="present__cheapest">
+          {cheapest ? tie(cheapestLine(averageOf(SCENARIOS.roe.inputs.sellPrice, SCENARIOS.roe.shape), cheapest, CHEAPEST_ROE)) : WAITING}
         </p>
       )}
     </>
@@ -361,10 +360,10 @@ function Trust({ results: { spread } }: ScreenProps) {
 }
 
 /** 9. Three things to discuss, each beside the picture it follows from. */
-function Next({ results: { lots, ask, price, latest } }: ScreenProps) {
+function Next({ results: { lots, ask, price, cheapest } }: ScreenProps) {
   const pay = farmerPay(SCENARIOS.meat);
-  const known = lots && ask && price && latest ? { lots, ask, price } : null;
-  const steps = nextSteps({ ...(known ?? SAVED), pay, latest: LATEST_ROE_PRICE, nameOf: nameOfNumber });
+  const known = lots && ask && price && cheapest ? { lots, ask, price } : null;
+  const steps = nextSteps({ ...(known ?? SAVED), pay, cheapest: CHEAPEST_ROE, nameOf: nameOfNumber });
   const pictures: Record<Step['from'], (product: ProductId) => ReactNode> = {
     total: (product) => <Rack loss={lots?.[product].total.loss ?? null} />,
     pay: () => (
@@ -372,11 +371,11 @@ function Next({ results: { lots, ask, price, latest } }: ScreenProps) {
         <Pay pay={pay} />
       </div>
     ),
-    // The whole batch at the assumed price, and at the latest one in the papers.
+    // The whole batch at the assumed price, and at that of the cheapest quarter.
     price: (product) => (
       <div className="present__prices">
         <Rack loss={lots?.[product].total.loss ?? null} />
-        {product === 'roe' && <Rack loss={latest?.total.loss ?? null} />}
+        {product === 'roe' && <Rack loss={cheapest?.total.loss ?? null} />}
       </div>
     ),
   };

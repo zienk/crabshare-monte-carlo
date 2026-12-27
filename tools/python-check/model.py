@@ -35,7 +35,8 @@ PARTIES = ("investor", "farmer", "platform")
 
 # --- Section 3.1 and 3.2: inputs -------------------------------------------------------
 
-MEAT = {
+# The batch of the hand-worked cases. New source data never moves it.
+SAMPLE = {
     "survivalPct": (55, 85, 96),
     "buyPrice": (130_000, 180_000, 230_000),
     "sellPrice": (230_000, 330_000, 500_000),
@@ -48,16 +49,29 @@ MEAT = {
     "sellThroughPct": (60, 85, 100),
     "surplusDiscountPct": (10, 25, 50),
 }
+MEAT = {
+    "survivalPct": (54, 84, 100),
+    "buyPrice": (120_000, 150_000, 150_000),
+    "sellPrice": (160_000, 270_000, 550_000),
+    "days": (7, 30, 60),
+    "startWeightG": (150, 200, 250),
+    "gainPerDayG": (0.38, 0.53, 0.61),
+    "feedActual": (30, 250, 1_000),
+    "utilActual": (350, 500, 1_000),
+    "grade2Pct": (0, 10, 30),
+    "sellThroughPct": (60, 85, 100),
+    "surplusDiscountPct": (10, 25, 50),
+}
 ROE = MEAT | {
-    "buyPrice": (250_000, 300_000, 350_000),
-    "sellPrice": (350_000, 600_000, 850_000),
-    "days": (15, 24, 33),
+    "buyPrice": (180_000, 210_000, 250_000),
+    "sellPrice": (280_000, 550_000, 900_000),
+    "days": (10, 20, 35),
 }
 
 
 @dataclass(frozen=True)
 class Scenario:
-    inputs: dict = field(default_factory=lambda: MEAT)
+    inputs: dict = field(default_factory=lambda: SAMPLE)
     triangular: bool = False
     rho_price: float = 0.6
     rho_surplus: float = -0.5
@@ -84,7 +98,7 @@ class Scenario:
 
 
 # The defaults of the app: spec 3.1, with labour and equipment counted.
-FARM = {"labour_per_crab_day": 330, "depreciation_per_crab_day": 200}
+FARM = {"labour_per_crab_day": 400, "depreciation_per_crab_day": 320}
 SCENARIOS = {
     "meat-default": Scenario(MEAT, **FARM),
     "roe-default": Scenario(ROE, **FARM),
@@ -301,13 +315,14 @@ def open_batch(scenario, buy_price, days):
 # --- Section 3.4: growing --------------------------------------------------------------
 
 def living_share(d, t):
-    share = 1 - (1 - d.survival) * t
+    # Deaths come fastest right after stocking and fade out by harvest.
+    share = d.survival + (1 - d.survival) * (1 - t) ** 2
     return share * d.death_left if d.mass_death and t >= d.death_time else share
 
 
 def living_share_integral(d, t):
     def steady(u):
-        return u - (1 - d.survival) * u * u / 2
+        return d.survival * u + (1 - d.survival) * (1 - (1 - u) ** 3) / 3
 
     if d.mass_death and t > d.death_time:
         before = steady(d.death_time)
@@ -317,18 +332,22 @@ def living_share_integral(d, t):
 
 def first_time_at_or_below(d, level):
     """Earliest t in [0, 1) at which living_share(t) has fallen to `level`, or None."""
-    decline = 1 - d.survival
-    if decline > 0:
-        t = (1 - level) / decline
-        if t < (d.death_time if d.mass_death else 1):
-            return t
+    def steady_time(target):
+        # survival + (1 - survival) * (1 - t)^2 = target
+        if target >= 1:
+            return 0.0
+        if target <= d.survival:
+            return None
+        return 1 - math.sqrt((target - d.survival) / (1 - d.survival))
+
+    t = steady_time(level)
+    if t is not None and t < (d.death_time if d.mass_death else 1):
+        return t
     if d.mass_death:
         if living_share(d, d.death_time) <= level:
             return d.death_time
-        if decline > 0:
-            t = (1 - level / d.death_left) / decline
-            if t < 1:
-                return t
+        if d.death_left > 0:
+            return steady_time(level / d.death_left)
     return None
 
 
@@ -599,7 +618,7 @@ def selftest():
     # Lines: 2,363,625 + 3,151,500 + 649,997 + 468,786 + 100,454.
     o = run_batch(Scenario(), base)
     c.equal("harvest: revenue, fee, pay", (o.revenue, o.fee, o.remuneration), (6_734_362, 134_687, 83_635))
-    c.equal("harvest: investor, farmer, platform", o[:3], (334_540, -1_310_565, 134_687))
+    c.equal("harvest: investor, farmer, platform", o[:3], (334_540, -1_281_398, 134_687))
     # Forfeited deposit 20% x 30 x 0.23875 kg x 330,000 = 472,725, then all 80 + 9 living crabs sell.
     o = run_batch(Scenario(), base._replace(survival=0.89, buyer_defaults=True, sell_through=1.0))
     c.equal("buyer defaults: deposit plus full sale, no shortage", (o.revenue, o.short_crabs),
@@ -611,12 +630,13 @@ def selftest():
     c.equal("light seed: saving of 270,000 lowers the deduction", (light.deductible, light.disbursed),
             (5_911_500, 5_911_500))
     sick = base._replace(mass_death=True, death_time=0.4, death_left=0.4)
-    # t_c 0.4, vote ends day 13, 38 alive at 232.15 g, price 193,500.
+    # t_c 0.4, vote ends day 13, (1 - 0.1 x 0.7696) x 0.4 = 36.9 -> 37 alive at 232.15 g, price 193,500.
+    # Crab-days 100 x (9.65333 + 0.4 x (12.44117 - 9.65333)) = 1,076.85, so feed 753,793 and utilities 650,000.
     o = run_batch(Scenario(liquidate_at_pct=50), sick)
-    c.equal("liquidation: flags, alive, shortage", (o.liquidated, o.alive, o.short_crabs), (True, 38, 30))
+    c.equal("liquidation: flags, alive, shortage", (o.liquidated, o.alive, o.short_crabs), (True, 37, 30))
     c.equal("liquidation: revenue, deductible, top-up", (o.revenue, o.deductible, o.top_up),
-            (1_706_999, 5_466_136, 350_386))
-    c.equal("liquidation: investor, farmer, platform", o[:3], (-3_793_277, 0, 34_140))
+            (1_662_078, 5_453_793, 338_043))
+    c.equal("liquidation: investor, farmer, platform", o[:3], (-3_824_957, 0, 33_242))
     late = sick._replace(death_time=0.9)
     c.equal("liquidation too late becomes a harvest",
             run_batch(Scenario(liquidate_at_pct=50), late), run_batch(Scenario(), late))
@@ -624,7 +644,7 @@ def selftest():
     o = run_batch(Scenario(), base._replace(mass_death=True, death_time=0.6, death_left=0.002))
     c.equal("wipe-out: ending", (o.wiped_out, o.liquidated, o.end_time, o.revenue, o.short_crabs),
             (True, False, 0.6, 0, 30))
-    c.equal("wipe-out: investor, farmer, platform", o[:3], (-6_181_500, 363_000, 0))
+    c.equal("wipe-out: investor, farmer, platform", o[:3], (-6_181_500, 381_900, 0))
     rich = base._replace(sell_price=600_000)
     rates = []
     for alive in (69, 70, 84, 85):

@@ -1,5 +1,5 @@
 // Every crab price the team found, used or not, with where it was read. The rules are in docs/cach-chon-so.md.
-import { pricePoints, type PricePoint } from '../engine/levels';
+import { priceByQuarter, pricePoints, type PricePoint, type QuarterPrice } from '../engine/levels';
 import type { ProductId } from '../engine/types';
 import all from './prices.json';
 
@@ -30,3 +30,7 @@ export const pricesOf = (product: ProductId, kind: Price['kind']): Price[] => PR
 export const usedPrices = (product: ProductId, kind: Price['kind']): Price[] => pricesOf(product, kind).filter(({ skip }) => !skip);
 
 export const pointsOf = (product: ProductId, kind: Price['kind']): PricePoint[] => pricePoints(usedPrices(product, kind));
+
+/** The quarter in which this crab sold for the least: the hard test of the assumed price. */
+export const cheapestQuarter = (product: ProductId): QuarterPrice =>
+  priceByQuarter(pointsOf(product, 'sell')).reduce((low, next) => (next.range.mode < low.range.mode ? next : low));

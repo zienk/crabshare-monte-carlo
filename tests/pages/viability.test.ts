@@ -2,7 +2,6 @@
 // default numbers never reach.
 import { describe, expect, test } from 'vitest';
 import { perParty, runParties } from '../../src/engine/analysis';
-import { defaultScenario } from '../../src/engine/defaults';
 import type { Party } from '../../src/engine/simulate';
 import { summarize, type PartySummary } from '../../src/engine/stats';
 import type { Scenario } from '../../src/engine/types';
@@ -32,6 +31,7 @@ import {
   totalSentence,
   verdictLine,
 } from '../../src/pages/viability/conclusions';
+import { sampleScenario } from '../engine/sample';
 
 const all = (investor: Verdict, farmer: Verdict, platform: Verdict = 'missing') => ({ investor, farmer, platform });
 const means = (investor: number, farmer: number, platform = 124_000) => ({ investor, farmer, platform });
@@ -47,7 +47,7 @@ function cell(allowance: number, sharePct: number, mean: GridCell['mean'], verdi
 test('the rules in force carry the verdict of the larger run, not that of their cell in the grid', () => {
   const lot = { parties: { investor: summary(-16_500, 0.48), farmer: summary(-800_000, 0.9), platform: summary(124_000, 0) } };
   const small = cell(704, 20, means(-250, -790_000), all('unclear', 'bad'));
-  expect(asJudged(small, defaultScenario('meat'), lot)).toEqual({ ...small, verdict: all('shaky', 'bad') });
+  expect(asJudged(small, sampleScenario('meat'), lot)).toEqual({ ...small, verdict: all('shaky', 'bad') });
 });
 
 describe('the verdict in one line', () => {
@@ -116,7 +116,7 @@ describe('does the farmer gain from keeping more crabs alive', () => {
 describe('why the farmer gains or not from more crabs alive', () => {
   const PAID = 'Tiền thức ăn và điện nước được trả cố định theo số cua lúc thả, còn cua chết thì không ăn';
   const PULL = `Có hai điều kéo ngược nhau. ${PAID}: cua chết thì người nuôi bớt tốn mà vẫn nhận đủ khoản này.`;
-  const { rules } = defaultScenario('roe');
+  const { rules } = sampleScenario('roe');
 
   test('not at all', () => {
     expect(incentiveReasons({ kind: 'no' }, rules)).toEqual([`${PAID}, nên cua chết thì người nuôi bớt tốn mà vẫn nhận đủ khoản này.`]);
@@ -359,7 +359,7 @@ describe('which number to ask about first', () => {
 });
 
 describe('numbers that could not be moved', () => {
-  const s = defaultScenario('roe');
+  const s = sampleScenario('roe');
   const rows = (['sellPrice', 'days', 'labourPerCrabDay', 'equipmentPerCrabDay'] as const).map(
     (key): FlipRow => ({ key, flips: [], meanLow: 0, meanBase: 0, meanHigh: 0, provenance: 'assumption' }),
   );
@@ -401,7 +401,7 @@ test('the rules in words', () => {
 
 // Sentences that are always on the page must hold for the model itself, not only for one result.
 describe.each(['meat', 'roe'] as const)('fixed sentences, against the engine, for %s', (product) => {
-  const base = defaultScenario(product);
+  const base = sampleScenario(product);
   const RUNS = 5_000;
   const meansOf = (s: Scenario) => {
     const r = runParties(s, 1, RUNS);

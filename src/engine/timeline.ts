@@ -4,7 +4,7 @@ import { emptyDetail, emptyOutcome, herdPct, herdTime, prepare, settleBatch, SUR
 import { DRAW, drawBatch, makeSampler, modeInputs } from './draws';
 import { Rng } from './rng';
 import { roundHalfAway } from './settlement';
-import { quantile, shareBelow } from './stats';
+import { dotRanks, quantile, shareBelow } from './stats';
 import type { BatchInputs, Scenario } from './types';
 
 export const SALE_WINDOW = SURPLUS_DAYS;
@@ -147,6 +147,7 @@ export interface TimelineView {
   bands: Band[]; // by day; a settled batch keeps its result
   lots: TimelineLot[]; // from the worst result to the best, each for the same share of all batches
   loss: number; // share of batches that end below 0
+  worst: number; // the lowest result of all batches
 }
 
 export interface TimelineResult {
@@ -154,13 +155,12 @@ export interface TimelineResult {
   lastDay: number;
   views: Record<View, TimelineView>;
   facts: {
-    deepest: Band; // the lowest running balance of the whole batch
-    deepestDay: number; // the middle one of the days on which it is reached
+    deepest: Band; // the lowest running balance of the whole batch before the first money from a buyer
     firstMoneyDay: Band | null; // batches that sell nothing are left out; null when none sells
     lockedDays: Band; // from stocking to settlement
     // The farmer's own cash is needed before settlement: share of batches, and the middle first day.
-    // `beforeMidPay`: the part that runs out before the second payment; `withLargerFirst`: the same if the
-    // first payment were FIRST_PAY_MOST of the running costs instead of half.
+    // `beforeMidPay`: the part that runs out before the second payment; `withLargerFirst`: `share` if the
+    // first payment were FIRST_PAY_MOST of the running costs instead of half, and the second the rest.
     farmerShort: { share: number; day: number | null; beforeMidPay: number; withLargerFirst: number };
   };
 }
@@ -188,7 +188,6 @@ export function runTimeline(s: Scenario, seed: number, n: number): TimelineResul
   ) as Record<View, Float64Array[]>;
   const draws: Float64Array[] = [];
   const deepest = new Float64Array(n);
-  const deepestDay = new Float64Array(n);
   const lockedDays = new Float64Array(n);
   const firstMoney: number[] = [];
   const shortDays: number[] = [];
@@ -205,23 +204,20 @@ export function runTimeline(s: Scenario, seed: number, n: number): TimelineResul
       const days = balances[view];
       for (let day = 0; day <= lastDay; day++) days[day][i] = track[view][Math.min(day, endDay)];
     }
-    let lowest = 0;
-    for (let day = 1; day <= endDay; day++) if (track.total[day] < track.total[lowest]) lowest = day;
-    deepest[i] = track.total[lowest];
-    deepestDay[i] = lowest;
-    lockedDays[i] = endDay;
     const sale = track.received.findIndex((money, day) => day <= endDay && money > 0);
     if (sale >= 0) firstMoney.push(sale);
-    const short = track.farmerCash.findIndex((cash, day) => day < endDay && cash < 0);
+    // The balance only falls until a buyer pays.
+    deepest[i] = track.total[sale > 0 ? sale - 1 : endDay];
+    lockedDays[i] = endDay;
+    const { midPayDay, farmerCash } = track;
+    const short = farmerCash.findIndex((cash, day) => day < endDay && cash < 0);
     if (short >= 0) {
       shortDays.push(short);
-      if (track.midPayDay !== null && short < track.midPayDay) {
-        beforeMidPay++;
-        // Until the second payment only the first one matters, and cash never rises before it.
-        const more = Math.trunc(FIRST_PAY_MOST * track.runningBudget) - track.firstPay;
-        if (track.farmerCash[track.midPayDay - 1] + more < 0) withLargerFirst++;
-      }
+      if (midPayDay !== null && short < midPayDay) beforeMidPay++;
     }
+    // A larger first payment is money of the second one, sent earlier.
+    const more = Math.trunc(FIRST_PAY_MOST * track.runningBudget) - track.firstPay;
+    if (farmerCash.some((cash, day) => day < endDay && cash + (midPayDay === null || day < midPayDay ? more : 0) < 0)) withLargerFirst++;
   }
 
   const lotAt = (batch: number): TimelineLot => {
@@ -233,9 +229,9 @@ export function runTimeline(s: Scenario, seed: number, n: number): TimelineResul
     VIEWS.map((view): [View, TimelineView] => {
       const ends = balances[view][lastDay].slice();
       const order = Array.from(ends, (_, i) => i).sort((a, b) => ends[a] - ends[b] || a - b);
-      const lots = Array.from({ length: TIMELINE_LOTS }, (_, k) => lotAt(order[Math.ceil((n * (2 * k + 1)) / (2 * TIMELINE_LOTS)) - 1]));
+      const lots = dotRanks(n, TIMELINE_LOTS).map((rank) => lotAt(order[rank]));
       const bands = balances[view].map((values) => bandOf(values.sort()));
-      return [view, { bands, lots, loss: shareBelow(balances[view][lastDay], 0) }];
+      return [view, { bands, lots, loss: shareBelow(balances[view][lastDay], 0), worst: ends[order[0]] }];
     }),
   ) as Record<View, TimelineView>;
 
@@ -246,7 +242,6 @@ export function runTimeline(s: Scenario, seed: number, n: number): TimelineResul
     views,
     facts: {
       deepest: bandOf(deepest.sort()),
-      deepestDay: Math.round(quantile(deepestDay.sort(), 0.5)),
       firstMoneyDay: firstMoney.length > 0 ? bandOf(Float64Array.from(firstMoney).sort()) : null,
       lockedDays: bandOf(lockedDays.sort()),
       farmerShort: { share: shortDays.length / n, day: middle(shortDays), beforeMidPay: beforeMidPay / n, withLargerFirst: withLargerFirst / n },

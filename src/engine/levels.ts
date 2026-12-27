@@ -56,7 +56,8 @@ export function pricePoints(rows: PriceRow[]): PricePoint[] {
 export const quarterOf = (month: string): string => `${month.slice(0, 4)}-${Math.ceil(Number(month.slice(5)) / 3)}`;
 
 const middle = ({ low, high }: { low: number; high: number }) => (low + high) / 2;
-const roundTo = (value: number, step: number) => Math.round(value / step) * step;
+// The nudge keeps an exact half such as 0.525 going up although it has no exact double.
+const roundTo = (value: number, step: number) => Math.round(value / step + 1e-9) * step;
 
 const levels = (all: { low: number; high: number }[], typical: number, step: number): Range3 => ({
   low: roundTo(Math.min(...all.map(({ low }) => low)), step),
@@ -69,6 +70,18 @@ export function priceLevels(points: PricePoint[], step = 10_000): Range3 {
   const quarters = groupBy(points, ({ month }) => quarterOf(month));
   return levels(points, median(quarters.map((quarter) => median(quarter.map(middle)))), step);
 }
+
+export interface QuarterPrice {
+  quarter: string; // "4/2025"
+  range: Range3;
+}
+
+/** The three levels of each quarter alone, oldest first. */
+export const priceByQuarter = (points: PricePoint[], step = 10_000): QuarterPrice[] =>
+  groupBy(points, ({ month }) => quarterOf(month)).map((quarter) => {
+    const [year, number] = quarterOf(quarter[0].month).split('-');
+    return { quarter: `${number}/${year}`, range: levels(quarter, median(quarter.map(middle)), step) };
+  });
 
 /** One study or one farm is one observation, however many groups it had. */
 export const studyLevels = (studies: { low: number; high: number }[], step: number): Range3 => levels(studies, median(studies.map(middle)), step);

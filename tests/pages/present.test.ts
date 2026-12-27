@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import saved from '../../fixtures/demo-results.json';
 import python from '../../fixtures/python-check.json';
 import golden from '../../fixtures/settlement-golden.json?raw';
-import { defaultScenario, LATEST_ROE_PRICE } from '../../src/engine/defaults';
+import { defaultScenario } from '../../src/engine/defaults';
 import type { Party } from '../../src/engine/simulate';
 import type { PartySummary } from '../../src/engine/stats';
 import type { Verdict } from '../../src/engine/viability';
@@ -22,7 +22,7 @@ import {
   divisionTitle,
   exactly,
   farmerNote,
-  latestLine,
+  cheapestLine,
   leftOver,
   lotTitle,
   nextSteps,
@@ -57,6 +57,8 @@ const division = (change: Partial<Division> = {}): Division => ({
 const twice = <T>(value: T) => ({ meat: value, roe: value });
 const asked = (first: AskFirst['first'], weakest: AskFirst['weakest']): AskFirst => ({ widest: 'sellPrice', first, weakest });
 
+const CHEAPEST = { quarter: '4/2025', range: { low: 280_000, mode: 450_000, high: 550_000 } };
+
 describe('saved results', () => {
   test('are those of a fresh run; when this fails, run `npm run demo-fixture` and read the screens again', async () => {
     expect(await makeSaved(JSON.parse(golden), python)).toEqual(saved);
@@ -77,8 +79,9 @@ describe('a typical batch', () => {
   test.each(['meat', 'roe'] as const)('%s: the parts add up', (product) => {
     const batch = typicalBatch(defaultScenario(product));
     expect(batch.crabs + batch.running).toBe(batch.capital);
-    expect(batch.crabs).toBe(100 * 0.225 * defaultScenario(product).inputs.buyPrice.mode);
-    expect(leftOver(batch).amount).toBe(batch.investor + batch.remuneration);
+    // 200 g of crab where the rules budget 225 g: the price of the other 25 g is not spent.
+    expect(batch.crabs).toBe(100 * 0.2 * defaultScenario(product).inputs.buyPrice.mode);
+    expect(leftOver(batch).amount).toBe(Math.abs(batch.investor + batch.remuneration));
   });
 
   const batch = { crabs: 4_000_000, running: 2_000_000, capital: 6_000_000, revenue: 6_400_000, fee: 128_000, remuneration: 54_400, investor: 217_600, farmer: -1_600_000 };
@@ -98,7 +101,7 @@ describe('a typical batch', () => {
 
   test('the share of the farmer is not called a gain', () => {
     expect(plain(farmerNote(typicalBatch(defaultScenario('meat')).farmer))).toBe(
-      'Người nuôi chưa có lời: tính cả chi phí nuôi, công và máy móc thì lô này lỗ 1,6 triệu.',
+      'Người nuôi chưa có lời: tính cả chi phí nuôi, công và máy móc thì lô này lỗ 2,17 triệu.',
     );
     expect(plain(farmerNote(50_000))).toBe('Với người nuôi, tính cả chi phí nuôi, công và máy móc thì lô này lời 50.000 đ.');
   });
@@ -107,11 +110,11 @@ describe('a typical batch', () => {
 describe('sources', () => {
   test('every number is in one list', () => {
     const { source, partial, assumption } = numbersBySource();
-    expect([source.length, partial.length, assumption.length]).toEqual([5, 4, 9]);
+    expect([source.length, partial.length, assumption.length]).toEqual([4, 5, 9]);
   });
 
   test.each([
-    [{ source: 5, partial: 4, assumption: 9 }, 'Chỉ 5 trong 18 số có nguồn'],
+    [{ source: 4, partial: 5, assumption: 9 }, 'Chỉ 4 trong 18 số có nguồn'],
     [{ source: 10, partial: 4, assumption: 4 }, '10 trong 18 số có nguồn'],
     [{ source: 18, partial: 0, assumption: 0 }, 'Cả 18 số đều có nguồn'],
   ])('%o', (counts, title) => expect(sourcesTitle(counts)).toBe(title));
@@ -154,10 +157,10 @@ describe('beside the results', () => {
     expect(cashLine(summary(-1, 0.82))).toBe('Chỉ trừ tiền mặt: 82 trên 100 lô lỗ');
   });
 
-  test('the latest price in the papers stands beside the assumed one', () => {
-    const latest = { ...lot(-3_898_000), parties: { ...lot(-1).parties, investor: summary(-2_089_000, 0.997) } };
-    expect(plain(latestLine(600_000, latest, LATEST_ROE_PRICE))).toBe(
-      'Đang giả định giá bán trung bình 600.000 đ/kg. Báo ngày 3/11/2026 chỉ ghi 350.000–400.000. Với giá đó, nhà đầu tư lỗ hơn 99 trên 100 lô, trung bình lỗ 2,09 triệu.',
+  test('the cheapest quarter stands beside the assumed price', () => {
+    const cheapest = { ...lot(-3_898_000), parties: { ...lot(-1).parties, investor: summary(-2_089_000, 0.997) } };
+    expect(plain(cheapestLine(600_000, cheapest, CHEAPEST))).toBe(
+      'Đang giả định giá bán trung bình 600.000 đ/kg. Quý rẻ nhất trong hai năm, quý 4/2025, thường chỉ khoảng 450.000. Với giá quý đó, nhà đầu tư lỗ hơn 99 trên 100 lô, trung bình lỗ 2,09 triệu.',
     );
   });
 });
@@ -178,7 +181,7 @@ describe('why', () => {
   test('a cost that is not entered is left out of the bar', () => {
     const { costs, spent } = farmerPay({ ...defaultScenario('meat'), labourPerCrabDay: null });
     expect(costs.map(({ name }) => name)).toEqual(['thức ăn', 'điện nước', 'máy móc']);
-    expect(spent).toBeCloseTo(965 + 200, 6);
+    expect(spent).toBeCloseTo(338.333333 + 558.333333 + 320, 3);
   });
 });
 
@@ -256,7 +259,7 @@ describe('what next', () => {
       pay: { paid, spent: 1_495 },
       ask: twice(asked(first, 'utilActual')),
       price: twice(price(needed)),
-      latest: LATEST_ROE_PRICE,
+      cheapest: CHEAPEST,
       nameOf: nameOfNumber,
     });
   const steps = (...given: Parameters<typeof result>) => result(...given).map(({ action, because }) => plain(`${action} | ${because}`));
@@ -265,7 +268,7 @@ describe('what next', () => {
     expect(steps(-2_258_000, 141_000, 590_721)).toEqual([
       'Chưa mở lô cua thịt với giá và chi phí đang giả định | Chưa chia tiền, mỗi lô cua thịt đã lỗ trung bình 2,26 triệu',
       'Tính lại mức trả người nuôi trước khi ký với trại | Mỗi con mỗi ngày đang trả 704 đ, tốn khoảng 1.495 đ. Trả thêm thì nhà đầu tư chịu',
-      'Chỉ thử lô cua gạch khi bán từ khoảng 591.000 đ/kg | Đó là giá để cả lô hòa vốn. Báo ngày 3/11/2026 chỉ ghi 350.000–400.000. Hỏi trại thật tiền thức ăn trước khi thử',
+      'Chỉ thử lô cua gạch khi bán từ khoảng 591.000 đ/kg | Đó là giá để cả lô hòa vốn. Quý 4/2025 giá thường chỉ khoảng 450.000. Hỏi trại thật tiền thức ăn trước khi thử',
     ]);
   });
 
@@ -285,7 +288,7 @@ describe('what next', () => {
   });
 
   test('a price that is no longer below the needed one is not brought up', () => {
-    expect(steps(-1e6, 1e5, 380_000)[2]).not.toContain('Báo ngày');
+    expect(steps(-1e6, 1e5, 380_000)[2]).not.toContain('Quý');
   });
 
   test('good results promise nothing', () => {
@@ -328,6 +331,6 @@ describe('moving between the screens', () => {
 // The type of the saved file is checked here, so the page can read it as results.
 test('the saved file has every part the screens read', () => {
   const { results } = saved;
-  const parts: (keyof Results)[] = ['lots', 'latest', 'ask', 'spread', 'division', 'price'];
+  const parts: (keyof Results)[] = ['lots', 'cheapest', 'ask', 'spread', 'division', 'price'];
   expect(Object.keys(results).toSorted()).toEqual(parts.toSorted());
 });

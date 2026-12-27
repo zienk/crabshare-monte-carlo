@@ -1,7 +1,8 @@
 // What the nine screens show. Everything comes from the engine with the numbers the app starts with,
 // never from what the user typed. The same code runs in the page and in tools/demo-fixture.mjs.
 import { evaluate } from '../../engine/batch';
-import { INPUT_META, LATEST_ROE_PRICE, PARAM_META, type FieldMeta, type Provenance } from '../../engine/defaults';
+import { cheapestQuarter } from '../../data/prices';
+import { INPUT_META, PARAM_META, type FieldMeta, type Provenance } from '../../engine/defaults';
 import type { Shape } from '../../engine/dist';
 import { modeInputs } from '../../engine/draws';
 import type { Party } from '../../engine/simulate';
@@ -10,6 +11,8 @@ import { UNCERTAIN_KEYS, type ProductId, type Scenario } from '../../engine/type
 import { allowancePerCrabDay, averageOf, type FlipRow, type GridCell } from '../../engine/viability';
 import { defaultState } from '../../state/state';
 import type { Client, FlipsResult, GridResult } from '../../worker/client';
+
+export const CHEAPEST_ROE = cheapestQuarter('roe');
 
 export const { scenarios: SCENARIOS, seed: SEED, runs: RUNS } = defaultState();
 
@@ -41,8 +44,8 @@ export interface AskFirst {
 
 export interface Results {
   lots: ByProduct<Lot>;
-  /** Roe crab sold at the latest price in the papers instead of the assumed one, everything else the same. */
-  latest: Lot;
+  /** Roe crab sold at the prices of the cheapest quarter found, everything else the same. */
+  cheapest: Lot;
   ask: ByProduct<AskFirst>;
   /** The whole roe batch with the same three levels spread in two ways. */
   spread: Record<Shape, PartySummary>;
@@ -81,7 +84,7 @@ export async function askAll(client: Client, publish: (part: Partial<Results>) =
 
   const { roe } = SCENARIOS;
   publish({ lots: await both(lot) });
-  publish({ latest: await lot({ ...roe, inputs: { ...roe.inputs, sellPrice: LATEST_ROE_PRICE.range } }) });
+  publish({ cheapest: await lot({ ...roe, inputs: { ...roe.inputs, sellPrice: CHEAPEST_ROE.range } }) });
   await Promise.all([
     both(async (s) => askedFirst(await client.flips(s, SEED, signal))).then((ask) => publish({ ask })),
     Promise.all([wholeRoe('pert'), wholeRoe('triangular')]).then(([pert, triangular]) => publish({ spread: { pert, triangular } })),
@@ -94,12 +97,15 @@ export async function askAll(client: Client, publish: (part: Partial<Results>) =
   ]);
 }
 
-/** One batch with every number at its typical level, from the capital to what is left to divide. */
+/**
+ * One batch with every number at its typical level, from the capital to what is left to divide. The capital is what
+ * the batch used: crabs that are lighter than the budget allows for cost less, and the rest goes back to the investor.
+ */
 export function typicalBatch(s: Scenario) {
   const inputs = modeInputs(s);
-  const { capital, revenue, fee, remuneration, investor, farmer } = evaluate(s, inputs);
+  const { deductible: capital, revenue, fee, remuneration, investor, farmer } = evaluate(s, inputs);
   // The same batch when the rules pay nothing for feed, power and water: what is left of the capital buys the crabs.
-  const crabsOnly = evaluate({ ...s, rules: { ...s.rules, feedPricePerKg: 0, utilPerCrabDay: 0 } }, inputs).capital;
+  const crabsOnly = evaluate({ ...s, rules: { ...s.rules, feedPricePerKg: 0, utilPerCrabDay: 0 } }, inputs).deductible;
   return { crabs: crabsOnly, running: capital - crabsOnly, capital, revenue, fee, remuneration, investor, farmer };
 }
 export type TypicalBatch = ReturnType<typeof typicalBatch>;
@@ -126,9 +132,13 @@ const EVENT_KEYS = ['massDeathPct', 'massDeathMaxSurvivalPct', 'buyerDefaultPct'
 /** How many numbers the ranking moves one by one; the events and the two links are not among them. */
 export const MOVED = UNCERTAIN_KEYS.length + COST_KEYS.length;
 
+const WEAKEST: Provenance[] = ['assumption', 'partial', 'source'];
+// A number that has fewer sources for one of the crabs is listed by that crab.
+const weaker = (a: FieldMeta, b: FieldMeta) => (WEAKEST.indexOf(b.provenance) < WEAKEST.indexOf(a.provenance) ? b : a);
+
 /** Every number that describes the real world, by where it comes from. Sizes that the team chose, such as crabs per batch, are not among them. */
 export function numbersBySource(): Record<Exclude<Provenance, 'system'>, FieldMeta[]> {
-  const all = [...UNCERTAIN_KEYS.map((key) => INPUT_META.meat[key]), ...[...COST_KEYS, ...EVENT_KEYS].map((key) => PARAM_META[key])];
+  const all = [...UNCERTAIN_KEYS.map((key) => weaker(INPUT_META.meat[key], INPUT_META.roe[key])), ...[...COST_KEYS, ...EVENT_KEYS].map((key) => PARAM_META[key])];
   const from = (provenance: Provenance) => all.filter((meta) => meta.provenance === provenance);
   return { source: from('source'), partial: from('partial'), assumption: from('assumption') };
 }

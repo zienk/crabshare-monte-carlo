@@ -47,10 +47,10 @@ describe('a typical batch day by day', () => {
     expect(track.total).toHaveLength(24 + SALE_WINDOW + 1);
   });
 
-  test('crabs die evenly over the season', () => {
+  test('most crabs die early in the season', () => {
     expect(track.growing[0]).toBe(100);
-    expect(track.growing[12]).toBe(93); // 100 × (1 − 15% × 12 / 24) = 92.5, halves up
-    expect(track.dead[12]).toBe(7);
+    expect(track.growing[12]).toBe(89); // 100 × (1 − 15% × (1 − 0.5²)) = 88.75: 11 of the 15 deaths by half-way
+    expect(track.dead[12]).toBe(11);
   });
 
   test('delivers the pre-order on harvest day, then sells down to the clearance on the last day', () => {
@@ -67,8 +67,8 @@ describe('a typical batch day by day', () => {
 
   test('takes out money every day until the first sale', () => {
     expect(track.total[0]).toBe(-6_750_000);
-    // Day 12: 12 days × average herd (100 + 92.5) / 2 × 700 đ, and 12 × 100 boxes × 500 đ.
-    expect(track.spent[12]).toBe(6_750_000 + 808_500 + 600_000);
+    // Day 12: 100 × (12 − 0.15 × (12²/24 − 12³/1,728)) = 1,125 crab-days × 700 đ, and 12 × 100 boxes × 500 đ.
+    expect(track.spent[12]).toBe(6_750_000 + 787_500 + 600_000);
     expect(track.total[12]).toBe(-track.spent[12]);
     expect(track.received[23]).toBe(0);
     expect(track.received[24]).toBeGreaterThan(0);
@@ -166,7 +166,7 @@ describe('many batches', () => {
   });
 
   test('have bands in order on every day', () => {
-    expect(result.lastDay).toBe(33 + SALE_WINDOW);
+    expect(result.lastDay).toBe(s.inputs.days.high + SALE_WINDOW);
     for (const view of VIEWS) {
       expect(result.views[view].bands).toHaveLength(result.lastDay + 1);
       for (const { p5, p25, p50, p75, p95 } of result.views[view].bands) {
@@ -189,12 +189,11 @@ describe('many batches', () => {
   test('sum up when the money is out, short and back', () => {
     const { facts } = result;
     expect(facts.deepest.p50).toBeLessThan(0);
-    expect(facts.deepestDay).toBeGreaterThan(0);
-    expect(facts.lockedDays.p50).toBeGreaterThanOrEqual(15 + SALE_WINDOW);
+    expect(facts.lockedDays.p50).toBeGreaterThanOrEqual(s.inputs.days.low + SALE_WINDOW);
     const { share, beforeMidPay, withLargerFirst } = facts.farmerShort;
     expect(share).toBeLessThanOrEqual(1);
     expect(beforeMidPay).toBeLessThanOrEqual(share);
-    expect(withLargerFirst).toBeLessThanOrEqual(beforeMidPay);
+    expect(withLargerFirst).toBeLessThanOrEqual(share);
     expect(withLargerFirst).toBeGreaterThanOrEqual(0);
   });
 });

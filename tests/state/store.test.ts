@@ -36,7 +36,7 @@ describe('defaultState', () => {
     first.scenarios.roe.inputs.sellPrice.low = 1;
     expect(defaultState().ruleB.rules.platformFeePct).toBe(2);
     expect(defaultState().scenarios.roe.rules.platformFeePct).toBe(2);
-    expect(defaultState().scenarios.roe.inputs.sellPrice.low).toBe(350_000);
+    expect(defaultState().scenarios.roe.inputs.sellPrice.low).toBe(280_000);
   });
 });
 
@@ -87,7 +87,7 @@ describe('store', () => {
     expect(store.get().valid.active).toBe('roe');
     store.update(switchTo('meat'));
     expect(store.get().invalid).toBe(true);
-    expect(store.get().valid.scenarios.meat.inputs.survivalPct.mode).toBe(85);
+    expect(store.get().valid.scenarios.meat.inputs.survivalPct.mode).toBe(84);
   });
 
   test('rule set B and the plan keep their own mistakes and last valid values', () => {

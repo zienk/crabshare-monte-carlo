@@ -1,6 +1,6 @@
 // Every sentence of the screens that concludes something, as pure functions of the results, so that
 // other defaults cannot leave a false sentence on the wall. Few words: the students say the rest.
-import type { LATEST_ROE_PRICE } from '../../engine/defaults';
+import type { QuarterPrice } from '../../engine/levels';
 import type { Shape } from '../../engine/dist';
 import type { Party } from '../../engine/simulate';
 import type { PartySummary } from '../../engine/stats';
@@ -79,10 +79,10 @@ export function average(summary: PartySummary): string {
 /** The farmer without labour and equipment, which a small farm may not count. */
 export const cashLine = (cash: PartySummary): string => `Chỉ trừ tiền mặt: ${countInWords(cash.loss)} lỗ`;
 
-/** The roe crab at the latest price in the papers, beside the price that is assumed. */
-export function latestLine(assumed: number, latest: Lot, { day, range }: typeof LATEST_ROE_PRICE): string {
-  const { investor } = latest.parties;
-  return `Đang giả định giá bán trung bình ${roughNumber(assumed)} đ/kg. Báo ngày ${day} chỉ ghi ${formatNumber(range.low)}–${formatNumber(range.high)}. Với giá đó, nhà đầu tư lỗ ${countInWords(investor.loss)}, trung bình ${roughly(investor.mean)}.`;
+/** The roe crab at the prices of the cheapest quarter found, beside the price that is assumed. */
+export function cheapestLine(assumed: number, cheapest: Lot, { quarter, range }: QuarterPrice): string {
+  const { investor } = cheapest.parties;
+  return `Đang giả định giá bán trung bình ${roughNumber(assumed)} đ/kg. Quý rẻ nhất trong hai năm, quý ${quarter}, thường chỉ khoảng ${roughNumber(range.mode)}. Với giá quý đó, nhà đầu tư lỗ ${countInWords(investor.loss)}, trung bình ${roughly(investor.mean)}.`;
 }
 
 // 6. Why
@@ -176,7 +176,7 @@ export function nextSteps(r: {
   pay: { paid: number; spent: number };
   ask: ByProduct<AskFirst>;
   price: ByProduct<Price>;
-  latest: typeof LATEST_ROE_PRICE;
+  cheapest: QuarterPrice;
   nameOf(key: NonNullable<AskFirst['first']>): string;
 }): Step[] {
   const losing = PRODUCTS.filter((product) => signOf(r.lots[product].total) < 0);
@@ -189,8 +189,8 @@ export function nextSteps(r: {
   const needed = trial ? r.price[trial].needed : null;
   const askFarm = first.length > 0 ? `Hỏi trại thật ${inList(first)}` : 'Xin số thật từ trại';
   const papers =
-    trial === 'roe' && needed !== null && r.latest.range.high < needed
-      ? `. Báo ngày ${r.latest.day} chỉ ghi ${formatNumber(r.latest.range.low)}–${formatNumber(r.latest.range.high)}`
+    trial === 'roe' && needed !== null && r.cheapest.range.mode < needed
+      ? `. Quý ${r.cheapest.quarter} giá thường chỉ khoảng ${roughNumber(r.cheapest.range.mode)}`
       : '';
   return [
     {

@@ -45,29 +45,36 @@ function feedTenths(crabs: number, budgetG: number, pctTenThousandths: number, d
   return Math.max(10, Math.floor((product + 100_000_000) / 200_000_000));
 }
 
-// f(t) of spec 3.4 in percent: the herd alive at time t, from 0 to 1 of the season. Percent rather
-// than a fraction keeps typed numbers such as 85 exact.
+// g(t) = 1 − (1 − t)²: the share of the season's steady deaths that has happened by time t, from 0 to 1
+// of the season. Most crabs die soon after stocking (docs/cach-chon-so.md, section 8).
+export const diedBy = (t: number): number => t * (2 - t);
+
+// f(t) of spec 3.4 in percent: the herd alive at time t. Percent rather than a fraction keeps typed
+// numbers such as 85 exact.
 export function herdPct(x: BatchInputs, t: number): number {
-  const steady = rest(rest(x.survivalPct) * t);
+  const steady = rest(rest(x.survivalPct) * diedBy(t));
   return x.massDeath && t >= x.massDeathAt ? steady * x.massDeathSurvival : steady;
 }
 
-// ∫₀ᵗ f, as a share of the season.
+// ∫₀ᵗ f, as a share of the season. ∫₀ᵗ g = t² − t³/3.
 export function herdTime(x: BatchInputs, t: number): number {
-  const slope = rest(x.survivalPct) / 200;
-  const steady = t - slope * t * t;
-  if (!x.massDeath || t <= x.massDeathAt) return steady;
-  const before = x.massDeathAt - slope * x.massDeathAt * x.massDeathAt;
-  return before + x.massDeathSurvival * (steady - before);
+  const loss = rest(x.survivalPct) / 100;
+  const steady = (u: number) => u - loss * u * u * (1 - u / 3);
+  if (!x.massDeath || t <= x.massDeathAt) return steady(t);
+  const before = steady(x.massDeathAt);
+  return before + x.massDeathSurvival * (steady(t) - before);
 }
+
+// When g reaches `share`; 1 or more when that is not before harvest.
+const timeOfDeaths = (share: number): number => (share < 1 ? 1 - Math.sqrt(1 - share) : share);
 
 // The earliest t at which f(t) is down to `pct`; 1 or more when that is not before harvest.
 function timeDownTo(x: BatchInputs, pct: number): number {
   const loss = rest(x.survivalPct);
-  const steady = (100 - pct) / loss;
+  const steady = timeOfDeaths((100 - pct) / loss);
   if (!x.massDeath || steady <= x.massDeathAt) return steady;
   if (herdPct(x, x.massDeathAt) <= pct) return x.massDeathAt;
-  return (100 - pct / x.massDeathSurvival) / loss;
+  return timeOfDeaths((100 - pct / x.massDeathSurvival) / loss);
 }
 
 // What the trace shows besides the outcome.
@@ -398,7 +405,7 @@ export function trace(s: Scenario, x: BatchInputs): TraceStep[] {
       'Số cua còn sống lúc bán thanh lý',
       o.alive,
       'con',
-      `${herd} × (100% − ${lost} × ${daysText(o.daysUsed)} / ${daysText(days)})${left}`,
+      `${herd} × (100% − ${lost} × ${pctText(diedBy(o.daysUsed / days) * 100)})${left}`,
     );
   } else if (o.depleted) {
     add('nuoi', 'Ngày cua chết hết', o.daysUsed, 'ngày', `${daysText(days)} × ${pctText(d.voteAt * 100)}`);

@@ -30,7 +30,7 @@ test('the slider goes back to stocking day and crabs only ever leave', async ({ 
   await expect(page.getByText(/^Thả 100 con, trả .* tiền cua\./)).toBeVisible();
   expect(await counts(page)).toEqual([100, 0, 0, 0]);
   let gone = 0;
-  for (const day of ['5', '12', '20', '30', '40', '55']) {
+  for (const day of ['5', '12', '20', '30', '40', '55', '74']) {
     await slider(page).fill(day);
     const [, , sold, dead] = await counts(page);
     expect(sold + dead).toBeGreaterThanOrEqual(gone);
@@ -60,11 +60,11 @@ test('a reader who asked for less motion sees whole days', async ({ page }) => {
   await page.getByRole('button', { name: 'Dừng', exact: true }).click();
 });
 
-test('each party has its own line, and the farmer page offers a remedy', async ({ page }) => {
+test('each party has its own line, and the farmer page says what a larger first payment does', async ({ page }) => {
   await openDays(page);
   await choose(page, 'Tiền của', 'Người nuôi');
-  await expect(headline(page)).toHaveText(/người nuôi hết tiền mặt trước khi nhận đợt 2$|^Người nuôi đủ tiền mặt/);
-  await expect(page.getByText(/Nếu CrabShare chuyển 80% ngay ở đợt 1 thay vì 50%/)).toBeVisible();
+  await expect(headline(page)).toHaveText(/người nuôi hết tiền mặt trước ngày quyết toán$|^Người nuôi đủ tiền mặt/);
+  await expect(page.getByText(/Chuyển 80% ngay ở đợt 1 thay vì 50% thì tính cả vụ vẫn còn/)).toBeVisible();
   await choose(page, 'Tiền của', 'Nhà đầu tư');
   await expect(headline(page)).toHaveText(/^Vốn của nhà đầu tư nằm trong lô khoảng \d+ ngày$/);
 });
@@ -77,6 +77,18 @@ test('another batch can be chosen by name or on the chart', async ({ page }) => 
   await expect(story).not.toHaveText(middle);
   await choose(page, 'Lô đang xem', 'Tốt nhất');
   await expect(page.getByRole('radio', { name: 'Tốt nhất' })).toBeChecked();
+
+  // Dragging through the days keeps the batch; the arrow keys go to the one next to it.
+  const chart = page.getByRole('group', { name: /theo từng ngày/ });
+  const box = (await chart.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.7, box.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByRole('radio', { name: 'Tốt nhất' })).toBeChecked();
+  await chart.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('radio', { name: 'Tốt nhất' })).not.toBeChecked();
 });
 
 for (const width of [375, 768, 1366, 1920]) {

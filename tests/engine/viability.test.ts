@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
 import check from '../../fixtures/python-check.json';
-import { defaultScenario } from '../../src/engine/defaults';
 import { makeQuantile, normalQuantile } from '../../src/engine/dist';
 import { BLOCK, FLAG, PARTIES, runBlock, type Party } from '../../src/engine/simulate';
 import { summarize, type PartySummary } from '../../src/engine/stats';
@@ -31,9 +30,10 @@ import {
   type NeedKey,
   type Verdict,
 } from '../../src/engine/viability';
+import { sampleScenario } from './sample';
 
-const meat = defaultScenario('meat');
-const roe = defaultScenario('roe');
+const meat = sampleScenario('meat');
+const roe = sampleScenario('roe');
 const fixed = (value: number) => ({ low: value, mode: value, high: value });
 const inputsOf = (s: Scenario, inputs: Partial<Scenario['inputs']>): Scenario => ({ ...s, inputs: { ...s.inputs, ...inputs } });
 const rulesOf = (s: Scenario, rules: Partial<Rules>): Scenario => ({ ...s, rules: { ...s.rules, ...rules } });
@@ -154,7 +154,7 @@ describe('trying other rules', () => {
     const changed = withRules(meat, 1_000, 25)!;
     expect(changed).toEqual(rulesOf(meat, { utilPerCrabDay: 1_000 - 354.375, baseSharePct: 25 }));
     expect(allowancePerCrabDay(changed)).toBe(1_000);
-    expect(meat).toEqual(defaultScenario('meat'));
+    expect(meat).toEqual(sampleScenario('meat'));
   });
 
   test('an allowance below the feed norm alone is not possible', () => {

@@ -12,14 +12,14 @@ import {
   type SweepKey,
 } from '../../src/engine/analysis';
 import { evaluate } from '../../src/engine/batch';
-import { defaultScenario } from '../../src/engine/defaults';
 import { DRAW, modeInputs } from '../../src/engine/draws';
 import { BLOCK, FLAG, PARTIES, runBlock, type BlockResult } from '../../src/engine/simulate';
 import { quantileDots, spearman, summarize } from '../../src/engine/stats';
 import { UNCERTAIN_KEYS, type Range3, type Rules, type Scenario, type UncertainKey } from '../../src/engine/types';
+import { sampleScenario } from './sample';
 
-const meat = defaultScenario('meat');
-const roe = defaultScenario('roe');
+const meat = sampleScenario('meat');
+const roe = sampleScenario('roe');
 const withRules = (s: Scenario, rules: Partial<Rules>): Scenario => ({ ...s, rules: { ...s.rules, ...rules } });
 const withInputs = (s: Scenario, inputs: Partial<Record<UncertainKey, Range3>>): Scenario => ({
   ...s,
@@ -294,13 +294,13 @@ describe('breakEven', () => {
   });
 
   test('every survival rate from the answer up is enough, even when an earlier sale does better than a later one', () => {
-    // A vote before half of the season saves the second instalment, so 39% beats 41% here.
+    // A vote before half of the season saves the second instalment, so 59% beats 60% here.
     const s = withRules(withInputs(roe, { sellPrice: fixed(1_050_000) }), { liquidateAtPct: 70 });
-    expect(investorAt(s, { survivalPct: 39 }).investor).toBeGreaterThan(0);
-    expect(investorAt(s, { survivalPct: 41 }).investor).toBeLessThan(0);
+    expect(investorAt(s, { survivalPct: 59 }).investor).toBeGreaterThan(0);
+    expect(investorAt(s, { survivalPct: 60 }).investor).toBeLessThan(0);
 
     const from = breakEven(s).survivalPct!;
-    expect(from).toBeGreaterThan(41);
+    expect(from).toBeGreaterThan(60);
     for (let tenths = Math.round(from * 10); tenths <= 1000; tenths++) {
       expect(investorAt(s, { survivalPct: tenths / 10 }).investor).toBeGreaterThanOrEqual(0);
     }

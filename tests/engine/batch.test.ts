@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { emptyOutcome, evaluate, makeEvaluator, trace } from '../../src/engine/batch';
-import { defaultScenario, INPUT_META, PARAM_META, RULE_META } from '../../src/engine/defaults';
+import { INPUT_META, PARAM_META, RULE_META } from '../../src/engine/defaults';
 import { DRAW, drawBatch, makeSampler, modeInputs } from '../../src/engine/draws';
 import { Rng } from '../../src/engine/rng';
 import { roundHalfAway, settle } from '../../src/engine/settlement';
@@ -14,12 +14,13 @@ import {
   type UncertainKey,
 } from '../../src/engine/types';
 import { validateScenario } from '../../src/engine/validate';
+import { sampleScenario } from './sample';
 
 type ScenarioEdit = Partial<Omit<Scenario, 'rules'>> & { rules?: Partial<Rules> };
 
 // The hand cases below use 700 đ of feed and no labour or equipment cost, whatever the defaults are.
 const roe = (edit: ScenarioEdit = {}): Scenario => {
-  const defaults = defaultScenario('roe');
+  const defaults = sampleScenario('roe');
   const base: Scenario = {
     ...defaults,
     inputs: { ...defaults.inputs, feedActual: { low: 350, mode: 700, high: 1000 } },
@@ -59,7 +60,7 @@ Farming
   seedPayable          100 × 0.225 × 300,000 = 6,750,000, so savings 0 and overage 0
   alive                100 × 85%                                = 85
   w                    225 + 0.55 × 24                          = 238.2 g
-  crab-days            100 × 24 × (1 − 0.15 / 2)                = 2,220
+  crab-days            100 × 24 × (1 − 0.15 × 2/3), as ∫g = 2/3  = 2,160
 Selling
   g2                   85 × 10% = 8.5 → 9, good 85 − 9          = 76
   Q                    100 × 30% = 30, all delivered, good left = 46
@@ -82,9 +83,9 @@ Settlement
   topUp                8,808,000 − 8,808,000                    = 0
 Parties
   investor             2,633,282 − 526,656                      = 2,106,626
-  feed cost            700 × (2,220 + 7 × 47 + 14 × 8 = 2,661)  = 1,862,700
+  feed cost            700 × (2,160 + 7 × 47 + 14 × 8 = 2,601)  = 1,820,700
   utility cost         500 × (2,400 + 329 + 112 = 2,841)        = 1,420,500
-  farmer               2,058,000 + 526,656 − 1,862,700 − 1,420,500 = −698,544
+  farmer               2,058,000 + 526,656 − 1,820,700 − 1,420,500 = −656,544
   platform                                                      = 233,496
 */
 test('the typical roe batch matches the hand calculation', () => {
@@ -98,7 +99,7 @@ test('the typical roe batch matches the hand calculation', () => {
     topUp: 0,
     overage: 0,
     investor: 2_106_626,
-    farmer: -698_544,
+    farmer: -656_544,
     platform: 233_496,
     survivalPct: 85,
     remunerationPct: 20,
@@ -107,7 +108,7 @@ test('the typical roe batch matches the hand calculation', () => {
     liquidated: false,
     depleted: false,
     daysUsed: 24,
-    feedCost: 1_862_700,
+    feedCost: 1_820_700,
     utilCost: 1_420_500,
     extraCost: 0,
   });
@@ -129,7 +130,7 @@ test('the trace of the typical roe batch shows every hand-worked number', () => 
     ['nuoi', 'Số cua còn sống lúc thu hoạch', 85, 'con'],
     ['nuoi', 'Tỷ lệ sống', 85, '%'],
     ['nuoi', 'Khối lượng mỗi con lúc bán', expect.closeTo(238.2, 9), 'g'],
-    ['nuoi', 'Số ngày ăn của cả đàn trong vụ', expect.closeTo(2_220, 9), 'ngày'],
+    ['nuoi', 'Số ngày ăn của cả đàn trong vụ', expect.closeTo(2_160, 9), 'ngày'],
     ['ban', 'Cua loại 2', 9, 'con'],
     ['ban', 'Cua đạt chuẩn', 76, 'con'],
     ['ban', 'Số cua được đặt trước', 30, 'con'],
@@ -154,10 +155,10 @@ test('the trace of the typical roe batch shows every hand-worked number', () => 
     ['quyet-toan', 'Phần lời người nuôi được chia', 20, '%'],
     ['quyet-toan', 'Thù lao người nuôi, bỏ phần lẻ', 526_656, 'đ'],
     ['quyet-toan', 'Trả bù cho người nuôi', 0, 'đ'],
-    ['moi-ben', 'Thức ăn thực tế', 1_862_700, 'đ'],
+    ['moi-ben', 'Thức ăn thực tế', 1_820_700, 'đ'],
     ['moi-ben', 'Điện nước thực tế', 1_420_500, 'đ'],
     ['moi-ben', 'Nhà đầu tư', 2_106_626, 'đ'],
-    ['moi-ben', 'Người nuôi', -698_544, 'đ'],
+    ['moi-ben', 'Người nuôi', -656_544, 'đ'],
     ['moi-ben', 'CrabShare', 233_496, 'đ'],
   ]);
 });
@@ -167,7 +168,7 @@ test('the trace writes its formulas with the numbers put in, in Vietnamese forma
   expect(formula('Tiền mua cua dự toán')).toBe('100 con × 0,225 kg × 300.000 đ');
   expect(formula('Thức ăn dự toán, làm tròn tới 0,1 kg')).toBe('100 con × 225 g × 4,5% × 27,5 ngày');
   expect(formula('Tiền bán xả cua loại 2')).toBe('1 con × 0,2382 kg × 382.500 đ');
-  expect(formula('Người nuôi')).toBe('2.058.000 đ + 0 đ + 526.656 đ − 0 đ − 1.862.700 đ − 1.420.500 đ − 0 đ');
+  expect(formula('Người nuôi')).toBe('2.058.000 đ + 0 đ + 526.656 đ − 0 đ − 1.820.700 đ − 1.420.500 đ − 0 đ');
 });
 
 test('the budget weight follows the bracket of the typical start weight', () => {
@@ -202,7 +203,7 @@ test('the survival rate is cut, not rounded, to two decimals', () => {
 // seedPayable 100 × 0.230 × 300,000 = 6,900,000, overage 150,000. w = 243.2 g.
 // Revenue 4,377,600 + 5,690,880 + 992,256 + 766,080 + 93,024 = 11,919,840; fee 238,396.8 → 238,397.
 // Pool 11,919,840 − 238,397 − 8,808,000 = 2,873,443; remuneration 574,688.6 → 574,688.
-// Farmer 2,058,000 + 574,688 − 150,000 − 1,862,700 − 1,420,500 = −800,512.
+// Farmer 2,058,000 + 574,688 − 150,000 − 1,820,700 − 1,420,500 = −758,512.
 test('start weight 230 g over a 225 g budget: overage hits the farmer, not the investor', () => {
   expect(run({ startWeightG: 230 })).toMatchObject({
     capital: 8_808_000,
@@ -213,14 +214,14 @@ test('start weight 230 g over a 225 g budget: overage hits the farmer, not the i
     fee: 238_397,
     remuneration: 574_688,
     investor: 2_298_755,
-    farmer: -800_512,
+    farmer: -758_512,
   });
 });
 
 // seedPayable 6,300,000, savings 450,000. w = 223.2 g.
 // Revenue 4,017,600 + 5,222,880 + 910,656 + 703,080 + 85,374 = 10,939,590; fee 218,791.8 → 218,792.
 // Pool 10,939,590 − 218,792 − 8,358,000 = 2,362,798; remuneration 472,559.6 → 472,559.
-// Farmer 2,058,000 + 472,559 − 1,862,700 − 1,420,500 = −752,641.
+// Farmer 2,058,000 + 472,559 − 1,820,700 − 1,420,500 = −710,641.
 test('start weight 210 g: savings lower the deductible cost', () => {
   expect(run({ startWeightG: 210 })).toMatchObject({
     capital: 8_808_000,
@@ -232,24 +233,24 @@ test('start weight 210 g: savings lower the deductible cost', () => {
     remuneration: 472_559,
     topUp: 0,
     investor: 1_890_239,
-    farmer: -752_641,
+    farmer: -710_641,
   });
 });
 
 // Deposit 20% × 30 × 0.2382 × 600,000 = 857,520. All 76 good crabs go to stock:
 // window 76 × 85% = 64.6 → 65 and 8; surplus 11 and 1.
 // Revenue 9,289,800 + 971,856 + 1,179,090 + 91,112 + 857,520 = 12,389,378; fee 247,787.56 → 247,788.
-// Pool 3,333,590; remuneration 666,718. Feed 700 × (2,220 + 511 + 168) = 2,029,300;
-// utilities 500 × (2,400 + 511 + 168) = 1,539,500. Farmer 2,058,000 + 666,718 − 3,568,800 = −844,082.
+// Pool 3,333,590; remuneration 666,718. Feed 700 × (2,160 + 511 + 168) = 1,987,300;
+// utilities 500 × (2,400 + 511 + 168) = 1,539,500. Farmer 2,058,000 + 666,718 − 3,526,800 = −802,082.
 test('buyer default: deposit is revenue, crabs return to stock', () => {
   expect(run({ buyerDefaults: true })).toMatchObject({
     revenue: 12_389_378,
     fee: 247_788,
     remuneration: 666_718,
     investor: 2_666_872,
-    feedCost: 2_029_300,
+    feedCost: 1_987_300,
     utilCost: 1_539_500,
-    farmer: -844_082,
+    farmer: -802_082,
     shortageCrabs: 0,
   });
 });
@@ -260,8 +261,8 @@ test('the forfeited deposit uses the planned weight, not the weight reached', ()
 });
 
 // All 20 alive are good: revenue 20 × 0.2382 × 600,000 = 2,858,400, fee 57,168,
-// pool 2,858,400 − 57,168 − 8,808,000 = −6,006,768. Crab-days 2,400 × (1 − 0.8 / 2) = 1,440.
-// Farmer 2,058,000 − 1,008,000 − 1,200,000 = −150,000.
+// pool 2,858,400 − 57,168 − 8,808,000 = −6,006,768. Crab-days 2,400 × (1 − 0.8 × 2/3) = 1,120.
+// Farmer 2,058,000 − 784,000 − 1,200,000 = 74,000.
 test('shortage: 20 alive with 30 pre-ordered records the missing crabs', () => {
   expect(run({ survivalPct: 20, grade2Pct: 0 })).toMatchObject({
     alive: 20,
@@ -271,47 +272,48 @@ test('shortage: 20 alive with 30 pre-ordered records the missing crabs', () => {
     remunerationPct: 0,
     remuneration: 0,
     investor: -6_006_768,
-    farmer: -150_000,
+    farmer: 74_000,
   });
   // Grade 2 crabs do not fill a pre-order: 2 of the 20 are grade 2, so 18 are delivered.
   expect(run({ survivalPct: 20 }).shortageCrabs).toBe(12);
 });
 
 /*
-Event at 0.4 leaves 50%: f(0.4) = 0.94 × 0.5 = 0.47 ≤ 0.5, so t_c = 0.4, day 9.6 → 10, dL = 13 of 24.
-  alive       (1 − 0.15 × 13/24) × 0.5 = 45.9375% → 46
+Deaths so far are g(t) = 1 − (1 − t)². Event at 0.4 leaves 50%: f(0.4) = (1 − 0.15 × 0.64) × 0.5 = 0.452 ≤ 0.5,
+so t_c = 0.4, day 9.6 → 10, dL = 13 of 24.
+  alive       (1 − 0.15 × (1 − (11/24)²)) × 0.5 = 44.076% → 44
   w           225 + 0.55 × 13 = 232.15 g
   price       (300,000 + 300,000 × 13/24) × 75% = 346,875
-  revenue     46 × 0.23215 × 346,875 = 3,704,243.4375 → 3,704,243;  fee 74,084.86 → 74,085
+  revenue     44 × 0.23215 × 346,875 = 3,543,189.375 → 3,543,189;  fee 70,863.78 → 70,864
   disbursed   6,750,000 + 1,029,000 = 7,779,000   (t_c < 0.5 although 13/24 > 0.5)
-  crab-days   100 × (9.312 + 0.5 × (12.471875 − 9.312)) = 1,089.19375 with ∫ = d − 0.003125 d²
-  feed        700 × 1,089.19375 = 762,435.625 → 762,436;  utilities 500 × 1,300 = 650,000
-  deductible  6,750,000 + 762,436 + 650,000 = 8,162,436, above disbursed and below 8,808,000
-  pool        3,704,243 − 74,085 − 8,162,436 = −4,532,278;  topUp 8,162,436 − 7,779,000 = 383,436
-  farmer      1,029,000 + 383,436 − 762,436 − 650,000 = 0
+  crab-days   100 × (9.1008 + 0.5 × (12.134462 − 9.1008)) = 1,061.763 with ∫ = d − 0.15 (d²/24 − d³/1,728)
+  feed        700 × 1,061.763 = 743,234.16 → 743,234;  utilities 500 × 1,300 = 650,000
+  deductible  6,750,000 + 743,234 + 650,000 = 8,143,234, above disbursed and below 8,808,000
+  pool        3,543,189 − 70,864 − 8,143,234 = −4,670,909;  topUp 8,143,234 − 7,779,000 = 364,234
+  farmer      1,029,000 + 364,234 − 743,234 − 650,000 = 0
 */
 test('liquidation at 50 after an event at 0.4: day, price, second instalment withheld', () => {
   const edit: ScenarioEdit = { rules: { liquidateAtPct: 50 } };
   expect(run(event(0.4, 0.5), edit)).toEqual<BatchOutcome>({
     capital: 8_808_000,
-    revenue: 3_704_243,
-    fee: 74_085,
-    deductible: 8_162_436,
+    revenue: 3_543_189,
+    fee: 70_864,
+    deductible: 8_143_234,
     disbursed: 7_779_000,
     remuneration: 0,
-    topUp: 383_436,
+    topUp: 364_234,
     overage: 0,
-    investor: -4_532_278,
+    investor: -4_670_909,
     farmer: 0,
-    platform: 74_085,
-    survivalPct: 46,
+    platform: 70_864,
+    survivalPct: 44,
     remunerationPct: 0,
-    alive: 46,
+    alive: 44,
     shortageCrabs: 30,
     liquidated: true,
     depleted: false,
     daysUsed: 13,
-    feedCost: 762_436,
+    feedCost: 743_234,
     utilCost: 650_000,
     extraCost: 0,
   });
@@ -321,16 +323,16 @@ test('liquidation at 50 after an event at 0.4: day, price, second instalment wit
 });
 
 /*
-40% survive, sold when 70% are left: 100 − 60t = 70 at t_c = 0.5, day 12, dL = 15 of 24. The event at
-0.6 comes after the vote and before the sale.
-  alive       (100 − 60 × 0.625) × 0.5 = 31.25 → 31   (62.5 → 63 without the event)
-  price       (300,000 + 300,001 × 0.625) × 75% = 365,625.46875 → 365,625
-  revenue     31 × 0.23325 × 365,625 = 2,643,742.97 → 2,643,743   (2,643,746 if the price kept its decimals)
+40% survive, sold when 70% are left: 60% × g = 30% at t_c = 1 − √0.5 = 0.293, day 7.03 → 8, dL = 11 of 24.
+The event at 0.4 comes after the vote and before the sale.
+  alive       (100 − 60 × (1 − (13/24)²)) × 0.5 = 28.80 → 29   (57.60 → 58 without the event)
+  price       (300,000 + 300,001 × 11/24) × 75% = 328,125.34 → 328,125
+  revenue     29 × 0.23105 × 328,125 = 2,198,585.16 → 2,198,585   (2,198,587 if the price kept its decimals)
 */
 test('an event between the vote and the sale still kills crabs, and the liquidation price is rounded', () => {
   expect(
-    run({ survivalPct: 40, sellPrice: 600_001, ...event(0.6, 0.5) }, { rules: { liquidateAtPct: 70 } }),
-  ).toMatchObject({ liquidated: true, alive: 31, daysUsed: 15, revenue: 2_643_743 });
+    run({ survivalPct: 40, sellPrice: 600_001, ...event(0.4, 0.5) }, { rules: { liquidateAtPct: 70 } }),
+  ).toMatchObject({ liquidated: true, alive: 29, daysUsed: 11, revenue: 2_198_585 });
 });
 
 test('labour and equipment are rounded one by one', () => {
@@ -362,9 +364,9 @@ test('a reused outcome keeps nothing from the batch before', () => {
 
 test('liquidation too close to harvest is ignored', () => {
   const edit: ScenarioEdit = { rules: { liquidateAtPct: 50 } };
-  // t_c = 50/55, day 21.8 → 22, + 3 = 25 of 24.
-  expect(run({ survivalPct: 45 }, edit)).toEqual(run({ survivalPct: 45 }));
-  // Day 20.64 → 21, + 3 = 24 of 24 is still too late; day 19.92 → 20, + 3 = 23 is not.
+  // t_c = 1 − √(1 − 50/51) = 0.86, day 20.64 → 21, + 3 = 24 of 24.
+  expect(run({ survivalPct: 49 }, edit)).toEqual(run({ survivalPct: 49 }));
+  // The same day for an event at 0.86; one at 0.83 is day 19.92 → 20, + 3 = 23, in time.
   expect(run(event(0.86, 0.5), edit)).toMatchObject({ liquidated: false, daysUsed: 24 });
   expect(run(event(0.83, 0.5), edit)).toMatchObject({ liquidated: true, daysUsed: 23 });
   // The herd reaches the mark only at harvest: t_c must be below 1.
@@ -372,74 +374,74 @@ test('liquidation too close to harvest is ignored', () => {
 });
 
 test('a trigger that falls exactly on a day is not pushed to the next day', () => {
-  // 30 / 50 of 25 days is day 15; in floating point (1 − 0.7) / (1 − 0.5) × 25 is above 15.
-  expect(run({ survivalPct: 50, days: 25 }, { rules: { liquidateAtPct: 70 } }).daysUsed).toBe(18);
+  // 1 − √(1 − 50/78.125) = 0.4 of 25 days is day 10.
+  expect(run({ survivalPct: 21.875, days: 25 }, { rules: { liquidateAtPct: 50 } }).daysUsed).toBe(13);
   // 0.28 × 25 = 7.000000000000001 in floating point.
   expect(run({ ...event(0.28, 0.4), days: 25 }, { rules: { liquidateAtPct: 70 } }).daysUsed).toBe(10);
 });
 
 /*
-Survival 50, liquidate at 70: t_c = 30/50 = 0.6, day 14.4 → 15, dL = 18, so the second instalment was paid.
-  alive       100 × (1 − 0.5 × 0.75) = 62.5 → 63, below a 65% mark that the herd still met at t_c (70%)
-  price       (300,000 + 300,000 × 18/24) × 75% = 393,750;  w = 234.9 g
-  revenue     63 × 0.2349 × 393,750 = 5,826,988.125 → 5,826,988;  fee 116,539.76 → 116,540
-  feed        700 × 100 × (18 − 0.5 × 18² / 48) = 700 × 1,462.5 = 1,023,750;  utilities 500 × 1,800 = 900,000
-  labour      100 × 1,800 = 180,000;  equipment 50 × 1,800 = 90,000
-  deductible  max(8,808,000, 8,673,750) = 8,808,000;  pool −3,097,552
-  farmer      2,058,000 − 1,023,750 − 900,000 − 270,000 = −135,750
+Survival 37.5, liquidate at 50: t_c = 1 − √(1 − 50/62.5) = 0.553, day 13.3 → 14, dL = 17, so the second instalment was paid.
+  alive       100 × (1 − 0.625 × (1 − (7/24)²)) = 42.82 → 43, below a 45% mark that the herd still met at t_c (50%)
+  price       (300,000 + 300,000 × 17/24) × 75% = 384,375;  w = 234.35 g
+  revenue     43 × 0.23435 × 384,375 = 3,873,366.09 → 3,873,366;  fee 77,467
+  feed        700 × 100 × (17 − 0.625 × (17²/24 − 17³/1,728)) = 787,565.83 → 787,566;  utilities 500 × 1,700 = 850,000
+  labour      100 × 1,700 = 170,000;  equipment 50 × 1,700 = 85,000
+  deductible  max(8,808,000, 8,387,566) = 8,808,000;  pool −5,012,101
+  farmer      2,058,000 − 787,566 − 850,000 − 255,000 = 165,434
 */
 test('liquidated costs, labour and survival tier run to the sale day dL; the second instalment is decided at t_c', () => {
   const edit: ScenarioEdit = {
     labourPerCrabDay: 100,
     equipmentPerCrabDay: 50,
-    rules: { liquidateAtPct: 70, lowTierPct: 65 },
+    rules: { liquidateAtPct: 50, lowTierPct: 45 },
   };
-  expect(run({ survivalPct: 50 }, edit)).toMatchObject({
+  expect(run({ survivalPct: 37.5 }, edit)).toMatchObject({
     liquidated: true,
-    daysUsed: 18,
-    alive: 63,
-    survivalPct: 63,
+    daysUsed: 17,
+    alive: 43,
+    survivalPct: 43,
     remunerationPct: 0,
-    revenue: 5_826_988,
-    fee: 116_540,
+    revenue: 3_873_366,
+    fee: 77_467,
     disbursed: 8_808_000,
     deductible: 8_808_000,
-    investor: -3_097_552,
-    feedCost: 1_023_750,
-    utilCost: 900_000,
-    extraCost: 270_000,
-    farmer: -135_750,
+    investor: -5_012_101,
+    feedCost: 787_566,
+    utilCost: 850_000,
+    extraCost: 255_000,
+    farmer: 165_434,
   });
 });
 
-// Event at 0.25 leaves 80%: 0.9 × 0.8 = 72% is still above 70. The herd then falls to 70% when
-// 0.8 × (1 − 0.4t) = 0.7, t = 0.3125, day 7.5 → 8, sale on day 11. Alive 0.8 × (1 − 0.4 × 11/24) = 65.33%.
+// Event at 0.1 leaves 80%: (1 − 0.4 × 0.19) × 0.8 = 73.9% is still above 70. The herd then falls to 70% when
+// 0.4 g = 0.125, t = 1 − √0.6875 = 0.171, day 4.1 → 5, sale on day 8. Alive (1 − 0.4 × (1 − (2/3)²)) × 0.8 = 62.2%.
 test('a herd that stays above the mark at the event can reach it later', () => {
-  expect(run({ ...event(0.25, 0.8), survivalPct: 60 }, { rules: { liquidateAtPct: 70 } })).toMatchObject({
+  expect(run({ ...event(0.1, 0.8), survivalPct: 60 }, { rules: { liquidateAtPct: 70 } })).toMatchObject({
     liquidated: true,
-    daysUsed: 11,
-    alive: 65,
+    daysUsed: 8,
+    alive: 62,
   });
 });
 
-// The liquidation above, with crabs bought heavier than planned. Feed and utilities stay 1,412,436.
+// The liquidation above, with crabs bought heavier than planned. Feed and utilities stay 1,393,234.
 test('an early stop deducts what was really paid for crabs, up to the capital', () => {
   const edit: ScenarioEdit = { rules: { liquidateAtPct: 50 } };
-  // 230 g: 6,900,000 + 1,412,436 = 8,312,436. Farmer 1,029,000 + 533,436 − 150,000 − 1,412,436 = 0.
+  // 230 g: 6,900,000 + 1,393,234 = 8,293,234. Farmer 1,029,000 + 514,234 − 150,000 − 1,393,234 = 0.
   expect(run({ ...event(0.4, 0.5), startWeightG: 230 }, edit)).toMatchObject({
     disbursed: 7_779_000,
-    deductible: 8_312_436,
-    topUp: 533_436,
+    deductible: 8_293_234,
+    topUp: 514_234,
     overage: 150_000,
     farmer: 0,
   });
-  // 250 g: 7,500,000 + 1,412,436 passes the capital. Farmer 2 × 1,029,000 − 750,000 − 1,412,436 = −104,436.
+  // 250 g: 7,500,000 + 1,393,234 passes the capital. Farmer 2 × 1,029,000 − 750,000 − 1,393,234 = −85,234.
   expect(run({ ...event(0.4, 0.5), startWeightG: 250 }, edit)).toMatchObject({
     disbursed: 7_779_000,
     deductible: 8_808_000,
     topUp: 1_029_000,
     overage: 750_000,
-    farmer: -104_436,
+    farmer: -85_234,
   });
 });
 
@@ -455,7 +457,7 @@ test('the surplus discount applies to the rounded grade price', () => {
 });
 
 describe('liquidation with nobody left alive counts as all dead', () => {
-  // Event at 0.2 leaves 1%: 10 × 0.97 × 1% < 0.5 at once, so farming stops on day 4.8.
+  // Event at 0.2 leaves 1%: 10 × 0.946 × 1% < 0.5 at once, so farming stops on day 4.8.
   test('the event kills everybody', () => {
     expect(run(event(0.2, 0.01), { crabs: 10, rules: { liquidateAtPct: 50 } })).toMatchObject({
       liquidated: false,
@@ -469,24 +471,24 @@ describe('liquidation with nobody left alive counts as all dead', () => {
   });
 
   /*
-  One crab, survival 0, 10 days, liquidate at 70: the vote opens at 0.3 (day 3) and the sale would be on day 6,
-  where 1 × 0.4 rounds to 0. The last crab died at f(t) = 0.5, t = 0.5, so the second instalment was paid.
+  One crab, survival 0, 10 days, liquidate at 70: the vote opens at 1 − √0.7 = 0.163 (day 2) and the sale would be on
+  day 5, where 1 × 0.25 rounds to 0. The last crab died at f(t) = 0.5, t = 1 − √0.5 = 0.293, before the second instalment.
     seedBudget 67,500; feedKg 0.137 → 1.0 → 35,000; utilities 350 × 17 = 5,950; capital 108,450; instalments 20,475 twice
-    feed 700 × 10 × (0.5 − 0.125) = 2,625; utilities 500 × 5 = 2,500; deductible = disbursed = 108,450
-    farmer 40,950 − 2,625 − 2,500 = 35,825
+    feed 700 × 10 × (1 − √0.5³) / 3 = 1,508.4 → 1,508; utilities 500 × 2.929 = 1,464.5 → 1,464
+    deductible = disbursed = 67,500 + 20,475 = 87,975; farmer 20,475 − 1,508 − 1,464 = 17,503
   */
   test('the stop time moves from the vote to the death of the last crab', () => {
     expect(run({ survivalPct: 0, days: 10 }, { crabs: 1, rules: { liquidateAtPct: 70 } })).toMatchObject({
       capital: 108_450,
       liquidated: false,
       depleted: true,
-      daysUsed: 5,
-      disbursed: 108_450,
-      deductible: 108_450,
-      feedCost: 2_625,
-      utilCost: 2_500,
-      investor: -108_450,
-      farmer: 35_825,
+      daysUsed: expect.closeTo(2.928932, 6),
+      disbursed: 87_975,
+      deductible: 87_975,
+      feedCost: 1_508,
+      utilCost: 1_464,
+      investor: -87_975,
+      farmer: 17_503,
     });
   });
 });
@@ -499,7 +501,7 @@ test('shortage is the whole pre-order in liquidation and all-dead batches, 0 whe
     expect(run({ survivalPct: 0, buyerDefaults })).toMatchObject({ depleted: true, shortageCrabs: 30 });
   }
   // A refunded deposit is not revenue.
-  expect(run({ ...event(0.4, 0.5), buyerDefaults: true }, edit).revenue).toBe(3_704_243);
+  expect(run({ ...event(0.4, 0.5), buyerDefaults: true }, edit).revenue).toBe(3_543_189);
   expect(run({ survivalPct: 20, buyerDefaults: true }).shortageCrabs).toBe(0);
 });
 
@@ -570,8 +572,8 @@ test('crab money rounds halves up for decimal weights, checked with whole-number
   );
 });
 
-// Event at 0.3 leaves nobody: day 7.2. Crab-days 100 × (7.2 − 0.003125 × 7.2²) = 703.8.
-// Feed 492,660, utilities 360,000, below the 1,029,000 received, so the cost is what was disbursed.
+// Event at 0.3 leaves nobody: day 7.2. Crab-days 100 × (7.2 − 0.15 × (7.2²/24 − 7.2³/1,728)) = 690.84.
+// Feed 483,588, utilities 360,000, below the 1,029,000 received, so the cost is what was disbursed.
 test('all dead: no crab revenue, unspent second instalment returns to the investor', () => {
   const o = run(event(0.3, 0));
   expect(o).toMatchObject({
@@ -585,10 +587,10 @@ test('all dead: no crab revenue, unspent second instalment returns to the invest
     deductible: 7_779_000,
     remuneration: 0,
     topUp: 0,
-    feedCost: 492_660,
+    feedCost: 483_588,
     utilCost: 360_000,
     investor: -7_779_000,
-    farmer: 176_340,
+    farmer: 185_412,
     platform: 0,
     shortageCrabs: 30,
     daysUsed: expect.closeTo(7.2, 9),
@@ -721,7 +723,7 @@ const randomBatches = function* (s: Scenario, seed: number, n: number) {
 
 test('evaluate agrees with settle() on pool, remuneration and distributable for 2,000 random batches', () => {
   const scenarios = [
-    defaultScenario('meat'),
+    sampleScenario('meat'),
     roe({ massDeathPct: 40, rules: { liquidateAtPct: 50 } }),
     roe({ crabs: 37, rules: { platformFeePct: 2.35, baseSharePct: 17.5, midTierFactorPct: 33.3 } }),
     roe({ massDeathPct: 100, massDeathMaxSurvivalPct: 100, rules: { liquidateAtPct: 70, lowTierPct: 0 } }),

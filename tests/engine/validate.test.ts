@@ -15,12 +15,12 @@ test('the default scenarios have no issues and match spec 3.1 and 3.2', () => {
   expect(validateScenario(defaultScenario('roe'))).toEqual([]);
 
   const triples = (product: 'meat' | 'roe') => UNCERTAIN_KEYS.map((key) => Object.values(defaultScenario(product).inputs[key]));
-  const shared = [[200, 225, 250], [0.5, 0.55, 0.6], [40, 350, 1000], [350, 500, 1000], [0, 10, 30], [60, 85, 100], [10, 25, 50]];
+  const shared = [[150, 200, 250], [0.38, 0.53, 0.61], [30, 250, 1000], [350, 500, 1000], [0, 10, 30], [60, 85, 100], [10, 25, 50]];
   expect(triples('meat')).toEqual([
-    [55, 85, 96], [130_000, 180_000, 230_000], [230_000, 330_000, 500_000], [20, 25, 45], ...shared,
+    [54, 84, 100], [120_000, 150_000, 150_000], [160_000, 270_000, 550_000], [7, 30, 60], ...shared,
   ]);
   expect(triples('roe')).toEqual([
-    [55, 85, 96], [250_000, 300_000, 350_000], [350_000, 600_000, 850_000], [15, 24, 33], ...shared,
+    [54, 84, 100], [180_000, 210_000, 250_000], [280_000, 550_000, 900_000], [10, 20, 35], ...shared,
   ]);
   expect(DEFAULT_RULES).toEqual({
     platformFeePct: 2, baseSharePct: 20, survivalThresholdPct: 85, lowTierPct: 70, midTierFactorPct: 50,
@@ -28,7 +28,7 @@ test('the default scenarios have no issues and match spec 3.1 and 3.2', () => {
   });
   expect(defaultScenario('roe')).toMatchObject({
     product: 'roe', crabs: 100, preorderPct: 30, massDeathPct: 5, massDeathMaxSurvivalPct: 50, buyerDefaultPct: 5,
-    corrBuySell: 0.6, corrMarketDiscount: -0.5, labourPerCrabDay: 330, equipmentPerCrabDay: 200, platformCostPerBatch: null,
+    corrBuySell: 0.6, corrMarketDiscount: -0.5, labourPerCrabDay: 400, equipmentPerCrabDay: 320, platformCostPerBatch: null,
     shape: 'pert',
   });
 });
@@ -37,7 +37,7 @@ test('editing one default scenario does not change the next one', () => {
   const s = defaultScenario('roe');
   s.inputs.sellPrice.low = 1;
   s.rules.platformFeePct = 9;
-  expect(defaultScenario('roe').inputs.sellPrice.low).toBe(350_000);
+  expect(defaultScenario('roe').inputs.sellPrice.low).toBe(280_000);
   expect(defaultScenario('roe').rules.platformFeePct).toBe(2);
 });
 
@@ -53,7 +53,7 @@ test('a value that is not a number is reported once, at its own field', () => {
 test('low above mode and mode above high are reported at the typical value', () => {
   const message = 'Mức thường gặp phải nằm giữa mức thấp và mức cao.';
   expect(issues((s) => (s.inputs.sellPrice.low = 700_000))).toEqual([{ path: 'inputs.sellPrice.mode', message }]);
-  expect(issues((s) => (s.inputs.days.high = 20))).toEqual([{ path: 'inputs.days.mode', message }]);
+  expect(issues((s) => (s.inputs.days.high = 19))).toEqual([{ path: 'inputs.days.mode', message }]);
   expect(issues((s) => (s.inputs.days = { low: 24, mode: 24, high: 24 }))).toEqual([]);
 });
 

@@ -1,3 +1,4 @@
+import { usedStudies, type Measure } from '../data/studies';
 import type { ProductId, Range3, Rules, Scenario, UncertainKey } from './types';
 
 export type Provenance = 'source' | 'partial' | 'assumption' | 'system';
@@ -32,19 +33,20 @@ export const DEFAULT_RULES: Rules = {
 
 const range = (low: number, mode: number, high: number): Range3 => ({ low, mode, high });
 
-// Spec 3.1. Returns fresh objects, so callers may edit them.
+// Spec 3.1. The levels follow from the stored prices and studies by the rules of docs/cach-chon-so.md, and
+// tests/engine/sources.test.ts holds them to that. Returns fresh objects, so callers may edit them.
 export function defaultScenario(product: ProductId): Scenario {
   const meat = product === 'meat';
   return {
     product,
     inputs: {
-      survivalPct: range(55, 85, 96),
-      buyPrice: meat ? range(130_000, 180_000, 230_000) : range(250_000, 300_000, 350_000),
-      sellPrice: meat ? range(230_000, 330_000, 500_000) : range(350_000, 600_000, 850_000),
-      days: meat ? range(20, 25, 45) : range(15, 24, 33),
-      startWeightG: range(200, 225, 250),
-      gainPerDayG: range(0.5, 0.55, 0.6),
-      feedActual: range(40, 350, 1_000),
+      survivalPct: range(54, 84, 100),
+      buyPrice: meat ? range(120_000, 150_000, 150_000) : range(180_000, 210_000, 250_000),
+      sellPrice: meat ? range(160_000, 270_000, 550_000) : range(280_000, 550_000, 900_000),
+      days: meat ? range(7, 30, 60) : range(10, 20, 35),
+      startWeightG: range(150, 200, 250),
+      gainPerDayG: range(0.38, 0.53, 0.61),
+      feedActual: range(30, 250, 1_000),
       utilActual: range(350, 500, 1_000),
       grade2Pct: range(0, 10, 30),
       sellThroughPct: range(60, 85, 100),
@@ -58,97 +60,34 @@ export function defaultScenario(product: ProductId): Scenario {
     buyerDefaultPct: 5,
     corrBuySell: 0.6,
     corrMarketDiscount: -0.5,
-    labourPerCrabDay: 330,
-    equipmentPerCrabDay: 200,
+    labourPerCrabDay: 400,
+    equipmentPerCrabDay: 320,
     platformCostPerBatch: null,
     shape: 'pert',
   };
 }
 
-// The numbered sources of docs/so-lieu-tham-khao.md.
-/** The latest price of roe crab the team found (source 3), far below the typical level it chose from a year of prices. */
-export const LATEST_ROE_PRICE = { day: '3/11/2026', range: range(350_000, 375_000, 400_000) };
+interface Source {
+  title: string;
+  url: string;
+}
 
-const SOURCES = {
-  1: {
-    title: 'Nguyễn Việt Bắc, Cao Bích Tuyền, Lê Hoàng Vũ (2024), Tạp chí Nông nghiệp và Phát triển 23(4)',
-    url: 'https://jad.hcmuaf.edu.vn/index.php/jad/article/view/1100',
-  },
-  2: {
-    title: 'Nông nghiệp và Môi trường, 15/9/2022',
-    url: 'https://nongnghiepmoitruong.vn/nuoi-cua-bien-trong-hop-nhua-moi-thang-thu-ve-hang-tram-trieu-dong-i332331.html',
-  },
-  3: {
-    title: 'Thương hiệu & Công luận, 3/11/2026',
-    url: 'https://thuonghieucongluan.com.vn/ca-mau-cua-gach-giam-con-350-000-400-000-dong-kg-a340439.html',
-  },
-  4: {
-    title: 'Dân trí, 19/10/2026',
-    url: 'https://dantri.com.vn/kinh-doanh/xuat-khau-tang-manh-cua-ca-mau-hon-1-trieu-dong-moi-kg-van-lo-thieu-dau-ra-20261018165126784.htm',
-  },
-  5: {
-    title: 'Thanh Niên, 31/12/2025',
-    url: 'https://thanhnien.vn/gia-cua-ca-mau-tang-manh-cao-nhat-850000-dong-moi-ky-truoc-tet-duong-lich-185251231150236295.htm',
-  },
-  6: {
-    title: 'VnExpress, 14/2/2026',
-    url: 'https://vnexpress.net/gia-thu-mua-cua-gach-ca-mau-len-1-1-trieu-dong-moi-kg-5040796.html',
-  },
-  7: {
-    title: 'Đại Đoàn Kết, 6/10/2026',
-    url: 'https://daidoanket.vn/gia-cua-mien-tay-on-dinh-nguoi-nuoi-phan-khoi.html',
-  },
-  8: {
-    title: 'Tuổi Trẻ, 13/7/2022',
-    url: 'https://tuoitre.vn/ong-giao-nuoi-cua-bien-trong-thung-nhua-20220713095128999.htm',
-  },
-  9: {
-    title: 'Dân Việt, 6/2/2025',
-    url: 'https://danviet.vn/con-cua-vat-nuoi-dac-san-to-bu-nong-dan-ca-mau-nuoi-thanh-cong-truoc-tet-sau-tet-tang-gia-tot-20250205100327661-d1209068.html',
-  },
-  10: {
-    title: 'Tép Bạc, 26/10/2022',
-    url: 'https://tepbac.com/tin-tuc/full/ha-noi-them-mo-hinh-thanh-cong-nuoi-cua-bien-trong-hop-nhua-34279.html',
-  },
-  11: {
-    title: 'Nông nghiệp và Môi trường, 29/8/2023',
-    url: 'https://nongnghiepmoitruong.vn/dua-cua-bien-nuoi-tren-rung-d360283.html',
-  },
-  12: {
-    title: 'Thanh Niên, 19/4/2024',
-    url: 'https://thanhnien.vn/ky-su-co-khi-nuoi-cua-bien-trong-hop-nhua-185240419092405393.htm',
-  },
-  13: {
-    title: 'Nông nghiệp và Môi trường, 15/6/2011',
-    url: 'https://nongnghiepmoitruong.vn/nuoi-vo-cua-gach-d79861.html',
-  },
-  14: {
-    title: 'Nông nghiệp và Môi trường, 16/7/2026',
-    url: 'https://nongnghiepmoitruong.vn/video/nuoi-cua-trong-hop-ung-dung-cong-nghe-tuan-hoan-khep-kin-tv821629.html',
-  },
-  15: {
-    title: 'Báo Hà Tĩnh, 20/3/2023',
-    url: 'https://baohatinh.vn/doc-dao-mo-hinh-nuoi-cua-trong-hop-nhua-dau-tien-o-ha-tinh-post245930.html',
-  },
-  16: {
-    title: 'Dân trí, 10/8/2023',
-    url: 'https://dantri.com.vn/lao-dong-viec-lam/dua-nuoc-bien-len-nui-nuoi-cua-doc-than-kiem-50-trieu-dongthang-20230809163930383.htm',
-  },
-  17: {
-    title: 'Nông nghiệp và Môi trường, 5/9/2024',
-    url: 'https://nongnghiepmoitruong.vn/nuoi-cua-bien-lot-trong-hop-nhua-bang-he-thong-tuan-hoan-nuoc-o-do-thi-d396801.html',
-  },
-} as const;
+// The articles with the lowest, the highest and the latest price. Every other price is in the table of the same page.
+const PRICE_ENDS = {
+  lowest: { title: 'An Giang, 11/2025: Tuổi Trẻ', url: 'https://tuoitre.vn/gia-cua-bien-tai-mien-tay-noi-tang-noi-giam-trong-dip-noel-20251121114454732.htm' },
+  latest: { title: 'An Giang, 12/2026: Báo An Giang', url: 'https://www.vietnam.vn/gia-cua-bien-tang-nguoi-nuoi-o-an-giang-them-ky-vong' },
+};
 
-type Fields = Omit<FieldMeta, 'key' | 'sources'> & { from?: (keyof typeof SOURCES)[] };
+// The studies, guides and farms that set a number, one link each.
+function studied(...measures: Measure[]): Source[] {
+  const pages = new Map(measures.flatMap(usedStudies).map(({ url, publisher, place, year }) => [url, { title: `${place}, ${year}: ${publisher}`, url }]));
+  return [...pages.values()];
+}
+
+type Fields = Omit<FieldMeta, 'key' | 'sources'> & { from?: Source[] };
 
 const withKeys = <K extends string>(fields: Record<K, Fields>) =>
-  Object.fromEntries(
-    Object.entries<Fields>(fields).map(([key, { from = [], ...field }]) => [
-      key,
-      { key, ...field, sources: from.map((n) => SOURCES[n]) },
-    ]),
-  ) as Record<K, FieldMeta>;
+  Object.fromEntries(Object.entries<Fields>(fields).map(([key, { from = [], ...field }]) => [key, { key, ...field, sources: from }])) as Record<K, FieldMeta>;
 
 const PERCENT = { unit: '%', min: 0, max: 100, step: 1 };
 const PRICE = { unit: 'đ/kg', min: 1_000, max: 5_000_000, step: 1_000 };
@@ -165,34 +104,35 @@ const SAME_FOR_BOTH = {
     step: 5,
     help: 'Mỗi con cua nặng bao nhiêu lúc mua về.',
     provenance: 'source',
-    note: 'Khuyến nông Cà Mau nêu cỡ 150–250 g. Mức thấp và mức thường gặp do nhóm chọn.',
-    from: [14],
+    note: 'Theo hai văn bản của tỉnh Cà Mau và Gia Lai, một mô hình khuyến nông và ba nơi nuôi hộp, nuôi thùng.',
+    from: studied('startWeight'),
   },
   gainPerDayG: {
     label: 'Tăng trọng mỗi ngày',
     unit: 'g/ngày',
     min: 0,
     max: 10,
-    step: 0.05,
+    step: 0.01,
     help: 'Mỗi con cua nặng thêm bao nhiêu sau một ngày nuôi.',
-    provenance: 'source',
-    note: 'Theo nghiên cứu nuôi cua gạch ở Cà Mau năm 2024.',
-    from: [1],
+    provenance: 'partial',
+    note: 'Chỉ có hai nghiên cứu ở Việt Nam đo số này: nuôi bể ở Cà Mau và nuôi hộp ở Kiên Giang.',
+    from: studied('gain'),
   },
   feedActual: {
     ...PER_CRAB_DAY,
     label: 'Tiền thức ăn thực tế',
     help: 'Người nuôi thật sự chi bao nhiêu tiền thức ăn cho một con mỗi ngày.',
     provenance: 'partial',
-    note: 'Mức thấp theo một trại ở Hà Tĩnh, bài báo không nói rõ số tiền này cho bao nhiêu con. Mức cao theo một trại ở Hà Nội. Mức thường gặp lấy định mức của CrabShare.',
-    from: [15, 10],
+    note: 'Chỉ hai trại nêu số này, chênh nhau gần 30 lần. Mức thường gặp suy ra từ khẩu phần 7,5% khối lượng cua mỗi ngày và giá cá tạp khoảng 16.750 đ/kg.',
+    from: studied('feedCost', 'ration', 'feedPrice'),
   },
   utilActual: {
     ...PER_CRAB_DAY,
     label: 'Tiền điện nước thực tế',
     help: 'Người nuôi thật sự chi bao nhiêu tiền điện nước cho một hộp mỗi ngày.',
     provenance: 'assumption',
-    note: 'Theo định mức CrabShare đang dùng và từng dùng, chưa có nguồn bên ngoài.',
+    note: 'Theo định mức CrabShare đang dùng và từng dùng. Chưa trại nào công bố hóa đơn. Công suất do một người thiết kế nêu suy ra khoảng 100–180 đ, chưa gồm làm mát, men vi sinh và vật liệu lọc.',
+    from: [{ title: 'Toàn quốc, 2021: VnExpress', url: 'https://vnexpress.net/nuoi-cua-bien-tren-can-cho-loi-nhuan-tang-hon-50-4354730.html' }],
   },
   grade2Pct: {
     ...PERCENT,
@@ -220,55 +160,77 @@ const SURVIVAL = {
   help: 'Thả 100 con thì còn bao nhiêu con sống tới lúc thu hoạch, khi không có chết hàng loạt.',
   provenance: 'source',
 } as const;
-const BUY = { ...PRICE, label: 'Giá mua cua', help: 'Giá mua cua về để nuôi.', provenance: 'partial' } as const;
+const BUY = { ...PRICE, label: 'Giá mua cua', help: 'Giá mua cua về để nuôi.' } as const;
 const SELL = {
   ...PRICE,
   label: 'Giá bán chào',
   help: 'Giá bán ghi lúc mở lô, giữ nguyên tới khi bán.',
   provenance: 'source',
 } as const;
-const STUDY_RANGE = 'Nghiên cứu ở Cà Mau năm 2024 đo được từ 54,3% đến 95,8%. Mức thường gặp do nhóm chọn.';
+const SIX_STUDIES = 'Sáu nghiên cứu và dự án ở Việt Nam ghi từ 54% đến 100%. Mức thường gặp là số đứng giữa.';
+const BY_QUARTER = 'từ tháng 1/2025 đến tháng 12/2026. Mức thường gặp là số đứng giữa của các quý. Xem từng giá ở bảng bên dưới.';
 
 export const INPUT_META: Record<ProductId, Record<UncertainKey, FieldMeta>> = {
   meat: withKeys<UncertainKey>({
-    survivalPct: { ...SURVIVAL, note: `${STUDY_RANGE} Số đo trên cua gạch, tạm dùng cho cua thịt.`, from: [1] },
+    survivalPct: { ...SURVIVAL, note: `${SIX_STUDIES} Phần lớn nuôi cua gạch, cua lột, tạm dùng cho cua thịt.`, from: studied('survival') },
     buyPrice: {
       ...BUY,
-      note: 'Mức thấp theo một trại ở Bến Tre năm 2022. Mức cao lấy bằng giá cua y. Mức thường gặp do nhóm chọn.',
-      from: [8, 3],
+      provenance: 'source',
+      note: 'Ba lần ghi nhận giá cua dạt, cua von, cua xô ở Cà Mau và An Giang năm 2025–2026. Chưa có giá mua dịp Tết.',
+      from: [
+        { title: 'Cà Mau, 5/2025: Tuổi Trẻ', url: 'https://tuoitre.vn/that-gia-cua-ca-mau-duoc-bay-ban-nhieu-noi-o-mien-tay-voi-gia-50-000-dong-3-con-20250527133127034.htm' },
+        { title: 'An Giang, 5/2026: Báo An Giang', url: 'https://baoangiang.com.vn/gia-cua-bien-tang-cao-tom-nuoi-giam-gia-trong-mua-vu-2026-a485198.html' },
+        { title: 'An Giang, 7/2026: Báo An Giang', url: 'https://www.vietnam.vn/bi-quyet-nuoi-cua-mau-len-gach-cua-nong-dan-vung-u-minh-thuong' },
+      ],
     },
     sellPrice: {
       ...SELL,
-      note: 'Báo đăng giá từ khoảng 230.000 đến 500.000 đ/kg. Mức thường gặp do nhóm chọn.',
-      from: [3, 4, 5, 6],
+      note: `23 lần ghi nhận theo nơi và tháng ở 5 tỉnh, ${BY_QUARTER}`,
+      from: [
+        PRICE_ENDS.lowest,
+        { title: 'Hà Tĩnh, 3/2025: Dân Việt', url: 'https://danviet.vn/cua-bien-trong-hop-nhua-ban-voi-gia-700000-dong-kg-ma-van-chay-hang-thu-ve-200-trieu-dong-thang-20250228220445334-d1213252.html' },
+        PRICE_ENDS.latest,
+      ],
     },
     days: {
       ...DAYS,
       help: 'Từ lúc thả cua tới lúc thu hoạch.',
       provenance: 'source',
-      note: 'Một trại kể nuôi khoảng 20 ngày, một trại khoảng 45 ngày (trại này nuôi cua lột, cua cốm). Mức thường gặp do nhóm chọn.',
-      from: [11, 12],
+      note: 'Năm nơi vỗ cua ốp, cua thịt kể từ 7 đến 60 ngày. Không tính trại nuôi cua lột và nuôi từ cua nhỏ.',
+      from: studied('daysMeat'),
     },
     ...SAME_FOR_BOTH,
   }),
   roe: withKeys<UncertainKey>({
-    survivalPct: { ...SURVIVAL, note: STUDY_RANGE, from: [1] },
+    survivalPct: { ...SURVIVAL, note: SIX_STUDIES, from: studied('survival') },
     buyPrice: {
       ...BUY,
-      note: 'Giá mua cua cái thiếu gạch. Mức thường gặp có nguồn, hai đầu do nhóm tự đặt.',
-      from: [9],
+      provenance: 'partial',
+      note: 'Chỉ có hai lần ghi nhận giá cua cái chưa đủ gạch, đều ở Cà Mau: tháng 1/2025 và tháng 11/2026.',
+      from: [
+        { title: 'Cà Mau, 1/2025: Báo Cà Mau', url: 'https://baocamau.vn/ung-dung-ky-thuat-tang-gia-tri-cua-nuoi-a36693.html' },
+        {
+          title: 'Cà Mau, 1/2025: Dân Việt',
+          url: 'https://danviet.vn/con-cua-vat-nuoi-dac-san-to-bu-nong-dan-ca-mau-nuoi-thanh-cong-truoc-tet-sau-tet-tang-gia-tot-20250205100327661-d1209068.html',
+        },
+        { title: 'Cà Mau, 11/2026: Dân trí', url: 'https://dantri.com.vn/doi-song/nguoi-ca-mau-chi-cach-chon-cua-bien-chac-thit-day-gach-20261129160152249.htm' },
+      ],
     },
     sellPrice: {
       ...SELL,
-      note: 'Báo đăng giá từ 350.000 đến 850.000 đ/kg trong một năm. Bài mới nhất, ngày 3/11/2026, chỉ ghi 350.000–400.000. Mức thường gặp do nhóm chọn.',
-      from: [3, 5, 7],
+      note: `23 lần ghi nhận theo nơi và tháng ở 6 tỉnh, ${BY_QUARTER}`,
+      from: [
+        PRICE_ENDS.lowest,
+        { title: 'Cà Mau, 2/2026: Người Lao Động', url: 'https://nld.com.vn/nld/cua-gach-ca-mau-co-gia-13-trieu-dong-kg-196260214111538583.htm' },
+        PRICE_ENDS.latest,
+      ],
     },
     days: {
       ...DAYS,
       help: 'Từ lúc thả cua tới lúc cua đầy gạch và thu hoạch.',
       provenance: 'source',
-      note: 'Theo nghiên cứu ở Cà Mau năm 2024 và một bài báo năm 2011. Mức thường gặp do nhóm chọn.',
-      from: [1, 13],
+      note: 'Hai sách và nghiên cứu, ba nơi nuôi ở Cà Mau, từ 10 đến 35 ngày.',
+      from: studied('daysRoe'),
     },
     ...SAME_FOR_BOTH,
   }),
@@ -403,8 +365,11 @@ export const PARAM_META: Record<
     label: 'Lô bị chết hàng loạt',
     help: 'Trong 100 lô, bao nhiêu lô gặp đợt chết hàng loạt.',
     provenance: 'assumption',
-    note: 'Nhóm tự đặt. Có trại kể lứa đầu chết 90%.',
-    from: [2],
+    note: 'Nhóm tự đặt. Dự án ở Nghệ An nuôi 18 đợt liền, không đợt nào chết quá nửa. Năm trại trên báo kể mất từ nửa đến cả một đợt, phần lớn là đợt đầu.',
+    from: [
+      { title: 'Nghệ An, 2026: Tạp chí Khoa học và Công nghệ Việt Nam', url: 'https://vjst.vn/nghe-an-ung-dung-cong-nghe-tuan-hoan-khep-kin-trong-nuoi-cua-bien-thuong-pham-105197.html' },
+      { title: 'Hà Nội, 2022: Nông nghiệp và Môi trường', url: 'https://nongnghiepmoitruong.vn/nuoi-cua-bien-trong-hop-nhua-moi-thang-thu-ve-hang-tram-trieu-dong-i332331.html' },
+    ],
   },
   massDeathMaxSurvivalPct: {
     ...PERCENT,
@@ -435,8 +400,8 @@ export const PARAM_META: Record<
     ...PER_CRAB_DAY,
     step: 10,
     provenance: 'partial',
-    note: 'Tính từ một trại ở Thanh Hóa: gần 1.000 hộp, 2 người, lương mỗi người 5 triệu đồng một tháng. Để trống thì tính là 0 đồng.',
-    from: [16],
+    note: 'Tính từ một trại ở Thanh Hóa: gần 1.000 hộp, 2 người, hai bài báo ghi lương 5 đến 7 triệu đồng một tháng. Để trống thì tính là 0 đồng.',
+    from: studied('labour'),
     label: 'Tiền công chăm sóc',
     help: 'Tiền công của người nuôi cho một con mỗi ngày.',
   },
@@ -444,8 +409,8 @@ export const PARAM_META: Record<
     ...PER_CRAB_DAY,
     step: 10,
     provenance: 'partial',
-    note: 'Tính từ hệ thống 560 hộp giá 150 triệu, dùng 5 năm, 75% số ngày có cua. Hai số chia này do nhóm đặt. Để trống thì tính là 0 đồng.',
-    from: [17],
+    note: 'Giá một hộp lấy số đứng giữa của 10 trại ở 7 tỉnh, khoảng 431.000 đ. Dùng 5 năm như một nghiên cứu nuôi tôm tuần hoàn, 75% số ngày có cua do nhóm đặt. Để trống thì tính là 0 đồng.',
+    from: studied('boxPrice'),
     label: 'Hao mòn máy móc',
     help: 'Tiền hao mòn hộp nuôi, máy bơm, trạm cân, camera cho một con mỗi ngày.',
   },

@@ -6,9 +6,9 @@ import type { Scenario } from '../../engine/types';
 import { useApp } from '../../state/store';
 import { useSimulation } from '../../state/useSimulation';
 import { Button, DataTable, Disclaimer, formatMoney, formatNumber, PageHeader, Section, Segmented } from '../../ui';
-import { about, countInWords, Fact, FactList, PRODUCT_NAME, RunError, ScenarioPanel, TwoZone } from '../shared';
+import { about, countInWords, Fact, FactList, PRODUCT_NAME, roughly, RunError, ScenarioPanel, TwoZone } from '../shared';
 import { usePlayer } from './usePlayer';
-import { AXIS_NAME, datesOf, dayStory, headline, VIEW_NAME } from './words';
+import { AXIS_NAME, chartNote, datesOf, dayStory, headline, VIEW_NAME } from './words';
 
 export default function DaysPage() {
   const { validScenario, valid } = useApp();
@@ -61,7 +61,7 @@ const CHOICES = [
 const STATES: BoxState[] = ['growing', 'waiting', 'sold', 'dead'];
 
 function DayByDay({ scenario, days, view, busy }: { scenario: Scenario; days: TimelineResult; view: View; busy: boolean }) {
-  const { lots, bands } = days.views[view];
+  const { lots, bands, worst } = days.views[view];
   const [selected, setSelected] = useState<number>(CHOICES[1].value);
   const { day, playing, go, toggle } = usePlayer(days.lastDay);
   const lines = useMemo(() => lots.map((lot) => lot.track[view]), [lots, view]);
@@ -78,6 +78,7 @@ function DayByDay({ scenario, days, view, busy }: { scenario: Scenario; days: Ti
         <ChartFrame
           title={`${headline(view, days).title} (${crabs})`}
           titleHidden
+          note={chartNote(view, scenario)}
           fileName={`tung-ngay-${scenario.product}-${view}`}
           busy={busy}
           table={<BandTable days={days} view={view} />}
@@ -115,7 +116,7 @@ function DayByDay({ scenario, days, view, busy }: { scenario: Scenario; days: Ti
 
       <Section
         title="Bên trong lô đang xem"
-        note="Bấm vào một đường trên hình để đổi lô. Mỗi ô dưới đây là một hộp nuôi."
+        note={`Bấm vào một đường trên hình để đổi lô. Đây là lô tệ nhất, ở giữa và tốt nhất trong ${TIMELINE_LOTS} lô được vẽ. Tệ nhất trong cả ${formatNumber(days.runs)} lô: ${roughly(worst)}.`}
         action={<Segmented label="Lô đang xem" value={selected} onChange={setSelected} options={CHOICES} />}
       >
         <p className="min-h-[2lh] text-section @min-[640px]:min-h-0 font-semibold text-balance">{story}</p>
@@ -135,6 +136,9 @@ function DayByDay({ scenario, days, view, busy }: { scenario: Scenario; days: Ti
           </div>
           <FactList>
             <Fact name="Đã chi" value={formatMoney(track.spent[now])} />
+            {scenario.platformCostPerBatch !== null && now === track.endDay && (
+              <Fact name="CrabShare chi cho lô" value={formatMoney(scenario.platformCostPerBatch)} />
+            )}
             <Fact name="Đã thu từ người mua" value={formatMoney(track.received[now])} />
             <Fact name="Tiền mặt của người nuôi" value={formatMoney(track.farmerCash[now], { sign: true })} />
             <Fact name="Giá mua mỗi kg" value={formatMoney(about(inputs.buyPrice))} />
@@ -145,7 +149,7 @@ function DayByDay({ scenario, days, view, busy }: { scenario: Scenario; days: Ti
       </Section>
       <div className="mt-10 max-w-[68ch] space-y-1 text-small text-muted">
         <p>
-          Mỗi đường là một lô lấy ra từ {formatNumber(days.runs)} lô đã mô phỏng, chọn đều từ tệ nhất tới tốt nhất. Cua chết rải đều trong vụ, trừ khi có chết hàng loạt.
+          Mỗi đường là một lô lấy ra từ {formatNumber(days.runs)} lô đã mô phỏng, chọn đều từ tệ tới tốt. Mỗi ô ở trên là một hộp nuôi. Cua chết nhiều ở đầu vụ rồi ít dần, trừ khi có chết hàng loạt.
           Phần bán lẻ bán đều trong 14 ngày sau thu hoạch, còn dư thì bán xả vào ngày cuối.
         </p>
         <Disclaimer />

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { defaultScenario } from '../../src/engine/defaults';
+import { sampleScenario } from './sample';
 import { DRAW, drawBatch, makeSampler, modeInputs } from '../../src/engine/draws';
 import { Rng } from '../../src/engine/rng';
 import { UNCERTAIN_KEYS, type BatchInputs, type Scenario } from '../../src/engine/types';
@@ -142,7 +143,7 @@ test('changing the rules never changes the inputs of the same draws', () => {
 });
 
 test('modeInputs is every input at its typical value, with no event', () => {
-  const s = defaultScenario('meat');
+  const s = sampleScenario('meat');
   expect(modeInputs(s)).toEqual({
     survivalPct: 85, buyPrice: 180_000, sellPrice: 330_000, days: 25, startWeightG: 225, gainPerDayG: 0.55,
     feedActual: 350, utilActual: 500, grade2Pct: 10, sellThroughPct: 85, surplusDiscountPct: 25,

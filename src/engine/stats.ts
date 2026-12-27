@@ -75,10 +75,11 @@ export function summarize(sorted: Float64Array): PartySummary {
 // The quantile at (i + 0.5) / count for each dot. Each dot stands for one batch, so it takes a result
 // that occurred instead of a value between two. The number of dots below 0 is then always the loss
 // share × count, rounded, which interpolated quantiles miss now and then.
-export function quantileDots(sorted: Float64Array, count: number): number[] {
-  const n = sorted.length;
-  return Array.from({ length: count }, (_, i) => sorted[Math.ceil((n * (2 * i + 1)) / (2 * count)) - 1]);
-}
+export const quantileDots = (sorted: Float64Array, count: number): number[] => dotRanks(sorted.length, count).map((rank) => sorted[rank]);
+
+/** The places of those dots in `n` sorted results, from 0. */
+export const dotRanks = (n: number, count: number): number[] =>
+  Array.from({ length: count }, (_, i) => Math.ceil((n * (2 * i + 1)) / (2 * count)) - 1);
 
 // Ranks from 1 to n; equal values share their average rank.
 export function ranks(values: ArrayLike<number>): Float64Array {

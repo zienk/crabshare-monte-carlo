@@ -345,7 +345,7 @@
 .present__party .present__small {
   line-height: 1.3;
 }
-.present__latest {
+.present__cheapest {
   margin-top: calc(10 * var(--u));
   font-size: calc(26 * var(--u));
   text-wrap: pretty;

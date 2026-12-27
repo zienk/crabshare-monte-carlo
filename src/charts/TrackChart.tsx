@@ -1,5 +1,5 @@
 import { scaleLinear } from 'd3-scale';
-import { memo, useId, useMemo, useRef } from 'react';
+import { memo, useId, useMemo, useRef, type KeyboardEvent } from 'react';
 import type { Band } from '../engine/timeline';
 import { formatMoney } from '../ui/format';
 import { layoutLegend, Legend, TooltipRows, XAxis, YAxis, type LegendItem, type Plot } from './axes';
@@ -32,6 +32,7 @@ export interface TrackChartProps extends ChartScale {
 }
 
 const NEAR = 14; // pixels between a click and the line it chooses
+const STILL = 4; // pixels a pointer may slip and still be a click
 const TOP = 58;
 
 const legendOf = (lineMeans: string): LegendItem[] => [
@@ -54,6 +55,7 @@ export function TrackChart({ bands, lines, lineMeans, selected, onSelect, day, o
   const cursor = useCursor(bands.length);
   const clip = `past${useId().replace(/\W/g, '')}`;
   const dragging = useRef(false);
+  const press = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
   const lastDay = bands.length - 1;
   const narrow = width < 520;
@@ -114,6 +116,13 @@ export function TrackChart({ bands, lines, lineMeans, selected, onSelect, day, o
     });
     return best;
   };
+  // Left and right walk through the days, up and down through the batches, which lie from the worst to the best.
+  const onKeyDown = (event: KeyboardEvent) => {
+    const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+    if (!step || !onSelect) return cursor.keys.onKeyDown(event);
+    event.preventDefault();
+    onSelect(Math.min(lines.length - 1, Math.max(0, selected + step)));
+  };
   const dayAt = (px: number) => Math.min(lastDay, Math.max(0, Math.round(x.invert(px))));
 
   return (
@@ -124,7 +133,7 @@ export function TrackChart({ bands, lines, lineMeans, selected, onSelect, day, o
       height={height}
       empty={bands.length === 0}
       label={summary}
-      keys={cursor.keys}
+      keys={{ ...cursor.keys, onKeyDown }}
       onLeave={() => cursor.setIndex(null)}
       tooltip={
         shown === null || dragging.current
@@ -222,21 +231,40 @@ export function TrackChart({ bands, lines, lineMeans, selected, onSelect, day, o
         style={{ cursor: onDay ? 'ew-resize' : undefined, touchAction: 'pan-y' }}
         onPointerDown={(event) => {
           const at = pointIn(event);
-          const line = onSelect && nearestLine(at.x, at.y);
-          if (typeof line === 'number') onSelect!(line);
-          if (!onDay) return;
+          press.current = { ...at, moved: false };
           event.currentTarget.setPointerCapture(event.pointerId);
+          // A finger may be about to scroll the page: wait until it moves sideways or lets go.
+          if (!onDay || event.pointerType === 'touch') return;
           dragging.current = true;
           cursor.setIndex(null);
           onDay(dayAt(at.x));
         }}
         onPointerMove={(event) => {
-          const at = dayAt(pointIn(event).x);
-          if (dragging.current) onDay?.(at);
-          else if (bands.length > 0) cursor.setIndex(at);
+          const at = pointIn(event);
+          const from = press.current;
+          if (from) {
+            const [across, down] = [Math.abs(at.x - from.x), Math.abs(at.y - from.y)];
+            if (Math.max(across, down) > STILL) from.moved = true;
+            if (onDay && from.moved && across > down) dragging.current = true;
+          }
+          if (dragging.current) onDay?.(dayAt(at.x));
+          else if (bands.length > 0 && !from) cursor.setIndex(dayAt(at.x));
         }}
-        onPointerUp={() => (dragging.current = false)}
-        onPointerCancel={() => (dragging.current = false)}
+        onPointerUp={(event) => {
+          // Only a click chooses a batch: dragging through the days keeps the one on show.
+          if (press.current && !press.current.moved) {
+            const at = pointIn(event);
+            const line = nearestLine(at.x, at.y);
+            if (line !== null) onSelect?.(line);
+            onDay?.(dayAt(at.x));
+          }
+          press.current = null;
+          dragging.current = false;
+        }}
+        onPointerCancel={() => {
+          press.current = null;
+          dragging.current = false;
+        }}
       />
     </ChartBox>
   );

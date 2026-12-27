@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { assembleCompare, compareBlock, sweepPoint, sweepValues, type CompareResult, type PairedParty, type SweepKey, type SweepPoint } from '../../src/engine/analysis';
-import { defaultScenario, INPUT_META, RULE_META } from '../../src/engine/defaults';
+import { INPUT_META, RULE_META } from '../../src/engine/defaults';
 import type { Party } from '../../src/engine/simulate';
 import type { Rules, Scenario } from '../../src/engine/types';
 import { allowancePerCrabDay, averageOf, neededLevel } from '../../src/engine/viability';
@@ -9,9 +9,10 @@ import { QUICK_SETS, realNorm, ruleSetOf, sameRuleSet, withRuleSet } from '../..
 import { changeOf, compareSummary } from '../../src/pages/rules/summary';
 import { sweepText } from '../../src/pages/rules/sweepText';
 import { validateRuleSet } from '../../src/state/state';
+import { sampleScenario } from '../engine/sample';
 
-const meat = defaultScenario('meat');
-const roe = defaultScenario('roe');
+const meat = sampleScenario('meat');
+const roe = sampleScenario('roe');
 const withRules = (s: Scenario, rules: Partial<Rules>): Scenario => ({ ...s, rules: { ...s.rules, ...rules } });
 const quick = (s: Scenario, id: string) => withRuleSet(s, QUICK_SETS.find((set) => set.id === id)!.of(s));
 
