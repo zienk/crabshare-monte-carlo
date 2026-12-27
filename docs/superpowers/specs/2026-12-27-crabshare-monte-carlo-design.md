@@ -167,6 +167,7 @@ Giá trị mặc định đọc từ code tại commit `2a0dd2bf`.
 - Giá chào bị khóa từ lúc duyệt lô, đúng như hợp đồng, nên biến động thị trường thể hiện ở phần không bán hết và mức giảm khi bán xả.
 - Quy tắc thanh lý mô phỏng quyết định của nhà đầu tư, không mô phỏng từng phiếu bầu.
 - Phí của lô mở tháng này về tài khoản CrabShare vào tháng sau, vì nuôi, bán và quyết toán mất hơn một tháng.
+- Chưa trừ thuế thu nhập của nhà đầu tư.
 
 ## 4. Thống kê
 

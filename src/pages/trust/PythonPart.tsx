@@ -1,8 +1,7 @@
 import { Fragment } from 'react';
 import type { Async } from '../../state/useSimulation';
 import { Disclosure, formatNumber } from '../../ui';
-import { RunError } from '../rules/RunError';
-import { PARTY_NAME } from '../shared';
+import { PARTY_NAME, RunError } from '../shared';
 import { Part, Proof } from './Part';
 import { closest, PYTHON_CASES, PYTHON_RUNS, type CheckRow, type PythonCase } from './python';
 

@@ -2,6 +2,7 @@ export { ChoiceField, type ChoiceFieldProps } from './ChoiceField';
 export { Fact, FactList } from './Fact';
 export { FieldGroup, type FieldGroupProps } from './FieldGroup';
 export { ProductSwitch } from './ProductSwitch';
+export { RunError } from './RunError';
 export { RulesPanel, type RulesPanelProps } from './RulesPanel';
 export { ScenarioPanel } from './ScenarioPanel';
 export { StatRow } from './StatRow';

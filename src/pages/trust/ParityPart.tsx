@@ -1,7 +1,6 @@
 import type { Async } from '../../state/useSimulation';
 import { formatNumber, Notice, Stat } from '../../ui';
-import { RunError } from '../rules/RunError';
-import { StatRow } from '../shared';
+import { RunError, StatRow } from '../shared';
 import type { ParityResult } from './parity';
 import { Part, Proof } from './Part';
 
