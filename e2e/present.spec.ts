@@ -139,25 +139,40 @@ test('without the calculation the saved results are shown, and called saved', as
   await untilWorkedOut(page);
 });
 
-test('before the results nothing is shown as a fact, and moving does not wait', async ({ page }) => {
+test('before the results nothing is shown as a fact, moving does not wait, and nothing jumps when they come', async ({ page }) => {
   let letGo = () => {};
   const held = new Promise<void>((resolve) => (letGo = resolve));
   await page.route(WORKER, async (route) => {
     await held;
     await route.continue();
   });
+  const places = async () => {
+    const all: Record<string, unknown> = {};
+    for (const key of '3456789') {
+      await page.keyboard.press(key);
+      await expect(counter(page)).toHaveText(`${key}/9`);
+      all[key] = await page.locator('.present__screen :is(.present__rack, .present__bar, h2, li)').evaluateAll((parts) =>
+        parts.map((part) => {
+          const { x, y } = part.getBoundingClientRect();
+          return [Math.round(x), Math.round(y)];
+        }),
+      );
+    }
+    return all;
+  };
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await present(page);
+  for (const key of '45679') {
+    await page.keyboard.press(key);
+    await expect(main(page)).toContainText('Đang tính');
+    expect(await page.locator('.present__screen').innerText()).not.toMatch(/\d+ trên 100 lô|trung bình \S+ [\d,.]+/i);
+  }
   await page.keyboard.press('4');
   await expect(title(page)).toHaveText('Cua thịt có ổn không?');
-  await expect(main(page)).toContainText('Đang tính');
-  await expect(main(page)).not.toContainText(/trên 100 lô/);
-  const place = await page.locator('.present__rack').first().boundingBox();
-  await page.keyboard.press('8');
-  await expect(title(page)).toContainText('Phép tính đã kiểm');
-  await page.keyboard.press('4');
+  const before = await places();
   letGo();
-  await expect(title(page)).toHaveText(/^Cua thịt: /);
-  expect(await page.locator('.present__rack').first().boundingBox()).toEqual(place);
+  await untilWorkedOut(page);
+  expect(await places()).toEqual(before);
 });
 
 test('the boxes fill once, on the first screen of results, unless motion is unwanted', async ({ page }) => {

@@ -53,6 +53,11 @@
   font-weight: 600;
 }
 
+/* Keeps the place of words that wait for a result: they may not be shown before it is there */
+.is-to-come {
+  visibility: hidden;
+}
+
 /* The foot: small, the same on every screen */
 .present__foot {
   display: flex;

@@ -9,6 +9,9 @@ const saved = savedFile as Saved;
 /** What the tests found; the page cannot repeat them in time. */
 export const CHECKS = saved.checks;
 
+/** The results of an earlier run: shown when the calculation fails, and measured by to keep the place of what is still to come. */
+export const SAVED = saved.results;
+
 export interface Shown {
   results: Partial<Results>;
   /** The calculation failed, so everything is from the file. */
@@ -26,7 +29,7 @@ export function useResults(): Shown {
     // In a function of its own, so that a browser that refuses to make workers ends here too.
     const run = async () => askAll(getClient(), publish, stop.signal);
     run().catch(() => {
-      if (!stop.signal.aborted) setShown({ results: saved.results, fromFile: true });
+      if (!stop.signal.aborted) setShown({ results: SAVED, fromFile: true });
     });
     return () => stop.abort();
   }, []);

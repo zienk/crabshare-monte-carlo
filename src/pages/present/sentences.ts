@@ -71,7 +71,7 @@ export function beforeTitle(lots: ByProduct<Lot>): string {
 }
 
 export const payTitle = ({ paid, spent }: { paid: number; spent: number }): string =>
-  Math.round(paid) < Math.round(spent) ? 'Người nuôi được trả ít hơn chi phí thật' : 'Người nuôi được trả đủ chi phí thật';
+  Math.round(paid) < Math.round(spent) ? 'Người nuôi được trả ít hơn chi phí nuôi' : 'Người nuôi được trả đủ chi phí nuôi';
 
 // 7. What would help
 type Moved = 'same' | 'both' | 'toFarmer' | 'toInvestor' | 'other';

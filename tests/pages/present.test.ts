@@ -134,8 +134,8 @@ describe('why', () => {
   ])('totals of %i and %i', (meat, roe, title) => expect(beforeTitle({ meat: lot(meat), roe: lot(roe) })).toBe(title));
 
   test('what the farmer is paid is only called too little when it is', () => {
-    expect(payTitle({ paid: 704, spent: 1_495 })).toBe('Người nuôi được trả ít hơn chi phí thật');
-    expect(payTitle({ paid: 1_495.2, spent: 1_495 })).toBe('Người nuôi được trả đủ chi phí thật');
+    expect(payTitle({ paid: 704, spent: 1_495 })).toBe('Người nuôi được trả ít hơn chi phí nuôi');
+    expect(payTitle({ paid: 1_495.2, spent: 1_495 })).toBe('Người nuôi được trả đủ chi phí nuôi');
   });
 
   test('a cost that is not entered is left out of the bar', () => {

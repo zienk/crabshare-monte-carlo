@@ -30,7 +30,7 @@ import {
   spreadTitle,
   triedLine,
 } from './sentences';
-import { CHECKS } from './useResults';
+import { CHECKS, SAVED } from './useResults';
 
 /** Results arrive one by one. Until then a title asks its question, boxes are empty and words keep their place. */
 export interface ScreenProps {
@@ -143,11 +143,11 @@ function Sources({ results: { ask } }: ScreenProps) {
             <h2 className={`present__source badge--${from}`}>{SOURCE_NAME[from]}</h2>
             <ul>
               {lists[from].map(({ key, label }) => {
-                const note = ask ? numberNote(key, ask) : null;
+                const note = numberNote(key, ask ?? SAVED.ask);
                 return (
-                  <li key={key} className={note ? 'is-noted' : undefined}>
+                  <li key={key} className={note && ask ? 'is-noted' : undefined}>
                     {label}
-                    {note && <span>{note}</span>}
+                    {note && <span className={ask ? undefined : 'is-to-come'}>{note}</span>}
                   </li>
                 );
               })}
@@ -343,7 +343,8 @@ function Trust({ results: { spread } }: ScreenProps) {
 /** 9. Three things to discuss, each beside the picture it follows from. */
 function Next({ results: { lots, ask, spread } }: ScreenProps) {
   const pay = farmerPay(SCENARIOS.meat);
-  const steps = lots && ask && spread ? nextSteps({ lots, pay, ask, spread, nameOf: nameOfNumber }) : null;
+  const known = lots && ask && spread ? { lots, ask, spread } : null;
+  const steps = nextSteps({ ...(known ?? SAVED), pay, nameOf: nameOfNumber });
   const pictures: Record<'total' | 'pay' | 'spread', ReactNode> = {
     total: <Rack loss={lots?.meat.total.loss ?? null} />,
     pay: (
@@ -362,22 +363,18 @@ function Next({ results: { lots, ask, spread } }: ScreenProps) {
   return (
     <>
       <Title>CrabShare nên làm gì tiếp?</Title>
-      <p className="present__lead">Đây là hướng để bàn, chưa phải điều đã chứng minh.</p>
-      {steps ? (
-        <ol className="present__steps">
-          {steps.map(({ from, action, because }) => (
-            <li key={from}>
-              {pictures[from]}
-              <div>
-                <h2>{action}</h2>
-                <p>{tie(because)}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="present__lead">{WAITING}</p>
-      )}
+      <p className="present__lead">{known ? 'Đây là hướng để bàn, chưa phải điều đã chứng minh.' : WAITING}</p>
+      <ol className={`present__steps ${known ? '' : 'is-to-come'}`}>
+        {steps.map(({ from, action, because }) => (
+          <li key={from}>
+            {pictures[from]}
+            <div>
+              <h2>{action}</h2>
+              <p>{tie(because)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </>
   );
 }
