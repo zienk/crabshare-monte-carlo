@@ -1,34 +1,40 @@
 import type { ReactNode } from 'react';
+import { LATEST_ROE_PRICE } from '../../engine/defaults';
 import type { Shape } from '../../engine/dist';
 import type { ProductId } from '../../engine/types';
-import { allowancePerCrabDay, verdicts } from '../../engine/viability';
+import { allowancePerCrabDay, averageOf, verdicts } from '../../engine/viability';
 import { formatMoney, formatNumber } from '../../ui';
 import { lossSentence, PARTY_NAME, PRODUCT_NAME, uncountedNote } from '../shared/words';
 import { SIDES } from '../viability/conclusions';
 import { Bar, Rack, SpreadRack } from './pictures';
-import { farmerPay, nameOfNumber, numbersBySource, RUNS, SCENARIOS, typicalBatch, type Results } from './results';
+import { farmerPay, MOVED, nameOfNumber, numbersBySource, RUNS, SCENARIOS, typicalBatch, type Results } from './results';
 import {
   afterChange,
   average,
   beforeTitle,
+  cashLine,
   changedCount,
   checkedTitle,
   csharpLine,
   divisionLine,
   divisionTitle,
+  exactly,
+  farmerNote,
+  latestLine,
   leftOver,
   lotTitle,
-  money,
   nextSteps,
   numberNote,
   payTitle,
   priceLine,
   pythonLine,
   rackMeaning,
+  sourcesNote,
   sourcesTitle,
   SPREAD_NAME,
   spreadTitle,
   triedLine,
+  type Step,
 } from './sentences';
 import { CHECKS, SAVED } from './useResults';
 
@@ -40,8 +46,8 @@ export interface ScreenProps {
 const PRODUCTS: ProductId[] = ['meat', 'roe'];
 const WAITING = 'Đang tính…';
 
-/** An amount is never split from its unit at the end of a line. */
-const tie = (text: string) => text.replace(/(\d) (đ|triệu|trên|lô|con|ca)/g, '$1\u00a0$2');
+/** An amount is never split from its unit, nor a range in two, at the end of a line. */
+const tie = (text: string) => text.replace(/(\d) (đ|triệu|trên|lô|con|ca)/g, '$1\u00a0$2').replace(/(\d)–(?=\d)/g, '$1\u2060–\u2060');
 
 const Title = ({ children }: { children: string }) => <h1 className="present__title">{tie(children)}</h1>;
 
@@ -81,28 +87,28 @@ function Flow() {
       <div className="present__flow">
         <p className="present__head">
           <span>
-            Nhà đầu tư góp vốn <strong>{money(batch.capital)}</strong>
+            Nhà đầu tư góp vốn <strong>{exactly(batch.capital)}</strong>
           </span>
         </p>
         <Bar
           full={full}
           parts={[
-            { key: 'crabs', size: batch.crabs, tone: 'capital', children: <Two a="Mua cua" b={money(batch.crabs)} /> },
-            { key: 'running', size: batch.running, tone: 'running', children: <Two a="Thức ăn, điện nước" b={`${money(batch.running)} trả người nuôi`} /> },
+            { key: 'crabs', size: batch.crabs, tone: 'capital', children: <Two a="Mua cua" b={exactly(batch.crabs)} /> },
+            { key: 'running', size: batch.running, tone: 'running', children: <Two a="Thức ăn, điện nước" b={`${exactly(batch.running)} trả người nuôi`} /> },
           ]}
         />
         <p className="present__head">
           <span>
-            Bán cua được <strong>{money(batch.revenue)}</strong>
+            Bán cua được <strong>{exactly(batch.revenue)}</strong>
           </span>
           <span className="present__fee" style={{ marginRight: `${100 - feeEnd}%` }}>
-            Phí CrabShare {formatNumber(scenario.rules.platformFeePct, 1)}%: {money(batch.fee)}
+            Phí CrabShare {formatNumber(scenario.rules.platformFeePct, 1)}%: {exactly(batch.fee)}
           </span>
         </p>
         <Bar
           full={full}
           parts={[
-            { key: 'capital', size: returned, tone: 'capital', children: <Two a="Trả lại vốn" b={money(returned)} /> },
+            { key: 'capital', size: returned, tone: 'capital', children: <Two a="Trả lại vốn" b={exactly(returned)} /> },
             { key: 'fee', size: batch.fee, tone: 'fee' },
             ...(left.kind === 'gain' ? [{ key: 'gain', size: left.amount, tone: 'gain' as const }] : []),
           ]}
@@ -118,12 +124,13 @@ function Flow() {
             <Bar
               full={left.amount}
               parts={[
-                { key: 'investor', size: batch.investor, tone: 'gain', children: <Two a={PARTY_NAME.investor} b={`${share(batch.investor)}: ${money(batch.investor)}`} /> },
-                { key: 'farmer', size: batch.remuneration, tone: 'gain', children: <Two a={PARTY_NAME.farmer} b={`${share(batch.remuneration)}: ${money(batch.remuneration)}`} /> },
+                { key: 'investor', size: batch.investor, tone: 'gain', children: <Two a={PARTY_NAME.investor} b={`${share(batch.investor)}: ${exactly(batch.investor)}`} /> },
+                { key: 'farmer', size: batch.remuneration, tone: 'running', children: <Two a={PARTY_NAME.farmer} b={`${share(batch.remuneration)}: ${exactly(batch.remuneration)}`} /> },
               ]}
             />
           )}
         </div>
+        <p className="present__farmer">{tie(farmerNote(batch.farmer))}</p>
       </div>
     </>
   );
@@ -154,13 +161,14 @@ function Sources({ results: { ask } }: ScreenProps) {
             </ul>
           </section>
         ))}
+        <p className="present__small present__sourced">{sourcesNote(MOVED)}</p>
       </div>
     </>
   );
 }
 
 /** 4 and 5. One kind of crab under the rules in force: two parties, 100 boxes each. */
-function Now({ results: { lots }, product, filling }: ScreenProps & { product: ProductId; filling?: boolean }) {
+function Now({ results: { lots, latest }, product, filling }: ScreenProps & { product: ProductId; filling?: boolean }) {
   const lot = lots?.[product];
   return (
     <>
@@ -173,16 +181,28 @@ function Now({ results: { lots }, product, filling }: ScreenProps & { product: P
               <h2>{PARTY_NAME[side]}</h2>
               <p className="present__count">{party ? tie(lossSentence(party.loss)) : WAITING}</p>
               <p>{party ? tie(average(party)) : '\u00a0'}</p>
+              {side === 'farmer' && (
+                <p className="present__small">
+                  Đã trừ công và máy móc
+                  <br />
+                  {lot ? tie(cashLine(lot.cash)) : '\u00a0'}
+                </p>
+              )}
             </div>
             <Rack loss={party?.loss ?? null} filling={filling} />
           </section>
         );
       })}
       <p className="present__key">
-        Mỗi hộp là 1 lô
+        Mỗi ô là 1 lô
         <span className="is-loss">lỗ</span>
         <span className="is-gain">lời</span>
       </p>
+      {product === 'roe' && (
+        <p className="present__latest">
+          {latest ? tie(latestLine(averageOf(SCENARIOS.roe.inputs.sellPrice, SCENARIOS.roe.shape), latest, LATEST_ROE_PRICE)) : WAITING}
+        </p>
+      )}
     </>
   );
 }
@@ -315,7 +335,7 @@ function Trust({ results: { spread } }: ScreenProps) {
           <div>
             <h2>Chưa biết</h2>
             <p>Chưa có lô thật nào để so</p>
-            <p>{spread ? spreadTitle(spread) : 'Đổi cách rải số thì cả lô cua gạch ra sao?'}</p>
+            <p>{spread ? spreadTitle(spread) : 'Đổi cách bốc số thì cả lô cua gạch ra sao?'}</p>
             <p className="present__small">Hình bên: 100 lần thử {DRAWN_NAME}</p>
           </div>
           <div>
@@ -341,22 +361,22 @@ function Trust({ results: { spread } }: ScreenProps) {
 }
 
 /** 9. Three things to discuss, each beside the picture it follows from. */
-function Next({ results: { lots, ask, spread } }: ScreenProps) {
+function Next({ results: { lots, ask, price, latest } }: ScreenProps) {
   const pay = farmerPay(SCENARIOS.meat);
-  const known = lots && ask && spread ? { lots, ask, spread } : null;
-  const steps = nextSteps({ ...(known ?? SAVED), pay, nameOf: nameOfNumber });
-  const pictures: Record<'total' | 'pay' | 'spread', ReactNode> = {
-    total: <Rack loss={lots?.meat.total.loss ?? null} />,
-    pay: (
+  const known = lots && ask && price && latest ? { lots, ask, price } : null;
+  const steps = nextSteps({ ...(known ?? SAVED), pay, latest: LATEST_ROE_PRICE, nameOf: nameOfNumber });
+  const pictures: Record<Step['from'], (product: ProductId) => ReactNode> = {
+    total: (product) => <Rack loss={lots?.[product].total.loss ?? null} />,
+    pay: () => (
       <div className="present__mini">
         <Pay pay={pay} />
       </div>
     ),
-    spread: (
-      <div className="present__shapes">
-        {SHAPES.map((shape) => (
-          <SpreadRack key={shape} range={DRAWN} shape={shape} />
-        ))}
+    // The whole batch at the assumed price, and at the latest one in the papers.
+    price: (product) => (
+      <div className="present__prices">
+        <Rack loss={lots?.[product].total.loss ?? null} />
+        {product === 'roe' && <Rack loss={latest?.total.loss ?? null} />}
       </div>
     ),
   };
@@ -365,9 +385,9 @@ function Next({ results: { lots, ask, spread } }: ScreenProps) {
       <Title>CrabShare nên làm gì tiếp?</Title>
       <p className="present__lead">{known ? 'Đây là hướng để bàn, chưa phải điều đã chứng minh.' : WAITING}</p>
       <ol className={`present__steps ${known ? '' : 'is-to-come'}`}>
-        {steps.map(({ from, action, because }) => (
+        {steps.map(({ from, product, action, because }) => (
           <li key={from}>
-            {pictures[from]}
+            {pictures[from](product)}
             <div>
               <h2>{action}</h2>
               <p>{tie(because)}</p>

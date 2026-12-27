@@ -1,7 +1,7 @@
 // What the nine screens show. Everything comes from the engine with the numbers the app starts with,
 // never from what the user typed. The same code runs in the page and in tools/demo-fixture.mjs.
 import { evaluate } from '../../engine/batch';
-import { INPUT_META, PARAM_META, type FieldMeta, type Provenance } from '../../engine/defaults';
+import { INPUT_META, LATEST_ROE_PRICE, PARAM_META, type FieldMeta, type Provenance } from '../../engine/defaults';
 import type { Shape } from '../../engine/dist';
 import { modeInputs } from '../../engine/draws';
 import type { Party } from '../../engine/simulate';
@@ -18,6 +18,7 @@ export type ByProduct<T> = Record<ProductId, T>;
 export interface Lot {
   parties: Record<Party, PartySummary>;
   total: PartySummary; // the three parties of a batch added up
+  cash: PartySummary; // the farmer before labour and equipment
 }
 
 /** The rules that share the risk most evenly, judged by the check on other batches. */
@@ -40,6 +41,8 @@ export interface AskFirst {
 
 export interface Results {
   lots: ByProduct<Lot>;
+  /** Roe crab sold at the latest price in the papers instead of the assumed one, everything else the same. */
+  latest: Lot;
   ask: ByProduct<AskFirst>;
   /** The whole roe batch with the same three levels spread in two ways. */
   spread: Record<Shape, PartySummary>;
@@ -71,12 +74,14 @@ export async function askAll(client: Client, publish: (part: Partial<Results>) =
     return { meat, roe };
   };
   const lot = async (s: Scenario): Promise<Lot> => {
-    const { parties, total } = await client.lot(s, SEED, RUNS, signal);
-    return { parties, total };
+    const { parties, total, beforeExtra } = await client.lot(s, SEED, RUNS, signal);
+    return { parties, total, cash: beforeExtra.farmer };
   };
   const wholeRoe = async (shape: Shape) => (await lot({ ...SCENARIOS.roe, shape })).total;
 
+  const { roe } = SCENARIOS;
   publish({ lots: await both(lot) });
+  publish({ latest: await lot({ ...roe, inputs: { ...roe.inputs, sellPrice: LATEST_ROE_PRICE.range } }) });
   await Promise.all([
     both(async (s) => askedFirst(await client.flips(s, SEED, signal))).then((ask) => publish({ ask })),
     Promise.all([wholeRoe('pert'), wholeRoe('triangular')]).then(([pert, triangular]) => publish({ spread: { pert, triangular } })),
@@ -92,10 +97,10 @@ export async function askAll(client: Client, publish: (part: Partial<Results>) =
 /** One batch with every number at its typical level, from the capital to what is left to divide. */
 export function typicalBatch(s: Scenario) {
   const inputs = modeInputs(s);
-  const { capital, revenue, fee, remuneration, investor } = evaluate(s, inputs);
+  const { capital, revenue, fee, remuneration, investor, farmer } = evaluate(s, inputs);
   // The same batch when the rules pay nothing for feed, power and water: what is left of the capital buys the crabs.
   const crabsOnly = evaluate({ ...s, rules: { ...s.rules, feedPricePerKg: 0, utilPerCrabDay: 0 } }, inputs).capital;
-  return { crabs: crabsOnly, running: capital - crabsOnly, capital, revenue, fee, remuneration, investor };
+  return { crabs: crabsOnly, running: capital - crabsOnly, capital, revenue, fee, remuneration, investor, farmer };
 }
 export type TypicalBatch = ReturnType<typeof typicalBatch>;
 
@@ -117,6 +122,9 @@ export function farmerPay(s: Scenario): { paid: number; costs: Cost[]; spent: nu
 
 const COST_KEYS = ['labourPerCrabDay', 'equipmentPerCrabDay'] as const;
 const EVENT_KEYS = ['massDeathPct', 'massDeathMaxSurvivalPct', 'buyerDefaultPct', 'corrBuySell', 'corrMarketDiscount'] as const;
+
+/** How many numbers the ranking moves one by one; the events and the two links are not among them. */
+export const MOVED = UNCERTAIN_KEYS.length + COST_KEYS.length;
 
 /** Every number that describes the real world, by where it comes from. Sizes that the team chose, such as crabs per batch, are not among them. */
 export function numbersBySource(): Record<Exclude<Provenance, 'system'>, FieldMeta[]> {

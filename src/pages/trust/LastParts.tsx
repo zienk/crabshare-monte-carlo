@@ -84,7 +84,7 @@ export function RealBatchPart({ product, crabs, lot, busy }: { product: ProductI
         <li>Một lô nằm trong hay nằm ngoài khoảng đều chưa nói lên điều gì.</li>
         <li>
           Với 20 lô, khoảng 2 lô nằm ngoài là bình thường. Từ 6 lô trở lên thì phải xem lại giả định và mô hình: nếu mọi thứ đúng và các lô không ảnh
-          hưởng nhau, chuyện đó chỉ xảy ra khoảng 1 trên 100 lần.
+          hưởng nhau, chuyện đó chỉ xảy ra khoảng 1 trên 100 lần. Ít hơn 6 lô thì mới là chưa thấy sai, chưa phải là đã đúng.
         </li>
         <li>
           Khoảng này chỉ đúng với số con và các con số đang nhập. Lô thật có số con, giá mua hay giá chào khác thì nhập đúng số của lô đó rồi ghi lại khoảng

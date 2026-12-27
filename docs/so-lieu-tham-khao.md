@@ -13,7 +13,7 @@ Mỗi số có ba mức: thấp nhất, thường gặp, cao nhất. Mức "thư
 | Tỷ lệ sống | 55% | 85% | 96% | Có nguồn cho hai đầu [1] |
 | Lô chết hàng loạt (sống dưới 50%) | – | 5% số lô | – | Giả định. Có trại kể lứa đầu chết 90% [2] |
 | Giá bán cua thịt, đ/kg | 230.000 | 330.000 | 500.000 | Có nguồn [3][4][5][6] |
-| Giá bán cua gạch, đ/kg | 350.000 | 600.000 | 850.000 | Có nguồn [3][5][7] |
+| Giá bán cua gạch, đ/kg | 350.000 | 600.000 | 850.000 | Hai đầu có nguồn [3][5], giữa do nhóm chọn. Bài mới nhất [3] chỉ ghi 350.000–400.000 |
 | Giá mua cua đầu vào nuôi cua thịt, đ/kg | 130.000 | 180.000 | 230.000 | Đầu thấp có nguồn, năm 2022 [8]. Đầu cao lấy bằng giá cua y [3] |
 | Giá mua cua cái thiếu gạch, đ/kg | 250.000 | 300.000 | 350.000 | Mức giữa có nguồn [9]. Hai đầu là giả định |
 | Tiền thức ăn, đ/con/ngày | 40 | 350 | 1.000 | Hai đầu có nguồn [15][10], giữa là định mức hệ thống. Xem mục 5 |
@@ -67,12 +67,14 @@ Chi phí gần như nhau (200.662–206.526 đ/kg), nên khác biệt chủ yế
 
 ## 5. Chi phí nuôi mỗi con mỗi ngày
 
-Các số này được sửa **sau** khi đã thấy kết quả của lần chạy đầu tiên, vì lúc đó mới tìm được nguồn. Trước đó thức ăn là 350/700/1.000 đ, còn tiền công và khấu hao chưa tính. Lần sửa làm người nuôi lỗ nặng hơn:
+Các số này được sửa **sau** khi đã thấy kết quả của lần chạy đầu tiên, vì lúc đó mới tìm được nguồn. Trước đó thức ăn là 350/700/1.000 đ, còn tiền công và khấu hao chưa tính.
 
-| Người nuôi, trung bình mỗi lô | Trước | Sau |
-|---|---|---|
-| Cua thịt | lỗ 1,45 triệu | lỗ 2,09 triệu |
-| Cua gạch | lỗ 1,06 triệu | lỗ 1,60 triệu |
+Lần sửa có hai chiều. Riêng việc giảm thức ăn thường gặp từ 700 xuống 350 đ làm người nuôi đỡ lỗ. Thêm tiền công và khấu hao thì họ lỗ nặng hơn trước:
+
+| Người nuôi, trung bình mỗi lô | Trước | Chỉ sửa thức ăn | Thêm tiền công, khấu hao |
+|---|---|---|---|
+| Cua thịt | lỗ 1,45 triệu | lỗ 0,64 triệu | lỗ 2,09 triệu |
+| Cua gạch | lỗ 1,06 triệu | lỗ 0,33 triệu | lỗ 1,60 triệu |
 
 Mọi số khác không đổi từ bản đầu tiên. Mở trang gốc kiểm lại ngày 27/12/2026.
 

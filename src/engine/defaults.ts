@@ -66,6 +66,9 @@ export function defaultScenario(product: ProductId): Scenario {
 }
 
 // The numbered sources of docs/so-lieu-tham-khao.md.
+/** The latest price of roe crab the team found (source 3), far below the typical level it chose from a year of prices. */
+export const LATEST_ROE_PRICE = { day: '3/11/2026', range: range(350_000, 375_000, 400_000) };
+
 const SOURCES = {
   1: {
     title: 'Nguyễn Việt Bắc, Cao Bích Tuyền, Lê Hoàng Vũ (2024), Tạp chí Nông nghiệp và Phát triển 23(4)',
@@ -257,7 +260,7 @@ export const INPUT_META: Record<ProductId, Record<UncertainKey, FieldMeta>> = {
     },
     sellPrice: {
       ...SELL,
-      note: 'Báo đăng giá từ 350.000 đến 850.000 đ/kg. Mức thường gặp do nhóm chọn.',
+      note: 'Báo đăng giá từ 350.000 đến 850.000 đ/kg trong một năm. Bài mới nhất, ngày 3/11/2026, chỉ ghi 350.000–400.000. Mức thường gặp do nhóm chọn.',
       from: [3, 5, 7],
     },
     days: {

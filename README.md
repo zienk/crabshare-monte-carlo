@@ -22,8 +22,9 @@ Nó dùng để **kiểm tra mô hình**, không phải để chứng minh dự 
 | Cả ba bên cộng lại | lỗ 2,26 triệu | lời 0,14 triệu |
 
 - Cua thịt lỗ ngay từ trước khi chia tiền, nên đổi cách chia không cứu được.
-- Cua gạch quanh mức hòa vốn, và chưa chắc: đổi cách rải số ngẫu nhiên thì cả lô thành lỗ 0,62 triệu.
-- Cả hai loại, tiền hệ thống trả cho người nuôi thấp hơn chi phí thật của họ.
+- Cua gạch quanh mức hòa vốn, và chưa chắc: đổi cách bốc số ngẫu nhiên thì cả lô thành lỗ 0,62 triệu.
+- Kết quả cua gạch dựa trên giá bán trung bình 600.000 đ/kg. Báo mới nhất, ngày 3/11/2026, chỉ ghi 350.000–400.000. Với giá đó, nhà đầu tư lỗ hơn 99 trên 100 lô.
+- Cả hai loại, tiền hệ thống trả cho người nuôi thấp hơn chi phí nuôi đang giả định.
 
 Một nửa số đầu vào còn là giả định. Trang "Giả định và nguồn" ghi rõ từng số lấy từ đâu.
 
@@ -41,7 +42,7 @@ Một nửa số đầu vào còn là giả định. Trang "Giả định và ng
 
 ## Chạy thử
 
-Cần [Node.js](https://nodejs.org) 22 trở lên. Mọi phép tính chạy ngay trong trình duyệt, không cần máy chủ, không cần mạng sau khi đã cài.
+Cần [Node.js](https://nodejs.org) 22.12 trở lên. Mọi phép tính chạy ngay trong trình duyệt, không cần máy chủ, không cần mạng sau khi đã cài.
 
 ```sh
 npm install
@@ -69,7 +70,7 @@ Phép tính đã được kiểm. **Dự báo thì chưa**, vì chưa có lô cu
 ## Giới hạn
 
 - Kết quả đúng tới đâu là tùy giả định đúng tới đó.
-- Chi phí của người nuôi được sửa sau khi đã thấy kết quả đầu tiên, vì lúc đó mới có nguồn. Lần sửa làm họ lỗ nặng hơn. Các số khác giữ nguyên từ bản đầu.
+- Chi phí của người nuôi được sửa sau khi đã thấy kết quả đầu tiên, vì lúc đó mới có nguồn. Thức ăn thường gặp giảm làm họ đỡ lỗ, thêm tiền công và hao mòn thì lỗ nặng hơn, gộp lại là lỗ nặng hơn. Các số khác giữ nguyên từ bản đầu.
 - Hai cặp số có liên hệ với nhau, còn lại xem như độc lập.
 - Cả lô dùng chung một giá và một khối lượng trung bình.
 - Số đã sửa được lưu trong trình duyệt. Mở hai thẻ cùng lúc thì thẻ sửa sau ghi đè thẻ trước.

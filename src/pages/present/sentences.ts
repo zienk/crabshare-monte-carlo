@@ -1,5 +1,6 @@
 // Every sentence of the screens that concludes something, as pure functions of the results, so that
 // other defaults cannot leave a false sentence on the wall. Few words: the students say the rest.
+import type { LATEST_ROE_PRICE } from '../../engine/defaults';
 import type { Shape } from '../../engine/dist';
 import type { Party } from '../../engine/simulate';
 import type { PartySummary } from '../../engine/stats';
@@ -17,33 +18,45 @@ const lower = (text: string) => text.charAt(0).toLocaleLowerCase('vi') + text.sl
 /** An amount with three digits: the rest is noise. */
 export const money = (amount: number): string => formatMoney(about(amount));
 
+/** Amounts of one batch to the đồng, so that whoever adds up the screen gets the same. */
+export const exactly = (amount: number): string => `${formatNumber(amount)}\u00a0đ`;
+
 /** -1, 0 or 1; 0 when the mean is too near 0 to tell. */
 const signOf = (summary: PartySummary): number => (verdictOf(summary) === 'unclear' ? 0 : Math.sign(summary.mean));
 
 // 1. The question
 export const rackMeaning = (runs: number): string =>
-  `Mỗi hộp là 1 lô cua. Cho máy thử ${formatNumber(runs)} lô, rồi đếm xem cứ 100 lô thì mấy lô lỗ.`;
+  `Mỗi ô là 1 lô cua. Cho máy thử ${formatNumber(runs)} lô, rồi đếm xem cứ 100 lô thì mấy lô lỗ.`;
 
 // 2. How a batch turns into money
 export function leftOver({ revenue, fee, capital, investor }: TypicalBatch): { kind: 'gain' | 'even' | 'short'; amount: number; text: string } {
   const left = revenue - fee - capital;
-  if (left > 0) return { kind: 'gain', amount: left, text: `Lời ${money(left)}, chia cho hai bên` };
+  if (left > 0) return { kind: 'gain', amount: left, text: `Còn ${exactly(left)}, chia cho hai bên` };
   if (left === 0) return { kind: 'even', amount: 0, text: 'Vừa đủ trả lại vốn, không có lời để chia' };
   return { kind: 'short', amount: -left, text: `Không có lời để chia. Nhà đầu tư ${roughly(investor)}` };
+}
+
+/** The share of the farmer is no gain yet: what raising the crabs really costs is still to come off. */
+export function farmerNote(farmer: number): string {
+  const all = 'tính cả chi phí nuôi, công và máy móc';
+  return farmer < 0 ? `Người nuôi chưa có lời: ${all} thì lô này ${roughly(farmer)}.` : `Với người nuôi, ${all} thì lô này ${roughly(farmer)}.`;
 }
 
 // 3. Where the numbers come from
 export function sourcesTitle(counts: Record<'source' | 'partial' | 'assumption', number>): string {
   const all = counts.source + counts.partial + counts.assumption;
   if (counts.source === all) return `Cả ${all} số đều có nguồn`;
-  return `${counts.source * 2 < all ? 'Chỉ ' : ''}${counts.source} trong ${all} số có nguồn đầy đủ`;
+  return `${counts.source * 2 < all ? 'Chỉ ' : ''}${counts.source} trong ${all} số có nguồn`;
 }
 
 const ROLE_NOTE: Record<keyof AskFirst, string> = {
   widest: 'làm kết quả đổi nhiều nhất',
   first: 'đổi nhiều nhất trong các số chưa có nguồn chắc',
-  weakest: 'yếu nhất: không có nguồn mà vẫn làm kết quả đổi nhiều',
+  weakest: 'chưa có nguồn nào, đổi nhiều nhất trong nhóm này',
 };
+
+export const sourcesNote = (moved: number): string =>
+  `“Có nguồn” là khoảng số lấy từ báo hoặc nghiên cứu. Mức thường gặp trong khoảng đó phần lớn do nhóm chọn. “Đổi nhiều nhất” là so ${moved} số đã thử dời, chưa gồm chết hàng loạt, bỏ cọc và hai mức liên hệ.`;
 
 /** What to say beside a number in the lists of sources, or null for most of them. A number gets the note that says most. */
 export function numberNote(key: string, ask: ByProduct<AskFirst>): string | null {
@@ -61,6 +74,15 @@ export const lotTitle = (product: ProductId, verdict: Record<Party, Verdict>): s
 export function average(summary: PartySummary): string {
   if (signOf(summary) === 0) return 'Trung bình quanh mức hòa vốn';
   return `Trung bình ${roughly(summary.mean)} mỗi lô`;
+}
+
+/** The farmer without labour and equipment, which a small farm may not count. */
+export const cashLine = (cash: PartySummary): string => `Chỉ trừ tiền mặt: ${countInWords(cash.loss)} lỗ`;
+
+/** The roe crab at the latest price in the papers, beside the price that is assumed. */
+export function latestLine(assumed: number, latest: Lot, { day, range }: typeof LATEST_ROE_PRICE): string {
+  const { investor } = latest.parties;
+  return `Đang giả định giá bán trung bình ${roughNumber(assumed)} đ/kg. Báo ngày ${day} chỉ ghi ${formatNumber(range.low)}–${formatNumber(range.high)}. Với giá đó, nhà đầu tư lỗ ${countInWords(investor.loss)}, trung bình ${roughly(investor.mean)}.`;
 }
 
 // 6. Why
@@ -90,7 +112,7 @@ export function divisionTitle(lots: ByProduct<Lot>, division: ByProduct<Division
   if (meat !== roe || meat === 'other') return 'Đổi cách chia: mỗi loại cua ra một kết quả khác';
   if (meat === 'same') return 'Không cách chia nào đều hơn cách đang dùng';
   if (meat === 'both') return 'Có cách chia ổn cho cả nhà đầu tư và người nuôi';
-  return meat === 'toFarmer' ? 'Người nuôi đỡ lỗ thì nhà đầu tư lỗ thêm' : 'Nhà đầu tư đỡ lỗ thì người nuôi lỗ thêm';
+  return meat === 'toFarmer' ? 'Người nuôi đỡ lỗ thì nhà đầu tư chịu thiệt' : 'Nhà đầu tư đỡ lỗ thì người nuôi chịu thiệt';
 }
 
 export const triedLine = ({ meat, roe }: ByProduct<Division>): string =>
@@ -123,8 +145,8 @@ export const checkedTitle = ({ csharp, python }: Checks): string =>
 
 export const csharpLine = ({ compared, off }: Check): string =>
   off === 0
-    ? `Khớp từng đồng với code của CrabShare trên ${formatNumber(compared)} ca chia tiền`
-    : `Lệch ${formatNumber(off)} trên ${formatNumber(compared)} ca chia tiền so với code của CrabShare`;
+    ? `Khớp từng đồng với phần chia tiền của CrabShare trên ${formatNumber(compared)} lần thử`
+    : `Lệch ${formatNumber(off)} trên ${formatNumber(compared)} lần thử so với phần chia tiền của CrabShare`;
 
 export const pythonLine = ({ compared, off }: Check): string =>
   off === 0
@@ -135,15 +157,16 @@ export const SPREAD_NAME: Record<Shape, string> = { pert: 'Dồn quanh mức th�
 
 export function spreadTitle(spread: Record<Shape, PartySummary>): string {
   const [pert, triangular] = [spread.pert, spread.triangular].map(signOf);
-  if (pert === triangular && pert !== 0) return `Cua gạch: rải số cách nào cả lô cũng ${pert < 0 ? 'lỗ' : 'lời'} trung bình`;
-  if (pert * triangular < 0) return 'Cua gạch: đổi cách rải số là cả lô đổi giữa lời và lỗ';
+  if (pert === triangular && pert !== 0) return `Cua gạch: bốc số cách nào cả lô cũng ${pert < 0 ? 'lỗ' : 'lời'} trung bình`;
+  if (pert * triangular < 0) return 'Cua gạch: đổi cách bốc số là cả lô đổi giữa lời và lỗ';
   return 'Cua gạch: cả lô quanh mức hòa vốn, chưa nói chắc được';
 }
 
 // 9. What next
 export interface Step {
-  /** The picture of an earlier screen that this follows from. */
-  from: 'total' | 'pay' | 'spread';
+  /** The picture of an earlier screen that this follows from, and the crab it is about. */
+  from: 'total' | 'pay' | 'price';
+  product: ProductId;
   action: string;
   because: string;
 }
@@ -152,7 +175,8 @@ export function nextSteps(r: {
   lots: ByProduct<Lot>;
   pay: { paid: number; spent: number };
   ask: ByProduct<AskFirst>;
-  spread: Record<Shape, PartySummary>;
+  price: ByProduct<Price>;
+  latest: typeof LATEST_ROE_PRICE;
   nameOf(key: NonNullable<AskFirst['first']>): string;
 }): Step[] {
   const losing = PRODUCTS.filter((product) => signOf(r.lots[product].total) < 0);
@@ -160,13 +184,19 @@ export function nextSteps(r: {
   const short = Math.round(r.pay.paid) < Math.round(r.pay.spent);
   const paidAndSpent = `Mỗi con mỗi ngày đang trả ${formatMoney(r.pay.paid)}, tốn khoảng ${formatMoney(r.pay.spent)}`;
   const first = [...new Set(PRODUCTS.flatMap((product) => r.ask[product].first ?? []))].map((key) => lower(r.nameOf(key)).replace(' thực tế', ''));
-  // A batch that loses under both ways of drawing the numbers is no candidate for a trial.
-  const trial = losing.includes('roe') ? (losing.includes('meat') ? null : 'cua thịt') : 'cua gạch';
-  const shaky = signOf(r.spread.pert) !== signOf(r.spread.triangular) || signOf(r.spread.pert) === 0;
+  // A batch that loses before anybody divides it is no candidate for a trial.
+  const trial = (['roe', 'meat'] as const).find((product) => !losing.includes(product));
+  const needed = trial ? r.price[trial].needed : null;
+  const askFarm = first.length > 0 ? `Hỏi trại thật ${inList(first)}` : 'Xin số thật từ trại';
+  const papers =
+    trial === 'roe' && needed !== null && r.latest.range.high < needed
+      ? `. Báo ngày ${r.latest.day} chỉ ghi ${formatNumber(r.latest.range.low)}–${formatNumber(r.latest.range.high)}`
+      : '';
   return [
     {
       from: 'total',
-      action: losing.length > 0 ? `Chưa mở lô ${names} với giá và chi phí hiện tại` : 'Giữ lô nhỏ cho tới khi có số thật',
+      product: losing[0] ?? 'meat',
+      action: losing.length > 0 ? `Chưa mở lô ${names} với giá và chi phí đang giả định` : 'Giữ lô nhỏ cho tới khi có số thật',
       because:
         losing.length > 0
           ? `Chưa chia tiền, ${losing.map((product) => `mỗi lô ${lower(PRODUCT_NAME[product])} đã lỗ trung bình ${money(-r.lots[product].total.mean)}`).join(', ')}`
@@ -174,13 +204,19 @@ export function nextSteps(r: {
     },
     {
       from: 'pay',
+      product: 'meat',
       action: short ? 'Tính lại mức trả người nuôi trước khi ký với trại' : 'Giữ mức trả người nuôi, đo lại chi phí tại trại',
       because: short ? `${paidAndSpent}. Trả thêm thì nhà đầu tư chịu` : paidAndSpent,
     },
     {
-      from: 'spread',
-      action: `${first.length > 0 ? `Hỏi trại thật ${inList(first)}` : 'Xin số thật từ trại'}${trial ? `, rồi thử một lô ${trial} nhỏ` : ' trước khi thử lô nào'}`,
-      because: shaky ? 'Cua gạch đang quanh mức hòa vốn, cần số thật mới biết lời hay lỗ' : 'Chưa có lô thật nào để so với mô phỏng',
+      from: 'price',
+      product: trial ?? 'roe',
+      action: !trial
+        ? `${askFarm} trước khi thử lô nào`
+        : needed === null
+          ? `${askFarm}, rồi thử một lô ${lower(PRODUCT_NAME[trial])} nhỏ`
+          : `Chỉ thử lô ${lower(PRODUCT_NAME[trial])} khi bán từ khoảng ${roughNumber(needed)} đ/kg`,
+      because: trial && needed !== null ? `Đó là giá để cả lô hòa vốn${papers}. ${askFarm} trước khi thử` : 'Chưa có lô thật nào để so với mô phỏng',
     },
   ];
 }

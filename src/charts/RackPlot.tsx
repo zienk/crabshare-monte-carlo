@@ -27,7 +27,7 @@ const MOVE_MS = 220;
 
 export function RackPlot({
   values,
-  unitLabel = 'Mỗi hộp là 1 lô',
+  unitLabel = 'Mỗi ô là 1 lô',
   marker = null,
   onMarker,
   markerLabel = 'Mốc so sánh',

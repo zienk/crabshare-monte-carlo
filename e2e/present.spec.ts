@@ -143,6 +143,20 @@ test('without the calculation the saved results are shown, and called saved', as
   await untilWorkedOut(page);
 });
 
+test('a calculation that never answers gives way to the saved results', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.Worker = class extends EventTarget {
+      postMessage() {}
+      terminate() {}
+    } as unknown as typeof Worker;
+  });
+  await present(page);
+  await page.keyboard.press('4');
+  await expect(main(page)).toContainText('Đang tính');
+  await expect(page.getByText('Kết quả đã lưu')).toBeVisible({ timeout: 35_000 });
+  await expect(title(page)).toHaveText(/^Cua thịt: /);
+});
+
 test('before the results nothing is shown as a fact, moving does not wait, and nothing jumps when they come', async ({ page }) => {
   let letGo = () => {};
   const held = new Promise<void>((resolve) => (letGo = resolve));
