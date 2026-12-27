@@ -74,6 +74,7 @@ test('an edit is marked, survives a reload and goes away with the reset of the p
   await reset.click();
   await expect(price).toHaveValue('330.000');
   await expect(reset).toBeDisabled();
+  await expect(reset).toBeFocused();
 });
 
 test('the reset of the menu covers every page and can be undone', async ({ page }) => {
@@ -91,6 +92,16 @@ test('the reset of the menu covers every page and can be undone', async ({ page 
   await page.getByRole('button', { name: 'Hoàn tác' }).click();
   await expect(fee).toHaveValue('5');
   expect(await savedState(page)).toMatchObject({ runs: 1_000_000, ruleB: { rules: { platformFeePct: 5 } } });
+});
+
+test('undo is offered only until the next change, which it would throw away', async ({ page }) => {
+  await open(page, '#/quy-tac');
+  await numberField(page, 'Phí nền tảng').fill('5');
+  await (await openMenu(page)).getByRole('button', { name: /^Đặt lại mặc định/ }).click();
+  const undo = page.getByRole('button', { name: 'Hoàn tác' });
+  await expect(undo).toBeVisible();
+  await numberField(page, 'Phần lời của người nuôi').fill('25');
+  await expect(undo).toHaveCount(0);
 });
 
 test('a saved scenario file brings the numbers back', async ({ page }) => {
@@ -135,6 +146,7 @@ test('a damaged saved state does not keep the app from opening', async ({ page }
   await page.addInitScript(() => localStorage.setItem('crabshare-monte-carlo', '{"app":"crabshare-monte-carlo","version":1,"state":{}}'));
   const errors = await open(page, '#/lo');
   await expect(rangeField(page, 'Tỷ lệ sống', 'Thường gặp')).toHaveValue('85');
+  await expect(page.getByText('Không đọc được các số đã nhập lần trước, nên mọi số đang ở mức mặc định.')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

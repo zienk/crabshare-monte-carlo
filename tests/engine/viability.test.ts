@@ -572,5 +572,9 @@ describe('stress cases', () => {
       expect(cell.totalLoss).toBe(r.investor.filter((x, i) => x + r.farmer[i] + r.platform[i] < 0).length / n);
     }
     expect(stressCell(roe, 'base', 3, 1_000).verdict.platform).toBe('missing');
+
+    // Free crabs that eat nothing and all die: the money only changes hands, and 0 đ is not a loss.
+    const nothing = inputsOf(roe, { survivalPct: fixed(0), buyPrice: fixed(0), feedActual: fixed(0), utilActual: fixed(0) });
+    expect(stressCell({ ...nothing, labourPerCrabDay: null, equipmentPerCrabDay: null }, 'base', 3, 1_000).totalLoss).toBe(0);
   });
 });

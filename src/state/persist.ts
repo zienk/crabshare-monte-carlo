@@ -23,6 +23,16 @@ export function loadState(storage: SavePlace | null): AppState {
   }
 }
 
+/** Something was saved, but `loadState` could not use it: the reader's numbers are gone and should be told so. */
+export function isSaveUnreadable(storage: SavePlace | null): boolean {
+  try {
+    const text = storage?.getItem(STORAGE_KEY);
+    return !!text && !importScenario(text).ok;
+  } catch {
+    return false;
+  }
+}
+
 /** Saves in the format of a scenario file. Storage that is blocked or full only means that nothing is remembered. */
 export function saveState(storage: SavePlace | null, state: AppState): void {
   try {

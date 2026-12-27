@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { exportScenario } from '../../src/state/files';
-import { loadState, saveState, STORAGE_KEY } from '../../src/state/persist';
+import { isSaveUnreadable, loadState, saveState, STORAGE_KEY } from '../../src/state/persist';
 import { defaultState } from '../../src/state/state';
 import { memoryStorage } from './memoryStorage';
 
@@ -23,6 +23,13 @@ describe('saved state', () => {
       expect(loadState(memoryStorage({ [STORAGE_KEY]: text }))).toEqual(defaultState());
     },
   );
+
+  test('is called unreadable only when there was something to read', () => {
+    expect(isSaveUnreadable(memoryStorage({ [STORAGE_KEY]: '{"app"' }))).toBe(true);
+    expect(isSaveUnreadable(memoryStorage({ [STORAGE_KEY]: exportScenario(edited) }))).toBe(false);
+    expect(isSaveUnreadable(memoryStorage())).toBe(false);
+    expect(isSaveUnreadable(null)).toBe(false);
+  });
 
   test('the app works without storage', () => {
     expect(loadState(null)).toEqual(defaultState());

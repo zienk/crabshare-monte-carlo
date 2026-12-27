@@ -109,8 +109,10 @@
     font-weight: 500;
     white-space: nowrap;
   }
-  .button:disabled {
+  .button:disabled,
+  .button[aria-disabled='true'] {
     opacity: 0.5;
+    cursor: default;
   }
   .button--primary {
     background: var(--color-action);
