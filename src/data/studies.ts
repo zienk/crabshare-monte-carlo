@@ -2,7 +2,7 @@
 // One study or one farm is one line per measure. The rules are in docs/cach-chon-so.md.
 import { median, studyLevels } from '../engine/levels';
 import type { Range3 } from '../engine/types';
-import all from './studies.json';
+import all from './studies.json' with { type: 'json' };
 
 export type Measure =
   | 'survival' // %

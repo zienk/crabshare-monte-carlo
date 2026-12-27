@@ -12,11 +12,12 @@ Công cụ này **kiểm tra mô hình**, không phải để chứng minh dự 
 
 | Điều tìm được | Việc CrabShare có thể làm |
 |---|---|
-| Cua thịt lỗ ngay từ trước khi chia tiền: cả lô trung bình lỗ 2,26 triệu | Chưa nên mở lô cua thịt với giá và chi phí đang giả định. Giá bán trung bình phải từ khoảng 465.000 đ/kg cả lô mới hòa vốn, đang giả định trung bình 342.000 đ/kg |
-| Cua gạch gần hòa vốn: cả lô trung bình lời 0,14 triệu, chưa trừ chi phí vận hành của CrabShare. Đổi cách bốc số thì thành lỗ 0,62 triệu. Kết quả này dựa trên giá bán trung bình 600.000 đ/kg, trong khi báo ngày 3/11/2026 chỉ ghi 350.000–400.000 | Chỉ thử một lô nhỏ khi đã chốt được giá bán từ khoảng 591.000 đ/kg, và đã hỏi trại thật tiền thức ăn |
-| Người nuôi lỗ gần như mọi lô. Hệ thống trả khoảng 704 đ mỗi con mỗi ngày, còn chi phí giả định trung bình khoảng 1.495 đ, gồm 965 đ thức ăn, điện nước và 530 đ công, máy móc | Xem lại định mức chi phí trước khi ký với trại |
-| Tiền thức ăn trả theo số cua lúc thả, còn cua chết thì không ăn. Với cua thịt, cua sống nhiều hơn mà người nuôi lại lỗ nhiều hơn. Với cua gạch, phải sống từ khoảng 85% thì người nuôi mới đỡ lỗ hơn, vì từ mức đó mới được chia đủ phần lời | Cân nhắc trả theo số cua còn sống |
-| Tiền thức ăn làm kết quả đổi nhiều nhất trong các số **chưa có nguồn chắc**. Giá bán còn làm kết quả đổi nhiều hơn, nhưng đã có nguồn tham khảo | Hỏi trại thật tiền thức ăn trước, rồi thay giá bán bằng giá thật của mình khi có |
+| Cua thịt lỗ ngay từ trước khi chia tiền: cả lô trung bình lỗ 3,32 triệu. Giá của quý nào trong hai năm qua cũng không đủ | Chưa nên mở lô cua thịt với giá và chi phí đang giả định. Giá bán trung bình phải từ khoảng 502.000 đ/kg cả lô mới hòa vốn, đang giả định trung bình 298.000 đ/kg |
+| Cua gạch có lời trước khi chia: cả lô trung bình lời 1,06 triệu, chưa trừ chi phí vận hành của CrabShare, nhưng vẫn lỗ 32 trên 100 lô | Đáng thử một lô nhỏ, khi chốt được giá bán từ khoảng 496.000 đ/kg và mua được cua dưới khoảng 265.000 đ/kg |
+| Người nuôi lỗ gần như mọi lô ở cả hai loại. Hệ thống trả khoảng 704 đ mỗi con mỗi ngày, còn chi phí giả định trung bình khoảng 1.617 đ, gồm 897 đ thức ăn, điện nước và 720 đ công, máy móc | Tính lại mức trả trước khi ký với trại. Với cua gạch, trả khoảng 1.400 đ và giữ phần chia 20% thì trong mô phỏng cả hai bên đều có lời trung bình |
+| Cứ 100 lô thì khoảng 72 lô người nuôi hụt tiền mặt giữa vụ. Trả đợt đầu nhiều hơn chỉ dời ngày hụt, không hết hụt | Tổng tiền trả mới là chỗ phải sửa, không phải lịch trả |
+| Bán vào quý nào khác nhau rất nhiều: cua gạch lời 3,78 triệu với giá quý 1/2025, lỗ 0,91 triệu với giá quý 4/2025 | Tính ngày thả để thu hoạch gần Tết, và chốt giá với người mua từ trước |
+| Tiền thức ăn trả theo số cua lúc thả, còn cua chết thì không ăn. Với cua thịt, cua sống nhiều hơn mà người nuôi lại lỗ nhiều hơn. Với cua gạch, phải sống từ khoảng 85% thì người nuôi mới đỡ lỗ hơn | Cân nhắc trả theo số cua còn sống |
 
 Các gợi ý này là hướng để nhóm bàn tiếp. Mô phỏng chưa thử hết hệ quả của chúng, ví dụ chưa thử cách trả theo số cua còn sống.
 
@@ -27,13 +28,13 @@ Bấm "Trình bày" ở góc trên. Có chín màn, mỗi màn chỉ nói một 
 | Màn | Nói gì | Khoảng |
 |---|---|---|
 | 1. Câu hỏi | "Chưa có lô cua thật nào, làm sao biết cách chia tiền của CrabShare có ổn không?" Nhóm cho máy thử 100.000 lô, rồi đếm xem cứ 100 lô thì mấy lô lỗ. Mỗi ô trên hình là một lô | 20 giây |
-| 2. Một lô cua ra tiền thế nào | Lấy 100 con cua thịt, mọi số ở mức thường gặp. Nhà đầu tư góp 6,18 triệu, trong đó 2,13 triệu trả người nuôi lo thức ăn và điện nước. Bán được 6,44 triệu, trừ phí 2%, trả lại vốn, còn 126.000 đ để chia 80 và 20. "Phần còn lại rất mỏng, nên lệch một chút là lỗ." Rồi chỉ dòng cuối: người nuôi được chia 25.000 đ nhưng tính cả chi phí thì lô này họ lỗ 1,6 triệu | 40 giây |
-| 3. Số nào có nguồn | Trong 18 số chỉ 5 số có nguồn, và cả 5 số đó thì mức thường gặp phần lớn vẫn do nhóm chọn. Trong 13 số đã thử dời, giá bán làm kết quả đổi nhiều nhất. Điện nước chưa có nguồn nào | 30 giây |
-| 4. Cua thịt | Nhà đầu tư lỗ 54 trên 100 lô. Người nuôi lỗ gần như mọi lô. Nói rõ: số của người nuôi đã trừ công và máy móc, nếu chỉ trừ tiền mặt thì vẫn lỗ 82 trên 100 lô. Cua thịt không ổn cho cả hai | 30 giây |
-| 5. Cua gạch | Nhà đầu tư lỗ 15 trên 100 lô, người nuôi lỗ 99 trên 100 lô. Nhà đầu tư ổn mà người nuôi thì không. Rồi tự nói ra điểm yếu: "Kết quả này dựa trên giá 600.000 đ/kg. Báo mới nhất chỉ ghi 350.000–400.000, và với giá đó gần như lô nào cũng lỗ" | 35 giây |
-| 6. Vì sao | Gộp cả ba bên, cua thịt đã lỗ 95 trên 100 lô, nên chia kiểu nào cũng có bên lỗ. Người nuôi được trả 704 đ mỗi con mỗi ngày mà tốn khoảng 1.495 đ | 30 giây |
-| 7. Cải thiện được gì | Đã thử 65 cách chia, đây là cách đều rủi ro nhất, vạch đen là mức trước khi đổi. Với cua gạch, người nuôi lên trên mức hòa vốn một chút, còn nhà đầu tư từ "Ổn" thành "Bấp bênh". "Trả người nuôi thêm là nhà đầu tư chịu." Đổi cách chia không cứu được cua thịt: giá bán phải từ khoảng 465.000 đ/kg | 35 giây |
-| 8. Đã kiểm gì, chưa biết gì | "Phép tính đã kiểm, dự báo thì chưa." Cua gạch chưa chắc: đổi cách bốc số thì cả lô từ lời 141.000 đ thành lỗ 619.000 đ | 30 giây |
+| 2. Một lô cua ra tiền thế nào | Lấy 100 con cua thịt, mọi số ở mức thường gặp. Lô dùng 5,48 triệu vốn của nhà đầu tư, trong đó 2,48 triệu trả người nuôi lo thức ăn và điện nước. Bán được 4,71 triệu, trừ phí 2% rồi trả vốn thì thiếu 863.000 đ, nhà đầu tư chịu. Rồi chỉ dòng cuối: người nuôi không được chia đồng nào, tính cả chi phí thì lô này họ lỗ 2,17 triệu | 40 giây |
+| 3. Số nào có nguồn | Trong 18 số có 4 số đủ nguồn, 5 số có một phần, 9 số là giả định. "Giá lấy từ 53 trang báo trong hai năm, chọn theo quy tắc viết trước khi chạy." Điện nước là số yếu nhất vì chưa trại nào công bố hóa đơn | 30 giây |
+| 4. Cua thịt | Nhà đầu tư lỗ 68 trên 100 lô. Người nuôi lỗ gần như mọi lô. Nói rõ: số của người nuôi đã trừ công và máy móc, nếu chỉ trừ tiền mặt thì lỗ 69 trên 100 lô. Cua thịt không ổn cho cả hai | 30 giây |
+| 5. Cua gạch | Nhà đầu tư lỗ 10 trên 100 lô, người nuôi lỗ 98 trên 100 lô. Nhà đầu tư ổn mà người nuôi thì không. Rồi tự nói ra hai điểm yếu: "Với giá của quý rẻ nhất thì 72 trên 100 lô lỗ, tính gộp ba bên. Và giá mua cua mới có hai lần ghi nhận" | 35 giây |
+| 6. Vì sao | Gộp cả ba bên, cua thịt đã lỗ 95 trên 100 lô, nên chia kiểu nào cũng có bên lỗ. Người nuôi được trả 704 đ mỗi con mỗi ngày mà tốn khoảng 1.617 đ | 30 giây |
+| 7. Cải thiện được gì | Đã thử 65 cách chia, đây là cách đều rủi ro nhất, vạch đen là mức trước khi đổi. Với cua gạch, trả 1.400 đ mỗi con mỗi ngày thì nhà đầu tư lỗ 36 trên 100 lô, người nuôi lỗ 26 trên 100 lô, cả hai đều có lời trung bình. "Trả người nuôi thêm là nhà đầu tư chịu, nhưng cua gạch còn đủ phần dư để chia lại." Cua thịt thì không cứu được bằng cách chia: giá bán phải từ khoảng 502.000 đ/kg | 35 giây |
+| 8. Đã kiểm gì, chưa biết gì | "Phép tính đã kiểm, dự báo thì chưa." Đổi cách bốc số thì phần lời của cả lô cua gạch từ 1,06 còn 0,46 triệu | 30 giây |
 | 9. CrabShare nên làm gì tiếp | Đọc ba việc, mỗi việc chỉ vào hình bên cạnh, là kết quả vừa xem. "Đây là hướng để bàn, chưa phải điều đã chứng minh" | 20 giây |
 
 Cách bấm:
@@ -44,11 +45,14 @@ Cách bấm:
 - Phần này luôn dùng bộ số mặc định, dù ở trang khác đang sửa số.
 - Nếu góc dưới bên trái ghi "Kết quả đã lưu" thì máy không chạy được phép tính hoặc chạy quá 25 giây, và số trên màn là của lần chạy trước với cùng bộ số. Cứ trình bày tiếp.
 
-Nếu còn thời gian, bấm Esc, mở trang "Một lô cua" và để hội đồng chọn một số để đổi, ví dụ giá bán. Kết quả đổi ngay là phần dễ thuyết phục nhất.
+Nếu còn thời gian, bấm Esc rồi chọn một trong hai:
+
+- Trang "Một lô cua": để hội đồng chọn một số để đổi, ví dụ giá bán. Kết quả đổi ngay là phần dễ thuyết phục nhất.
+- Trang "Từng ngày": chọn cua gạch, xem "Người nuôi", bấm chạy. 100 ô là 100 con cua, đổi màu dần theo ngày. Kéo tới khoảng ngày 15 để chỉ chỗ người nuôi bắt đầu hụt tiền. Sau đó bấm lô tệ nhất để thấy một lô xấu diễn ra thế nào.
 
 ## 4. Câu hội đồng dễ hỏi
 
-Khó nhất là câu 3, 15 và 16. Cả nhóm nên tập ba câu này trước.
+Khó nhất là câu 3, 15, 16 và 18. Cả nhóm nên tập bốn câu này trước.
 
 **1. Mô phỏng này để làm gì khi dự án chưa chạy?**
 Để tìm chỗ yếu trước khi dùng tiền thật. Ví dụ nó cho thấy người nuôi lỗ gần như mọi lô với định mức hiện tại, điều nhìn vào quy tắc chia tiền khó thấy ngay.
@@ -59,13 +63,12 @@ Là cho máy làm thử rất nhiều lần, mỗi lần bốc ngẫu nhiên gi�
 *Mở:* trang "Một lô cua".
 
 **3. Các con số lấy ở đâu?**
-Từ báo, một nghiên cứu ở Cà Mau và quy tắc trong hệ thống. Mỗi số ghi rõ là có nguồn, có nguồn một phần hay giả định, kèm liên kết.
-Nói thật nếu bị hỏi có sửa số sau khi thấy kết quả không: có, một lần. Tiền thức ăn, tiền công và hao mòn máy móc của người nuôi được sửa sau lần chạy đầu, vì lúc đó mới tìm được nguồn. Lần sửa có hai chiều, phải nói cả hai:
-- Thức ăn thường gặp giảm từ 700 xuống 350 đ mỗi con mỗi ngày, theo định mức của CrabShare chứ không phải số đo ở trại. Riêng việc này làm người nuôi đỡ lỗ: cua thịt từ 1,45 còn 0,64 triệu, cua gạch từ 1,06 còn 0,33 triệu.
-- Thêm tiền công và hao mòn máy móc, trước đó chưa tính. Gộp cả hai thì lỗ nặng hơn ban đầu: cua thịt 2,09 triệu, cua gạch 1,60 triệu.
+Từ báo, cơ quan khuyến nông, trường đại học và nghiên cứu ở Việt Nam. Giá bán lấy từ 53 trang của 16 nơi đăng, từ tháng 1/2025 tới 12/2026. Tỷ lệ sống lấy từ sáu nghiên cứu, dự án ở Cà Mau, Kiên Giang, Nghệ An, Cần Thơ, Hà Tĩnh và Phú Yên. Trang bán hàng và mạng xã hội chỉ để so, không dùng để đặt số.
+Nói thật nếu bị hỏi có sửa số sau khi thấy kết quả không: có, hai lần.
+- Lần đầu, 27/12/2026: sửa tiền thức ăn, thêm tiền công và máy móc của người nuôi, vì lúc đó mới tìm được nguồn.
+- Lần sau, 28/12/2026: chọn lại toàn bộ. Nhóm viết quy tắc chọn số trước, tìm nguồn, nhập một lượt rồi mới chạy, và không quay lại sửa. Cua thịt xấu đi, từ lỗ 2,26 thành lỗ 3,32 triệu mỗi lô. Cua gạch khá lên, từ lời 0,14 thành lời 1,06 triệu.
 
-Các số khác giữ nguyên từ bản đầu.
-*Mở:* trang "Giả định và nguồn".
+*Mở:* trang "Giả định và nguồn", phần giá theo tháng và "Từng nghiên cứu và trại nuôi". Quy tắc và bảng trước, sau nằm ở `docs/cach-chon-so.md`.
 
 **4. Làm sao biết máy tính đúng?**
 Có bốn cách kiểm:
@@ -81,18 +84,22 @@ Chưa. Phép tính đã được kiểm, còn dự báo thì chưa, vì chưa c�
 Nói thêm nếu bị hỏi sâu: nghiên cứu Cà Mau không ghi giá bán, giá 340.000 đ/kg là nhóm tính ngược từ bảng của họ. Vì vậy phép so này kiểm công thức, không kiểm dự báo giá.
 
 **6. Kết quả lỗ vậy thì dự án thất bại à?**
-Không hẳn. Cua thịt không ổn với giá đang giả định. Cua gạch thì quanh mức hòa vốn nếu bán được trung bình 600.000 đ/kg, và lỗ nếu bán theo giá báo mới nhất. Công cụ còn chỉ ra cần đạt mức nào: với cua gạch, cả lô chỉ không lỗ khi thức ăn và điện nước dưới khoảng 1.030 đ mỗi con mỗi ngày, đang giả định trung bình 965 đ.
+Không hẳn. Cua thịt chưa ổn với giá và chi phí đang giả định. Cua gạch thì có chỗ để làm: cả lô có lời trung bình, và đổi mức trả người nuôi thì cả hai bên cùng có lời trong mô phỏng. Công cụ còn chỉ ra điều kiện phải giữ: với cua gạch, bán trung bình từ khoảng 496.000 đ/kg, mua dưới khoảng 265.000 đ/kg, cua sống từ khoảng 70%, thức ăn và điện nước dưới khoảng 1.340 đ mỗi con mỗi ngày.
+*Mở:* phần "Cần đạt bao nhiêu" ở trang "Có ổn không".
 
-**7. Với cua thịt, giá hòa vốn của nhà đầu tư khoảng 324.000 đ/kg, giá thường gặp 330.000 đ/kg, sao vẫn 54 trên 100 lô lỗ?**
-Giá hòa vốn tính khi mọi số khác ở mức thường gặp và không có sự cố. Trong mô phỏng, cua có thể chết nhiều hơn, nuôi lâu hơn, hoặc bán giá thấp hơn. Mức thường gặp chỉ cao hơn mức hòa vốn một chút, nên lệch nhẹ là lỗ.
-Đừng nhầm với 465.000 đ/kg: đó là giá bán trung bình để **cả lô** hòa vốn, tính cả phần lỗ của người nuôi.
+**7. Với cua thịt, sao lúc thì nói cần 320.000 đ/kg, lúc thì 502.000 đ/kg?**
+Hai câu hỏi khác nhau:
+- Khoảng 320.000 đ/kg là giá để **nhà đầu tư** hòa vốn khi mọi số khác ở mức thường gặp và không có sự cố.
+- Khoảng 502.000 đ/kg là giá bán trung bình để **cả lô** hòa vốn, tính cả phần lỗ của người nuôi và những lô gặp sự cố.
+
+Giá thường gặp chỉ 270.000 đ/kg, thấp hơn cả hai.
 *Mở:* phần "Yếu tố nào quyết định lời lỗ?" ở trang "Một lô cua".
 
 **8. Sao CrabShare không lỗ lô nào?**
-Vì chưa trừ chi phí vận hành của CrabShare, và trang có ghi rõ điều này. Mọi con số "cả lô" cũng chưa trừ khoản này: riêng cua gạch, chỉ cần chi phí vận hành khoảng 141.000 đ mỗi lô là phần lời của cả lô hết sạch. Muốn biết CrabShare có sống được không thì xem trang "Cả nền tảng".
+Vì chưa trừ chi phí vận hành của CrabShare, và trang có ghi rõ điều này. Mọi con số "cả lô" cũng chưa trừ khoản này: riêng cua gạch, chi phí vận hành tới khoảng 1,06 triệu mỗi lô là phần lời của cả lô hết sạch. Muốn biết CrabShare có sống được không thì xem trang "Cả nền tảng".
 
 **9. Sao không chỉnh số cho có lời?**
-Vì khi đó kết quả không còn dùng để quyết định được. Nhóm chỉ sửa một lần, ghi lại lý do, và gộp lại thì kết quả xấu đi chứ không đẹp lên (xem câu 3).
+Vì khi đó kết quả không còn dùng để quyết định được. Nhóm viết quy tắc chọn số trước khi chạy và ghi lại kết quả trước, sau, cả phần xấu đi lẫn phần khá lên (xem câu 3).
 
 **10. Vì sao không dùng Excel?**
 Excel làm được bản đơn giản. Bản này chạy đúng quy tắc của CrabShare, thử 100.000 lô mỗi khi đổi một số, và có bài kiểm tra tự động. Làm vậy trong Excel khó kiểm lỗi hơn nhiều.
@@ -106,12 +113,12 @@ Chỉ có ba mức: thấp, thường gặp, cao. PERT là cách quen dùng khi 
 
 | Cả lô, trung bình | PERT, đang dùng | Tam giác |
 |---|---|---|
-| Cua thịt | lỗ 2,26 triệu | lỗ 3,00 triệu |
-| Cua gạch | lời 0,14 triệu | lỗ 0,62 triệu |
+| Cua thịt | lỗ 3,32 triệu | lỗ 3,59 triệu |
+| Cua gạch | lời 1,06 triệu | lời 0,46 triệu |
 
-Xấu hơn là vì cách tam giác kéo cả mức trung bình đi, không chỉ trải rộng ra: tỷ lệ sống trung bình từ 81,8% xuống 78,7%, thức ăn từ 407 lên 463 đ, điện nước từ 558 lên 617 đ.
+Xấu hơn là vì cách tam giác kéo cả mức trung bình đi, không chỉ trải rộng ra: tỷ lệ sống trung bình từ 81,7% xuống 79,3%, thức ăn từ 338 lên 427 đ, điện nước từ 558 lên 617 đ.
 
-Kết luận về cua thịt và người nuôi không đổi. Riêng "cua gạch gần hòa vốn" thì **chưa chắc**: nó tùy cách bốc số, nên cần số thật từ trại mới biết.
+Kết luận không đổi: cua thịt vẫn lỗ, cua gạch vẫn có lời trước khi chia. Nhưng phần lời của cua gạch giảm hơn một nửa, nên đừng coi con số 1,06 triệu là chắc.
 *Mở:* bảng "Kết luận có đổi không?" ở trang "Độ tin cậy".
 
 **13. Các yếu tố có ảnh hưởng nhau không?**
@@ -120,32 +127,40 @@ Có hai cặp: giá mua đi theo giá bán, và bán càng chậm thì giảm gi
 **14. Nó khác gì với phần đã có trong hệ thống?**
 Hệ thống CrabShare không hiện lợi nhuận dự kiến cho nhà đầu tư, vì quy tắc nghiệp vụ cấm (BR-219). Công cụ này nằm ngoài, chỉ nhóm dùng để thiết kế quy tắc.
 
-**15. Báo mới nhất ghi cua gạch 350.000–400.000 đ/kg, sao nhóm để 600.000?**
-600.000 là mức nhóm chọn ở giữa các giá báo nêu trong một năm: 800.000–850.000 (31/12/2025), 550.000–750.000 (6/10/2026) và 350.000–400.000 (3/11/2026). Giá đang đi xuống, nên con số này có thể quá cao, và nhóm nói rõ điều đó ngay trên màn 5.
-Nếu bán theo giá mới nhất thì nhà đầu tư lỗ hơn 99 trên 100 lô, trung bình 2,09 triệu, còn cả lô lỗ trung bình 3,90 triệu. Cả lô chỉ hòa vốn khi bán trung bình từ khoảng 591.000 đ/kg. Vì vậy phải chốt được giá với người mua trước, rồi mới mở lô cua gạch.
-*Mở:* màn 5 của phần trình bày.
+**15. Giá cua lên xuống mạnh, sao nhóm để cua gạch 550.000 đ/kg?**
+550.000 là số đứng giữa của tám quý, từ đầu 2025 tới cuối 2026. Quý nào cũng nặng như nhau, để tháng Tết hay lúc rớt giá không kéo lệch. Quý đắt nhất thường khoảng 750.000, quý rẻ nhất khoảng 450.000.
+Nếu bán theo giá quý rẻ nhất, quý 4/2025, thì 72 trên 100 lô lỗ tính gộp ba bên, trung bình lỗ 0,92 triệu. Vì vậy phải chốt được giá với người mua trước, rồi mới mở lô.
+Nói thêm cho đủ: giá trên trang bán hàng và mạng xã hội hai quý gần nhất thấp hơn giá báo khoảng 130.000–140.000 đ/kg.
+*Mở:* phần "Bán vào quý nào thì hơn?" ở trang "Có ổn không", hoặc hình giá theo tháng ở trang "Giả định và nguồn".
 
 **16. Ngoài đời trại vẫn nuôi, sao ở đây người nuôi lô nào cũng lỗ?**
 Có ba lý do:
-- Số này đã trừ tiền công của chính người nuôi và hao mòn máy móc. Chỉ trừ tiền mặt phải chi thì đỡ hơn, nhưng vẫn lỗ: cua thịt 82 trên 100 lô, trung bình 0,64 triệu; cua gạch 68 trên 100 lô, trung bình 0,33 triệu.
+- Số này đã trừ tiền công của chính người nuôi và hao mòn máy móc. Chỉ trừ tiền mặt phải chi thì đỡ hơn nhiều: cua thịt lỗ 69 trên 100 lô, trung bình lỗ 0,41 triệu; cua gạch lỗ 42 trên 100 lô, trung bình lời 0,11 triệu.
 - Người nuôi ở đây không được hưởng cả tiền bán cua. Họ chỉ nhận định mức và một phần lời, còn trại tự nuôi tự bán thì giữ hết.
 - Phần lớn trại nuôi hộp trên báo bán cua lột, cua cốm, không bán cua thịt hay cua gạch.
 
 Nói thêm cho công bằng: riêng cua thịt, với bộ số này thì tự nuôi tự bán cũng lỗ. Có thể giá và chi phí giả định chưa sát, nên việc đầu tiên vẫn là hỏi trại thật.
 
-**17. Nhà đầu tư cua gạch lời trung bình 1,53 triệu trên khoảng 8,8 triệu vốn, có tin được không?**
-Nên nghi ngờ, và nhóm không coi đó là dự báo. Nó dựa trên giá bán 600.000 đ/kg (xem câu 15). Cả lô chỉ lời 0,14 triệu, nên phần lời của nhà đầu tư gần như là phần người nuôi đang chịu lỗ, 1,60 triệu. Người nuôi không thể chịu như vậy lâu.
+**17. Nhà đầu tư cua gạch lời trung bình 2,27 triệu trên khoảng 6 triệu vốn, có tin được không?**
+Nên nghi ngờ, và nhóm không coi đó là dự báo. Cả lô chỉ lời 1,06 triệu, nên hơn một nửa phần lời của nhà đầu tư là phần người nuôi đang chịu lỗ, 1,39 triệu. Người nuôi không thể chịu như vậy lâu. Trả người nuôi đủ sống thì nhà đầu tư còn lời trung bình khoảng 0,54 triệu.
+
+**18. Cua gạch có lời, chỗ nào dễ sai nhất?**
+Giá mua cua. Nhóm chỉ tìm được hai lần ghi nhận, đều ở Cà Mau, ra mức thường gặp 210.000 đ/kg. Bộ số cũ để 300.000 đ/kg. Chỉ riêng việc trả giá mua về như cũ là cả lô từ lời 1,06 thành lỗ 0,71 triệu. Mua trung bình từ khoảng 265.000 đ/kg thì cả lô hết lời, trong khi một bài đầu năm 2025 ghi 300.000. Vì vậy trước khi thử lô thật phải hỏi giá mua ở vài thương lái.
+*Mở:* phần "Những chỗ còn yếu" ở trang "Giả định và nguồn", đang chọn cua gạch.
+
+**19. Trang "Từng ngày" có phải dự báo ngày nào ra sao không?**
+Không. Nó cho thấy thứ tự việc xảy ra và lúc nào ai hụt tiền, theo đúng quy tắc trả tiền của CrabShare. Cách cua chết theo ngày lấy từ bốn nghiên cứu nước ngoài, vì Việt Nam chưa có số đo. Mỗi đường trên hình đại diện cho 5 trong 100 lô.
 
 ## 5. Đừng nói
 
 - Con số phần trăm lời của nhà đầu tư. CrabShare cấm hiện lợi nhuận dự kiến (BR-219), và số này dựa trên giá bán chưa chắc.
-- "Dự án chắc chắn có lời" hoặc "an toàn 85%". Nên nói "trong mô phỏng, nhà đầu tư cua gạch lỗ khoảng 15 trên 100 lô".
-- "Nhóm chọn hết các số trước khi xem kết quả." Có ba số sửa sau, xem câu 3.
+- "Dự án chắc chắn có lời" hoặc "an toàn 90%". Nên nói "trong mô phỏng, nhà đầu tư cua gạch lỗ khoảng 10 trên 100 lô".
+- "Nhóm chọn hết các số trước khi xem kết quả." Số đã đổi hai lần sau khi thấy kết quả, xem câu 3. Điều nói được là: lần sau, quy tắc chọn số viết trước khi chạy.
 - "Mô phỏng đã được kiểm chứng với thực tế." Mới kiểm phép tính.
 - "Người nuôi có lời." Với bộ số mặc định thì không.
-- "Cua gạch an toàn." Cả lô quanh mức hòa vốn, và đổi cách bốc số hoặc bán theo giá báo mới nhất là thành lỗ.
+- "Cua gạch an toàn." Cứ 100 lô vẫn có 32 lô lỗ tính gộp ba bên, và chỉ cần giá mua cao hơn hoặc bán nhằm quý rẻ là thành lỗ.
 - "Trả theo số cua còn sống thì sẽ ổn." Cách này chưa được mô phỏng.
-- "Tiền thức ăn ảnh hưởng nhiều nhất." Chỉ đúng trong các số chưa có nguồn chắc, còn giá bán ảnh hưởng nhiều hơn.
+- "Trả 1.400 đ là đủ cho người nuôi." Đó là kết quả với chi phí đang giả định. Chi phí thật có thể cao hơn.
 
 ## 6. Từ cần hiểu trước khi lên bảng
 

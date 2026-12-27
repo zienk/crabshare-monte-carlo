@@ -7,5 +7,6 @@ export { LineChart, type LineChartProps, type LinePoint, type LineSeries } from 
 export { PriceChart, type PriceChartProps } from './PriceChart';
 export { RackPlot, type RackPlotProps } from './RackPlot';
 export { BOX_LOOK, CrabRack, type CrabRackProps } from './CrabRack';
+export { StudyChart, type StudyChartProps, type StudyRow } from './StudyChart';
 export { TrackChart, type DayEvent, type TrackChartProps } from './TrackChart';
 export { boxesOn, type BoxState } from './trackLayout';

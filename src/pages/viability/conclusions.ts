@@ -78,6 +78,24 @@ export function totalSentence(total: PartySummary): string {
   return `${start}, nhưng ${lower(lossSentence(total.loss)).replace(' bị lỗ', ' vẫn bị lỗ')}.`;
 }
 
+/** The same batch at the prices of each quarter: when it pays to sell. */
+export function quarterSentences(results: { quarter: string; total: PartySummary }[]): string[] {
+  const sorted = results.toSorted((a, b) => b.total.mean - a.total.mean);
+  const [best, worst] = [sorted[0], sorted.at(-1)!];
+  const gains = results.filter(({ total }) => verdictOf(total) !== 'unclear' && total.mean > 0).length;
+  const count =
+    gains === 0
+      ? `Theo giá của quý nào thì cả lô cũng không có lời trung bình.`
+      : gains === results.length
+        ? `Theo giá của cả ${results.length} quý, cả lô đều có lời trung bình.`
+        : `Cả lô có lời trung bình ở ${gains} trên ${results.length} quý có giá.`;
+  return [
+    count,
+    `Cao nhất là quý ${best.quarter}, ${roughly(best.total.mean)}. Thấp nhất là quý ${worst.quarter}, ${roughly(worst.total.mean)}.`,
+    ...(gains > 0 && gains < results.length ? ['Vì vậy nên tính ngày thả cua để thu hoạch đúng lúc giá cao, và chốt giá với người mua từ trước.'] : []),
+  ];
+}
+
 export function incentiveSentence(verdict: IncentiveVerdict, points: Incentive['points']): string {
   const [first, last] = [points[0], points.at(-1)!];
   if (verdict.kind === 'yes') return 'Có: cua sống nhiều hơn thì người nuôi được nhiều hơn.';

@@ -1,6 +1,8 @@
 import { useRef } from 'react';
+import { pointsOf } from '../../data/prices';
 import { perParty } from '../../engine/analysis';
 import { allowancePerCrabDay, GRID_ALLOWANCES, GRID_SHARES, verdicts, withRules } from '../../engine/viability';
+import { priceByQuarter } from '../../engine/levels';
 import type { Scenario } from '../../engine/types';
 import { useApp } from '../../state/store';
 import { useSimulation, type Async } from '../../state/useSimulation';
@@ -11,10 +13,13 @@ import { AskFirst } from './AskFirst';
 import { asJudged, bothSidesSentences, cushionSentence, rulesText, sameRules, verdictLine } from './conclusions';
 import { Needs } from './Needs';
 import { Answer, Part, Topic, Words } from './Part';
+import { Quarters } from './Quarters';
 import { IncentiveLine, WholeBatch } from './Reasons';
 import { RuleTrial } from './RuleTrial';
 import { Stress } from './Stress';
 import { Verdicts } from './Verdicts';
+
+const QUARTER_RUNS = 20_000;
 
 /** A result with the scenario it belongs to: an old one stays on screen while its successor is worked out. */
 interface Answered<T> {
@@ -39,6 +44,17 @@ export default function ViabilityPage() {
   const incentive = useSimulation(later((client, signal) => client.incentive(scenario, seed, signal)), [scenario, seed]);
   const grid = useSimulation(later((client, signal) => client.grid(scenario, seed, signal)), [scenario, seed]);
   const needs = useSimulation(later((client, signal) => client.needs(scenario, seed, signal)), [scenario, seed]);
+  const quarters = useSimulation(
+    later((client, signal) =>
+      Promise.all(
+        priceByQuarter(pointsOf(scenario.product, 'sell')).map(async (quarter) => {
+          const s = { ...scenario, inputs: { ...scenario.inputs, sellPrice: quarter.range } };
+          return { ...quarter, total: (await client.lot(s, seed, QUARTER_RUNS, signal)).total };
+        }),
+      ),
+    ),
+    [scenario, seed],
+  );
   const flips = useSimulation(later((client, signal) => client.flips(scenario, seed, signal)), [scenario, seed]);
 
   // The bad cases are run for the fairest rules too, so they wait for the grid and fail with it.
@@ -124,6 +140,11 @@ export default function ViabilityPage() {
             <Topic title="Mỗi con số phải tới mức nào thì cả lô hòa vốn?">
               <Part run={lotAndNeeds} room="min-h-[857px] @min-[720px]:min-h-[441px]">
                 {([{ result: lot }, { scenario, result }]) => <Needs scenario={scenario} needs={result.needs} total={lot.total} />}
+              </Part>
+            </Topic>
+            <Topic title="Bán vào quý nào thì hơn?" note="Thử lại lô này với giá bán thật ghi được ở từng quý, thay cho giá đang nhập.">
+              <Part run={quarters} room="min-h-[560px] @min-[720px]:min-h-[430px]">
+                {({ result }) => <Quarters results={result} />}
               </Part>
             </Topic>
           </Section>

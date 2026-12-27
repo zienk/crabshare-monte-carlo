@@ -34,7 +34,7 @@ export const DEFAULT_RULES: Rules = {
 const range = (low: number, mode: number, high: number): Range3 => ({ low, mode, high });
 
 // Spec 3.1. The levels follow from the stored prices and studies by the rules of docs/cach-chon-so.md, and
-// tests/engine/sources.test.ts holds them to that. Returns fresh objects, so callers may edit them.
+// tests/engine/studies.test.ts holds them to that. Returns fresh objects, so callers may edit them.
 export function defaultScenario(product: ProductId): Scenario {
   const meat = product === 'meat';
   return {

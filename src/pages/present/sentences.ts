@@ -56,7 +56,7 @@ const ROLE_NOTE: Record<keyof AskFirst, string> = {
 };
 
 export const sourcesNote = (moved: number): string =>
-  `“Có nguồn” là khoảng số lấy từ báo hoặc nghiên cứu. Mức thường gặp trong khoảng đó phần lớn do nhóm chọn. “Đổi nhiều nhất” là so ${moved} số đã thử dời, chưa gồm chết hàng loạt, bỏ cọc và hai mức liên hệ.`;
+  `“Có nguồn” là từ ba báo cáo, nghiên cứu hoặc trại trở lên. Mức thường gặp là số đứng giữa, theo quy tắc viết trước khi chạy. “Đổi nhiều nhất” là so ${moved} số đã thử dời, chưa gồm chết hàng loạt, bỏ cọc và hai mức liên hệ.`;
 
 /** What to say beside a number in the lists of sources, or null for most of them. A number gets the note that says most. */
 export function numberNote(key: string, ask: ByProduct<AskFirst>): string | null {
@@ -79,10 +79,9 @@ export function average(summary: PartySummary): string {
 /** The farmer without labour and equipment, which a small farm may not count. */
 export const cashLine = (cash: PartySummary): string => `Chỉ trừ tiền mặt: ${countInWords(cash.loss)} lỗ`;
 
-/** The roe crab at the prices of the cheapest quarter found, beside the price that is assumed. */
-export function cheapestLine(assumed: number, cheapest: Lot, { quarter, range }: QuarterPrice): string {
-  const { investor } = cheapest.parties;
-  return `Đang giả định giá bán trung bình ${roughNumber(assumed)} đ/kg. Quý rẻ nhất trong hai năm, quý ${quarter}, thường chỉ khoảng ${roughNumber(range.mode)}. Với giá quý đó, nhà đầu tư lỗ ${countInWords(investor.loss)}, trung bình ${roughly(investor.mean)}.`;
+/** The whole roe batch at the prices of the cheapest quarter found, beside the price that is assumed. One party alone could look fine at the cost of another. */
+export function cheapestLine(assumed: number, { total }: Lot, { quarter, range }: QuarterPrice): string {
+  return `Đang giả định giá bán trung bình ${roughNumber(assumed)} đ/kg. Quý rẻ nhất trong hai năm, quý ${quarter}, thường chỉ khoảng ${roughNumber(range.mode)}. Với giá quý đó, tính gộp ba bên thì ${countInWords(total.loss)} lỗ, trung bình ${roughly(total.mean)}.`;
 }
 
 // 6. Why
@@ -157,7 +156,7 @@ export const SPREAD_NAME: Record<Shape, string> = { pert: 'Dồn quanh mức th�
 
 export function spreadTitle(spread: Record<Shape, PartySummary>): string {
   const [pert, triangular] = [spread.pert, spread.triangular].map(signOf);
-  if (pert === triangular && pert !== 0) return `Cua gạch: bốc số cách nào cả lô cũng ${pert < 0 ? 'lỗ' : 'lời'} trung bình`;
+  if (pert === triangular && pert !== 0) return `Cua gạch: bốc số cách nào cũng ${pert < 0 ? 'lỗ, nhưng lỗ' : 'lời, nhưng lời'} bao nhiêu thì khác`;
   if (pert * triangular < 0) return 'Cua gạch: đổi cách bốc số là cả lô đổi giữa lời và lỗ';
   return 'Cua gạch: cả lô quanh mức hòa vốn, chưa nói chắc được';
 }
@@ -177,15 +176,18 @@ export function nextSteps(r: {
   ask: ByProduct<AskFirst>;
   price: ByProduct<Price>;
   cheapest: QuarterPrice;
+  /** Whether too few sources were found for what the crabs cost to buy: the largest cost of a batch. */
+  thinBuyPrice: ByProduct<boolean>;
   nameOf(key: NonNullable<AskFirst['first']>): string;
 }): Step[] {
   const losing = PRODUCTS.filter((product) => signOf(r.lots[product].total) < 0);
   const names = inList(losing.map((product) => lower(PRODUCT_NAME[product])));
   const short = Math.round(r.pay.paid) < Math.round(r.pay.spent);
   const paidAndSpent = `Mỗi con mỗi ngày đang trả ${formatMoney(r.pay.paid)}, tốn khoảng ${formatMoney(r.pay.spent)}`;
-  const first = [...new Set(PRODUCTS.flatMap((product) => r.ask[product].first ?? []))].map((key) => lower(r.nameOf(key)).replace(' thực tế', ''));
   // A batch that loses before anybody divides it is no candidate for a trial.
   const trial = (['roe', 'meat'] as const).find((product) => !losing.includes(product));
+  const toAsk = [...PRODUCTS.flatMap((product) => r.ask[product].first ?? []), ...(trial && r.thinBuyPrice[trial] ? (['buyPrice'] as const) : [])];
+  const first = [...new Set(toAsk)].map((key) => lower(r.nameOf(key)).replace(' thực tế', ''));
   const needed = trial ? r.price[trial].needed : null;
   const askFarm = first.length > 0 ? `Hỏi trại thật ${inList(first)}` : 'Xin số thật từ trại';
   const papers =
@@ -216,7 +218,7 @@ export function nextSteps(r: {
         : needed === null
           ? `${askFarm}, rồi thử một lô ${lower(PRODUCT_NAME[trial])} nhỏ`
           : `Chỉ thử lô ${lower(PRODUCT_NAME[trial])} khi bán từ khoảng ${roughNumber(needed)} đ/kg`,
-      because: trial && needed !== null ? `Đó là giá để cả lô hòa vốn${papers}. ${askFarm} trước khi thử` : 'Chưa có lô thật nào để so với mô phỏng',
+      because: trial && needed !== null ? `Đó là giá để cả lô hòa vốn${papers}. ${askFarm} trước` : 'Chưa có lô thật nào để so với mô phỏng',
     },
   ];
 }

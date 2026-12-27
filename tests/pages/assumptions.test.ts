@@ -2,8 +2,9 @@ import { describe, expect, test } from 'vitest';
 import check from '../../fixtures/python-check.json';
 import { defaultScenario } from '../../src/engine/defaults';
 import type { ProductId } from '../../src/engine/types';
+import { neededLevel } from '../../src/engine/viability';
 import { assumptionCsv, assumptionGroups, countKinds, RULES_COMMIT, valueText } from '../../src/pages/assumptions/rows';
-import { CHANGE } from '../../src/pages/assumptions/WeakPoints';
+import { CHANGE, ROE_BUY_LIMIT } from '../../src/pages/assumptions/WeakPoints';
 import { defaultState } from '../../src/state/state';
 
 const { plan } = defaultState();
@@ -73,4 +74,9 @@ test('the file holds every row with its three levels, its default and its source
   expect(price.slice(2, 9)).toEqual(['đ/kg', 280_000, 500_000, 900_000, 'Đã sửa', '280.000 / 550.000 / 900.000', 'Có nguồn']);
   expect(price.at(-1)).toContain('https://tuoitre.vn/');
   expect(body.find(([, name]) => name === 'Chi phí CrabShare cho mỗi lô')!.slice(3, 6)).toEqual(['', 'chưa tính', '']);
+});
+
+test('the buying price at which roe crab stops paying is the one the page writes', () => {
+  const { needed } = neededLevel(defaultScenario('roe'), 'buyPrice', 1, 20_000);
+  expect(Math.abs(needed! - ROE_BUY_LIMIT)).toBeLessThan(2_500);
 });

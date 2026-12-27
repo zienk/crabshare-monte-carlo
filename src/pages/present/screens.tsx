@@ -6,7 +6,7 @@ import { formatMoney, formatNumber } from '../../ui';
 import { lossSentence, PARTY_NAME, PRODUCT_NAME, uncountedNote } from '../shared/words';
 import { SIDES } from '../viability/conclusions';
 import { Bar, Rack, SpreadRack } from './pictures';
-import { CHEAPEST_ROE, farmerPay, MOVED, nameOfNumber, numbersBySource, RUNS, SCENARIOS, typicalBatch, type Results } from './results';
+import { CHEAPEST_ROE, farmerPay, MOVED, nameOfNumber, numbersBySource, RUNS, SCENARIOS, THIN_BUY_PRICE, typicalBatch, type Results } from './results';
 import {
   afterChange,
   average,
@@ -117,7 +117,7 @@ function Flow() {
             <path d={`M${feeEnd} 0H100V10H21Z`} />
           </svg>
         )}
-        <div className="present__left">
+        <div className={left.kind === 'gain' ? 'present__left' : 'present__none'}>
           <p>{tie(left.text)}</p>
           {left.kind === 'gain' && (
             <Bar
@@ -363,7 +363,7 @@ function Trust({ results: { spread } }: ScreenProps) {
 function Next({ results: { lots, ask, price, cheapest } }: ScreenProps) {
   const pay = farmerPay(SCENARIOS.meat);
   const known = lots && ask && price && cheapest ? { lots, ask, price } : null;
-  const steps = nextSteps({ ...(known ?? SAVED), pay, cheapest: CHEAPEST_ROE, nameOf: nameOfNumber });
+  const steps = nextSteps({ ...(known ?? SAVED), pay, cheapest: CHEAPEST_ROE, thinBuyPrice: THIN_BUY_PRICE, nameOf: nameOfNumber });
   const pictures: Record<Step['from'], (product: ProductId) => ReactNode> = {
     total: (product) => <Rack loss={lots?.[product].total.loss ?? null} />,
     pay: () => (

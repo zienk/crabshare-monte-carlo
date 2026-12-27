@@ -15,7 +15,7 @@ Thầy hướng dẫn yêu cầu mô phỏng nhiều trường hợp lời lỗ 
 Câu 4 và 5 là phần giúp CrabShare ra quyết định, và là mạch chính khi trình bày trước hội đồng (mục 10 và 11).
 
 **Nguyên tắc: thử trung thực, rồi góp ý xây dựng.** Công cụ kiểm tra mô hình có ổn không, không phải để chứng minh dự án thành công.
-- Số đầu vào và thước đo được chọn trước khi xem kết quả. Chỉ đổi khi có nguồn mới, và ghi lại lý do, dù kết quả đẹp lên hay xấu đi. Đã đổi một lần sau khi thấy kết quả: chi phí của người nuôi (`docs/so-lieu-tham-khao.md`, mục 5).
+- Số đầu vào và thước đo được chọn trước khi xem kết quả. Chỉ đổi khi có nguồn mới, và ghi lại lý do, dù kết quả đẹp lên hay xấu đi. Đã đổi hai lần sau khi thấy kết quả: chi phí của người nuôi (27/12/2026), rồi chọn lại toàn bộ số theo quy tắc viết sẵn (28/12/2026). Quy tắc và kết quả trước, sau nằm trong `docs/cach-chon-so.md`.
 - Luôn hiện kết quả của quy tắc đang dùng trước, tốt hay xấu đều nói rõ.
 - Sau đó mới chỉ nguyên nhân và cách cải thiện. Được phép kết luận "đổi quy tắc không giải quyết được".
 
@@ -30,7 +30,7 @@ Người dùng là nhóm làm đồ án, lúc viết báo cáo và lúc bảo v�
 **Không làm**
 - Không nối API hay CSDL CrabShare, không đăng nhập, không nhiều người dùng.
 - Không có giao diện tối. Không có loại "cua cái non" vì chưa tìm được số tham khảo.
-- Không dự báo giá theo mùa.
+- Không dự báo giá theo mùa. Trang "Có ổn không" chỉ thử lại lô với giá đã ghi được ở từng quý (mục 10.3).
 
 **Coi như hỏng nếu**
 - Người xem tưởng đây là lời hứa lợi nhuận. Vì vậy mọi trang kết quả có dòng "Kết quả đúng theo giả định đã nhập, không phải dự báo".
@@ -56,17 +56,19 @@ Mỗi số có ba mức thấp, thường gặp, cao, theo phân phối PERT: Be
 
 | Khóa | Ý nghĩa | Cua thịt | Cua gạch | Nguồn |
 |---|---|---|---|---|
-| `survivalPct` | Tỷ lệ sống khi không có sự cố, % | 55 / 85 / 96 | 55 / 85 / 96 | Có nguồn (hai đầu) |
-| `buyPrice` | Giá mua cua, đ/kg | 130.000 / 180.000 / 230.000 | 250.000 / 300.000 / 350.000 | Có nguồn một phần |
-| `sellPrice` | Giá bán chào khi mở lô, đ/kg | 230.000 / 330.000 / 500.000 | 350.000 / 600.000 / 850.000 | Có nguồn |
-| `days` | Số ngày nuôi, làm tròn thành số nguyên | 20 / 25 / 45 | 15 / 24 / 33 | Có nguồn |
-| `startWeightG` | Khối lượng cua mua vào, g | 200 / 225 / 250 | 200 / 225 / 250 | Có nguồn |
-| `gainPerDayG` | Tăng trọng, g/ngày | 0,50 / 0,55 / 0,60 | 0,50 / 0,55 / 0,60 | Có nguồn |
-| `feedActual` | Thức ăn thực tế, đ/con/ngày | 40 / 350 / 1.000 | 40 / 350 / 1.000 | Có nguồn một phần |
+| `survivalPct` | Tỷ lệ sống khi không có sự cố, % | 54 / 84 / 100 | 54 / 84 / 100 | Có nguồn |
+| `buyPrice` | Giá mua cua, đ/kg | 120.000 / 150.000 / 150.000 | 180.000 / 210.000 / 250.000 | Cua thịt có nguồn, cua gạch có nguồn một phần |
+| `sellPrice` | Giá bán chào khi mở lô, đ/kg | 160.000 / 270.000 / 550.000 | 280.000 / 550.000 / 900.000 | Có nguồn |
+| `days` | Số ngày nuôi, làm tròn thành số nguyên | 7 / 30 / 60 | 10 / 20 / 35 | Có nguồn |
+| `startWeightG` | Khối lượng cua mua vào, g | 150 / 200 / 250 | 150 / 200 / 250 | Có nguồn |
+| `gainPerDayG` | Tăng trọng, g/ngày | 0,38 / 0,53 / 0,61 | 0,38 / 0,53 / 0,61 | Có nguồn một phần |
+| `feedActual` | Thức ăn thực tế, đ/con/ngày | 30 / 250 / 1.000 | 30 / 250 / 1.000 | Có nguồn một phần |
 | `utilActual` | Điện nước thực tế, đ/con/ngày | 350 / 500 / 1.000 | 350 / 500 / 1.000 | Giả định |
 | `grade2Pct` | Phần cua sống bị xếp loại 2, % | 0 / 10 / 30 | 0 / 10 / 30 | Giả định |
 | `sellThroughPct` | Phần cua chưa đặt trước bán hết trong 14 ngày theo giá đã khóa, % | 60 / 85 / 100 | 60 / 85 / 100 | Giả định |
 | `surplusDiscountPct` | Mức giảm khi bán xả cua còn dư, % | 10 / 25 / 50 | 10 / 25 / 50 | Giả định |
+
+Các mức này được tính từ số liệu lưu trong `src/data/prices.json` và `src/data/studies.json`, theo quy tắc ở `docs/cach-chon-so.md`. `tests/engine/studies.test.ts` giữ cho mức mặc định luôn khớp với số liệu đó.
 
 `buyPrice` và `sellPrice` lấy mẫu xong thì làm tròn tới đồng.
 
@@ -81,7 +83,7 @@ Mỗi số có ba mức thấp, thường gặp, cao, theo phân phối PERT: Be
 
 **Số chọn, không ngẫu nhiên**
 - Số con của lô N: 100. Phần đặt trước: 30% số con (giả định, hệ thống cho tối đa 50%).
-- Tiền công của người nuôi: 330 đ/con/ngày. Khấu hao máy móc: 200 đ/con/ngày. Cả hai có nguồn một phần, xem `docs/so-lieu-tham-khao.md` mục 5. Để trống thì hiện "chưa tính" và tính là 0.
+- Tiền công của người nuôi: 400 đ/con/ngày. Khấu hao máy móc: 320 đ/con/ngày. Cả hai có nguồn một phần, cách tính ở `docs/so-lieu-tham-khao.md` mục 3. Để trống thì hiện "chưa tính" và tính là 0.
 - Chi phí vận hành của CrabShare cho mỗi lô, đ: để trống, hiện "chưa tính", tính là 0.
 
 ### 3.2 Quy tắc của CrabShare
@@ -113,9 +115,9 @@ Giá trị mặc định đọc từ code tại commit `2a0dd2bf`.
 
 ### 3.4 Nuôi
 
-- Phần đàn còn sống tại thời điểm t (0 đến 1): `f(t) = 1 − (1 − s)·t`, nhân thêm m khi có sự cố và t ≥ τ. `alive(t) = round(N × f(t))`.
+- Phần đàn còn sống tại thời điểm t (0 đến 1): `f(t) = 1 − (1 − s)·g(t)` với `g(t) = 1 − (1 − t)²`, nhân thêm m khi có sự cố và t ≥ τ. Cua chết nhiều nhất lúc mới thả, giảm dần tới lúc thu hoạch; lý do ở `docs/cach-chon-so.md` mục 8. `alive(t) = round(N × f(t))`.
 - Tiền mua cua thực tế `seedPayable = round(N × startWeightG/1000 × buyPrice)`. Đã chi `seedPaid = min(seedBudget, seedPayable)`. Phần tiết kiệm `savings = max(0, seedBudget − seedPayable)`. Phần vượt `overage = max(0, seedPayable − seedBudget)` do người nuôi chịu.
-- Số ngày-con ăn tới t: `N × days × ∫₀ᵗ f`.
+- Số ngày-con ăn tới t: `N × days × ∫₀ᵗ f`, trong đó `∫₀ᵗ g = t² − t³/3`.
 
 **Dừng sớm.** Nếu `liquidateAtPct = X`: tìm `t_c` nhỏ nhất, `t_c < 1`, mà `f(t_c) ≤ X/100`. Ngày bán `dL = ceil(t_c × days) + 3` (72 giờ bỏ phiếu). Nếu `dL ≥ days` thì không kịp thanh lý, thu hoạch bình thường.
 
@@ -162,7 +164,7 @@ Giá trị mặc định đọc từ code tại commit `2a0dd2bf`.
 
 ### 3.8 Điều đơn giản hóa, phải ghi trên trang Độ tin cậy
 
-- Cua chết đều trong vụ, trừ sự cố chết hàng loạt. Không có cua chết trong 14 ngày bán.
+- Ngoài sự cố chết hàng loạt, cua chết theo một đường cố định: nhiều nhất lúc mới thả, giảm dần. Đường này lấy từ bốn nghiên cứu nước ngoài, vì chưa có số đo theo ngày ở Việt Nam. Không có cua chết trong 14 ngày bán.
 - Cả lô dùng một giá và một khối lượng trung bình.
 - Giá chào bị khóa từ lúc duyệt lô, đúng như hợp đồng, nên biến động thị trường thể hiện ở phần không bán hết và mức giảm khi bán xả.
 - Quy tắc thanh lý mô phỏng quyết định của nhà đầu tư, không mô phỏng từng phiếu bầu.
@@ -189,14 +191,14 @@ Menu trên cùng, địa chỉ dạng `#/lo`, `#/quy-tac`, `#/on-khong`, `#/nen-
 ### 5.1 Một lô cua
 ```
 [ Cua thịt | Cua gạch ]              37 trên 100 lô bị lỗ
- Tỷ lệ sống    55 · 85 · 96          (100 hộp xếp như kệ nuôi, mỗi hộp 1 lô, vạch 0, vạch kéo được)
- Giá bán       350 · 600 · 850       "Khả năng mất hơn [2 triệu]: 14 trên 100 lô"
+ Tỷ lệ sống    54 · 84 · 100         (100 hộp xếp như kệ nuôi, mỗi hộp 1 lô, vạch 0, vạch kéo được)
+ Giá bán       280 · 550 · 900       "Khả năng mất hơn [2 triệu]: 14 trên 100 lô"
  ...                                 Nhà đầu tư | Người nuôi | CrabShare | Người đặt trước
  Chết hàng loạt 5 trên 100           Yếu tố nào quyết định lời lỗ? (chọn bên)
  [Tải số liệu] [Tải kịch bản]        Hòa vốn: giá bán từ X đ/kg, tỷ lệ sống từ Y%
 ```
 - Cột trái: mỗi số có ba ô thấp, thường gặp, cao và nhãn "Có nguồn", "Có nguồn một phần" hoặc "Giả định". Nhóm ít dùng thu gọn được.
-- Thẻ người nuôi nêu rõ hệ thống trả bao nhiêu đ/con/ngày, chi phí thực tế trung bình và mức thường gặp là bao nhiêu. Với số mặc định, định mức khoảng 704 đ cho thức ăn và điện nước, còn thực tế trung bình 965 đ (thường gặp 850 đ), thêm công và máy móc 530 đ. Trung bình quyết định tiền lâu dài nên đứng trước. Tiêu đề chỉ so hai mức này, không nói tổng tiền thiếu hay đủ: hệ thống trả theo số cua lúc thả, còn thức ăn chỉ tốn cho cua còn sống. Khoản nào chưa nhập thì ghi rõ là chưa tính. Kết quả ra sao thì hiện đúng như vậy, và ghi rõ phần này còn yếu nguồn.
+- Thẻ người nuôi nêu rõ hệ thống trả bao nhiêu đ/con/ngày, chi phí thực tế trung bình và mức thường gặp là bao nhiêu. Với số mặc định, định mức khoảng 704 đ cho thức ăn và điện nước, còn thực tế trung bình 897 đ (thường gặp 750 đ), thêm công và máy móc 720 đ. Trung bình quyết định tiền lâu dài nên đứng trước. Tiêu đề chỉ so hai mức này, không nói tổng tiền thiếu hay đủ: hệ thống trả theo số cua lúc thả, còn thức ăn chỉ tốn cho cua còn sống. Khoản nào chưa nhập thì ghi rõ là chưa tính. Kết quả ra sao thì hiện đúng như vậy, và ghi rõ phần này còn yếu nguồn.
 - Yếu tố ảnh hưởng: ghi "Xét từng yếu tố riêng, các số khác thay đổi độc lập". Mỗi hàng một yếu tố, hai chấm nối nhau là tỷ lệ lỗ khi yếu tố đó ở 10% thấp nhất và 10% cao nhất, xếp theo mức ảnh hưởng.
 - Hòa vốn: giữ các số khác ở mức thường gặp, không sự cố, tìm giá bán và tỷ lệ sống để nhà đầu tư vừa đủ vốn.
 - Lô bị thanh lý hoặc thiếu hàng đặt trước hiện số trên 100 lô.
@@ -215,7 +217,9 @@ Menu trên cùng, địa chỉ dạng `#/lo`, `#/quy-tac`, `#/on-khong`, `#/nen-
 - "Chia vốn ra nhiều lô": khả năng lỗ của một nhà đầu tư khi chia đều tiền vào 1, 2, 3, 5, 10, 20, 50 lô cùng tháng, tính bằng trung bình của kết quả trên vốn từng lô.
 
 ### 5.4 Giả định và nguồn
-Bảng mọi số đang dùng: tên, ba mức hoặc giá trị, loại nguồn, ghi chú, liên kết. Số bị sửa khác mặc định có nhãn "Đã sửa". Xuất CSV. Nguồn lấy từ `so-lieu-mo-phong-lo-cua.md` trong repo CrabShare, chép vào repo này.
+Bảng mọi số đang dùng: tên, ba mức hoặc giá trị, loại nguồn, ghi chú, liên kết. Số bị sửa khác mặc định có nhãn "Đã sửa". Xuất CSV. Nguồn nằm trong `src/data/prices.json` và `src/data/studies.json`.
+
+Dưới bảng có ba phần: chỗ còn yếu, hình giá theo tháng (mục 12.4), và "Từng nghiên cứu và trại nuôi": mỗi hàng một nơi, vạch là khoảng nơi đó ghi được, nền là ba mức đang dùng. Nguồn không dùng để đặt mức vẫn hiện, kèm lý do.
 
 ### 5.5 Độ tin cậy
 - Tỷ lệ lỗ theo số lô đã chạy, kèm dải sai số.
@@ -299,6 +303,7 @@ Kết luận cho từng bên bằng thước đo cố định, không cần ai c
 - **Bộ chia đều rủi ro nhất** là bộ có bên thiệt hơn lỗ ít lô nhất. Bằng nhau thì chọn bộ gần quy tắc đang dùng hơn. Kiểm lại bằng 100.000 lô với seed khác, hiện cả hai kết quả, và xét lại bằng đúng bảng ở 10.1. Bộ này vẫn có thể "Không ổn", khi đó nói thẳng. Nếu đó chính là quy tắc đang dùng thì ghi "Không bộ nào trong số đã thử chia rủi ro đều hơn quy tắc đang dùng".
 - Câu kết luận tự sinh nói ai được, ai mất khi đổi. Nếu trung bình của `investor + farmer` không dương thì ghi "Không mức trả hay phần chia nào giúp cả hai bên cùng có lời về lâu dài", vì hai quy tắc này chỉ chuyển tiền giữa hai bên. Câu tiếp theo tùy trung bình của `total`: không dương thì "Cần giá bán cao hơn, chi phí thấp hơn hoặc cua sống nhiều hơn"; dương thì "Cả lô vẫn dư một ít, nhưng phần dư nhỏ hơn phí CrabShare thu". Trang ghi số bộ đã thử.
 - **Cần đạt bao nhiêu.** Với từng yếu tố giá bán, giá mua, tỷ lệ sống, chi phí nuôi mỗi ngày: mức phải đạt để `total` trung bình bằng 0 khi các số khác giữ nguyên, tìm trong khoảng cho phép của ô nhập. Bên cạnh ghi cả mức thường gặp và mức trung bình đang dùng, vì khoảng thấp đến cao lệch nên hai mức này khác nhau và chỉ nhìn mức thường gặp thì tưởng còn dư nhiều hơn thực tế. Không có mức nào thì ghi "không đủ nếu chỉ đổi số này".
+- **Bán vào quý nào thì hơn.** Chạy lại lô đang xem, mỗi quý 20.000 lô, chỉ thay giá bán bằng ba mức ghi được trong quý đó. Hiện trung bình cả lô và số lô lỗ. Ghi rõ giá mua được giữ nguyên, nên quý đắt có thể không lời nhiều như vậy ngoài đời. Đây là thử lại với giá đã qua, không phải dự báo.
 - Nút "So sánh với quy tắc đang dùng" chuyển bộ đang xem sang trang So sánh quy tắc.
 
 ### 10.4 Thử tình huống xấu
@@ -326,7 +331,7 @@ Thêm một phép thử ngược: giá bán giảm bao nhiêu phần trăm thì 
   2. Một lô ra tiền thế nào.
   3. Số nào có nguồn, số nào là giả định, số nào yếu nhất.
   4. Kết quả hiện tại của cua thịt: nhà đầu tư và người nuôi, mỗi bên 100 hộp.
-  5. Kết quả hiện tại của cua gạch, cùng cách trình bày.
+  5. Kết quả hiện tại của cua gạch, cùng cách trình bày, kèm kết quả cả lô nếu bán theo giá của quý rẻ nhất đã ghi được.
   6. Vì sao: cả lô lời hay lỗ trước khi chia, và người nuôi được trả bao nhiêu so với chi phí thật.
   7. Cải thiện được gì: đã thử 65 cách chia, bộ chia đều nhất vẫn ra sao, số nào phải đổi tới đâu.
   8. Làm sao biết tính đúng, và điều chưa biết: phép tính đã kiểm, dự báo thì chưa. Nêu rõ cả lô cua gạch đổi từ lời sang lỗ khi đổi cách rải số.
@@ -371,7 +376,7 @@ Ngày 0 là ngày thả cua. Tính ở mỗi ngày nguyên d từ 0 tới ngày 
 - Hình chính: trục ngang là ngày, dải 50 và 90 trên 100 lô, 20 đường tiêu biểu, một đường đang chọn nổi lên, vạch ngày kéo được, cột phải là 20 kết quả cuối.
 - Lô đang chọn: 100 ô, mỗi ô một con cua, đổi trạng thái theo ngày: đang nuôi, đã chết, chờ bán, đã bán. Kèm câu nói việc xảy ra trong ngày đó và tiền đã chi, đã thu.
 - Nút chạy, nút chọn lô: thường gặp, tệ nhất, tốt nhất trong 20 lô, và bấm vào đường bất kỳ.
-- Một câu rút ra cho từng bên: cả lô bỏ ra nhiều nhất bao nhiêu và lúc nào; người nuôi bắt đầu hụt tiền từ ngày nào; nhà đầu tư bị giữ vốn bao lâu.
+- Một câu rút ra cho từng bên: cả lô đã bỏ ra bao nhiêu vào ngày ngay trước khi thu được đồng đầu tiên; bao nhiêu lô người nuôi hụt tiền giữa vụ, và còn bao nhiêu nếu đợt đầu trả 80%; nhà đầu tư bị giữ vốn bao lâu.
 - Người bật chế độ giảm chuyển động thì nút chạy nhảy theo ngày, không trượt.
 
 ### 12.4 Giá thật theo tháng

@@ -158,9 +158,9 @@ describe('beside the results', () => {
   });
 
   test('the cheapest quarter stands beside the assumed price', () => {
-    const cheapest = { ...lot(-3_898_000), parties: { ...lot(-1).parties, investor: summary(-2_089_000, 0.997) } };
+    const cheapest = { ...lot(1), total: summary(-924_000, 0.717) };
     expect(plain(cheapestLine(600_000, cheapest, CHEAPEST))).toBe(
-      'Đang giả định giá bán trung bình 600.000 đ/kg. Quý rẻ nhất trong hai năm, quý 4/2025, thường chỉ khoảng 450.000. Với giá quý đó, nhà đầu tư lỗ hơn 99 trên 100 lô, trung bình lỗ 2,09 triệu.',
+      'Đang giả định giá bán trung bình 600.000 đ/kg. Quý rẻ nhất trong hai năm, quý 4/2025, thường chỉ khoảng 450.000. Với giá quý đó, tính gộp ba bên thì 72 trên 100 lô lỗ, trung bình lỗ 924.000 đ.',
     );
   });
 });
@@ -243,8 +243,8 @@ describe('what is checked', () => {
   test.each([
     [141_000, -619_000, 'Cua gạch: đổi cách bốc số là cả lô đổi giữa lời và lỗ'],
     [-619_000, 141_000, 'Cua gạch: đổi cách bốc số là cả lô đổi giữa lời và lỗ'],
-    [-141_000, -619_000, 'Cua gạch: bốc số cách nào cả lô cũng lỗ trung bình'],
-    [141_000, 619_000, 'Cua gạch: bốc số cách nào cả lô cũng lời trung bình'],
+    [-141_000, -619_000, 'Cua gạch: bốc số cách nào cũng lỗ, nhưng lỗ bao nhiêu thì khác'],
+    [141_000, 619_000, 'Cua gạch: bốc số cách nào cũng lời, nhưng lời bao nhiêu thì khác'],
     [9_000, -619_000, 'Cua gạch: cả lô quanh mức hòa vốn, chưa nói chắc được'],
     [9_000, 9_000, 'Cua gạch: cả lô quanh mức hòa vốn, chưa nói chắc được'],
   ])('the roe batch at %i and %i', (pert, triangular, title) =>
@@ -253,13 +253,14 @@ describe('what is checked', () => {
 
 describe('what next', () => {
   const price = (needed: number | null) => ({ average: 600_000, needed });
-  const result = (meat: number, roe: number, needed: number | null, paid = 704, first: AskFirst['first'] = 'feedActual') =>
+  const result = (meat: number, roe: number, needed: number | null, paid = 704, first: AskFirst['first'] = 'feedActual', thin = false) =>
     nextSteps({
       lots: { meat: lot(meat), roe: lot(roe) },
       pay: { paid, spent: 1_495 },
       ask: twice(asked(first, 'utilActual')),
       price: twice(price(needed)),
       cheapest: CHEAPEST,
+      thinBuyPrice: { meat: false, roe: thin },
       nameOf: nameOfNumber,
     });
   const steps = (...given: Parameters<typeof result>) => result(...given).map(({ action, because }) => plain(`${action} | ${because}`));
@@ -268,8 +269,13 @@ describe('what next', () => {
     expect(steps(-2_258_000, 141_000, 590_721)).toEqual([
       'Chưa mở lô cua thịt với giá và chi phí đang giả định | Chưa chia tiền, mỗi lô cua thịt đã lỗ trung bình 2,26 triệu',
       'Tính lại mức trả người nuôi trước khi ký với trại | Mỗi con mỗi ngày đang trả 704 đ, tốn khoảng 1.495 đ. Trả thêm thì nhà đầu tư chịu',
-      'Chỉ thử lô cua gạch khi bán từ khoảng 591.000 đ/kg | Đó là giá để cả lô hòa vốn. Quý 4/2025 giá thường chỉ khoảng 450.000. Hỏi trại thật tiền thức ăn trước khi thử',
+      'Chỉ thử lô cua gạch khi bán từ khoảng 591.000 đ/kg | Đó là giá để cả lô hòa vốn. Quý 4/2025 giá thường chỉ khoảng 450.000. Hỏi trại thật tiền thức ăn trước',
     ]);
+  });
+
+  test('a buying price with few sources is asked for before a trial of that crab', () => {
+    expect(steps(-1e6, 1e5, 380_000, 704, 'labourPerCrabDay', true)[2]).toContain('Hỏi trại thật tiền công chăm sóc và giá mua cua trước');
+    expect(steps(1e5, -1e6, 380_000, 704, 'labourPerCrabDay', true)[2]).not.toContain('giá mua cua');
   });
 
   test('no trial of a crab whose whole batch loses', () => {
@@ -279,7 +285,7 @@ describe('what next', () => {
       'Hỏi trại thật tiền thức ăn trước khi thử lô nào | Chưa có lô thật nào để so với mô phỏng',
     ]);
     // The papers' price is that of roe crab, so it is not held against the meat crab.
-    expect(steps(500_000, -900_000, 465_000)[2]).toBe('Chỉ thử lô cua thịt khi bán từ khoảng 465.000 đ/kg | Đó là giá để cả lô hòa vốn. Hỏi trại thật tiền thức ăn trước khi thử');
+    expect(steps(500_000, -900_000, 465_000)[2]).toBe('Chỉ thử lô cua thịt khi bán từ khoảng 465.000 đ/kg | Đó là giá để cả lô hòa vốn. Hỏi trại thật tiền thức ăn trước');
   });
 
   test('the pictures are those of the crab each step is about', () => {

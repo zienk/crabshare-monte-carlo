@@ -134,6 +134,12 @@ export const MOVED = UNCERTAIN_KEYS.length + COST_KEYS.length;
 
 const WEAKEST: Provenance[] = ['assumption', 'partial', 'source'];
 // A number that has fewer sources for one of the crabs is listed by that crab.
+/** Whether too few sources were found for the price at which the crabs are bought. */
+export const THIN_BUY_PRICE: ByProduct<boolean> = {
+  meat: INPUT_META.meat.buyPrice.provenance !== 'source',
+  roe: INPUT_META.roe.buyPrice.provenance !== 'source',
+};
+
 const weaker = (a: FieldMeta, b: FieldMeta) => (WEAKEST.indexOf(b.provenance) < WEAKEST.indexOf(a.provenance) ? b : a);
 
 /** Every number that describes the real world, by where it comes from. Sizes that the team chose, such as crabs per batch, are not among them. */

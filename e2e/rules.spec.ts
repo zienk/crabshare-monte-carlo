@@ -16,7 +16,7 @@ test('equal sets say so and show the rules in force', async ({ page }) => {
   await expect(title(page)).toHaveText(SAME);
   await expect(quick(page, 'Đưa B về giống A')).toBeDisabled();
   await expect(row(page, 'Chênh lệch trung bình').getByText('không đổi')).toHaveCount(3);
-  await expect(row(page, 'Số lô lỗ trên 100').getByRole('cell')).toHaveText(['54', '54', '>99', '>99', '0', '0']);
+  await expect(row(page, 'Số lô lỗ trên 100').getByRole('cell')).toHaveText(['68', '68', '>99', '>99', '0', '0']);
   await expect(page.getByText('Hai bộ chạy trên cùng 100.000 lô cua thịt ngẫu nhiên.')).toBeVisible();
   // Without this, "0" for CrabShare would read as if it could never lose.
   await expect(page.getByText(words('Chưa trừ chi phí vận hành của CrabShare.'))).toBeVisible();
@@ -51,10 +51,10 @@ test('each quick set changes one thing and names who pays', async ({ page }) => 
   await open(page, '#/quy-tac');
   await quick(page, 'Định mức sát thực tế').click();
   await expect(title(page)).toHaveText('Người nuôi được lợi, nhà đầu tư chịu thiệt');
-  await expect(numberField(page, 'Giá thức ăn dự toán')).toHaveValue('40.000');
-  await expect(numberField(page, 'Tiền điện nước dự toán')).toHaveValue('560');
-  await expect(page.getByText('hệ thống trả 704 đ tiền thức ăn và điện nước ở bộ A, 965 đ ở bộ B')).toBeVisible();
-  await expect(page.getByText(words('Dù được thêm, người nuôi vẫn lỗ ở \\d+ trên 100 lô'))).toBeVisible();
+  await expect(numberField(page, 'Giá thức ăn dự toán')).toHaveValue('33.000');
+  await expect(numberField(page, 'Tiền điện nước dự toán')).toHaveValue('563');
+  await expect(page.getByText('hệ thống trả 704 đ tiền thức ăn và điện nước ở bộ A, 897 đ ở bộ B')).toBeVisible();
+  await expect(page.getByText(words('Dù được thêm, người nuôi vẫn lỗ ở (hơn )?\\d+ trên 100 lô'))).toBeVisible();
 
   await quick(page, 'Phí nền tảng 5%').click();
   await expect(title(page)).toHaveText('CrabShare được lợi, nhà đầu tư và người nuôi chịu thiệt');
@@ -102,13 +102,13 @@ test('the charts follow the number that is tried', async ({ page }) => {
   await expect(chart(page, LOSSES)).toHaveAttribute('aria-label', /theo phí nền tảng.* tại 0, .* tại 10\. Đang dùng: 2%\./);
 
   await main.getByRole('button', { name: 'Giá bán chào', exact: true }).click();
-  await expect(chart(page, LOSSES)).toHaveAttribute('aria-label', /theo giá bán chào.* tại 230, .* tại 500\. Thường gặp: 330\.000 đ\/kg\./);
-  await expect(main.getByText(words('^Giá bán chào từ 230.000 đ/kg tới 500.000 đ/kg: số lô lỗ của nhà đầu tư đi từ hơn 99 tới 5 trên 100'))).toBeVisible();
+  await expect(chart(page, LOSSES)).toHaveAttribute('aria-label', /theo giá bán chào.* tại 160, .* tại 550\. Thường gặp: 270\.000 đ\/kg\./);
+  await expect(main.getByText(words('^Giá bán chào từ 160.000 đ/kg tới 550.000 đ/kg: số lô lỗ của nhà đầu tư đi từ (100|hơn 99) tới 5 trên 100'))).toBeVisible();
   await page.getByRole('figure', { name: LOSSES }).getByRole('button', { name: 'Xem bảng số' }).click();
   await expect(page.getByRole('figure', { name: LOSSES }).getByRole('row')).toHaveCount(12);
 
   await main.getByRole('button', { name: 'Phần lời của người nuôi', exact: true }).click();
-  await expect(main.getByText(words('nhà đầu tư lỗ ở 54 trên 100 lô ở cả 11 mức, vì quy tắc này chỉ chia phần lời'))).toBeVisible();
+  await expect(main.getByText(words('nhà đầu tư lỗ ở 68 trên 100 lô ở cả 11 mức, vì quy tắc này chỉ chia phần lời'))).toBeVisible();
   await expect(page.getByRole('figure', { name: LOSSES }).getByRole('row', { name: /^20% \(đang dùng\)/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -116,14 +116,14 @@ test('the charts follow the number that is tried', async ({ page }) => {
 test('a fixed number is explained instead of drawn', async ({ page }) => {
   await open(page, '#/lo');
   // From the outside in, so that the three levels are in order all the time.
-  await rangeField(page, 'Giá bán chào', 'Thấp').fill('330000');
-  await rangeField(page, 'Giá bán chào', 'Cao').fill('330000');
+  await rangeField(page, 'Giá bán chào', 'Thấp').fill('270000');
+  await rangeField(page, 'Giá bán chào', 'Cao').fill('270000');
   await page.getByRole('link', { name: 'So sánh quy tắc' }).click();
   await page.getByRole('main').getByRole('button', { name: 'Giá bán chào', exact: true }).click();
-  await expect(page.getByText('Giá bán chào đang cố định ở 330.000 đ/kg, nên không có mức nào khác để thử.')).toBeVisible();
+  await expect(page.getByText('Giá bán chào đang cố định ở 270.000 đ/kg, nên không có mức nào khác để thử.')).toBeVisible();
   await expect(page.getByRole('figure')).toHaveCount(0);
   await page.getByRole('main').getByRole('link', { name: 'Một lô cua' }).click();
-  await expect(rangeField(page, 'Giá bán chào', 'Cao')).toHaveValue('330.000');
+  await expect(rangeField(page, 'Giá bán chào', 'Cao')).toHaveValue('270.000');
 });
 
 test('a value in force outside the tried range is told in words', async ({ page }) => {

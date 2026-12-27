@@ -84,12 +84,13 @@ test('the grid marks the rules in force, and the fairest rules show both checks'
   await open(page, PAGE);
   await finished(page);
   await expect(grid(page).getByRole('gridcell', { name: /^Trả mỗi con mỗi ngày 704\sđ, .* 20%: .*, đang dùng$/ })).toBeVisible();
-  await expect(grid(page).getByRole('gridcell', { name: /, đang xem$/ })).toHaveAccessibleName(/1\.100\sđ, .* 20%/);
+  await expect(grid(page).getByRole('gridcell', { name: /, đang xem$/ })).toHaveAccessibleName(/1\.200\sđ, .* 20%/);
   await expect(beside(page).getByRole('columnheader')).toHaveText(['Kết quả', 'Đang dùng', 'Đang xem', 'Kiểm lại']);
-  // The two checks use other batches, so they are near each other and hardly ever the same.
-  const [, seen, checked] = await beside(page).getByRole('row', { name: /^Trung bình/ }).first().getByRole('cell').allTextContents();
-  expect(seen).not.toBe('');
-  expect(checked).not.toBe(seen);
+  // The two checks use other batches, so they are near each other, but not the same in every row.
+  const cells = await beside(page).getByRole('cell').allTextContents();
+  const column = (k: number) => cells.filter((_, i) => i % 3 === k);
+  expect(column(1)).not.toContain('');
+  expect(column(2)).not.toEqual(column(1));
   await page.getByRole('button', { name: 'Xem bảng số' }).last().click();
   await expect(page.getByRole('region', { name: /^Mọi bộ quy tắc đã chạy/ }).getByRole('row')).toHaveCount(67); // 65 tried, one in force, the head
 });
@@ -102,14 +103,14 @@ test('any rules can be opened by keyboard, with the ones in force kept in view',
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await expect(opened).toHaveAccessibleName(/1\.300\sđ/);
-  await expect(page.getByRole('heading', { name: /^Đang xem: trả 1\.300\sđ, chia 20%$/ })).toBeInViewport();
+  await expect(opened).toHaveAccessibleName(/1\.400\sđ/);
+  await expect(page.getByRole('heading', { name: /^Đang xem: trả 1\.400\sđ, chia 20%$/ })).toBeInViewport();
   await expect(beside(page).getByRole('columnheader', { name: 'Đang dùng' })).toBeInViewport();
   await expect(beside(page).getByRole('columnheader', { name: 'Kiểm lại' })).toHaveCount(0);
   await expect(page.getByText(/^Người nuôi được thêm: trung bình từ lỗ/)).toBeVisible();
   await expect(page.getByText(/^Nhà đầu tư chịu thiệt: từ lỗ/)).toBeVisible();
   await page.getByRole('button', { name: 'Về bộ chia đều nhất' }).click();
-  await expect(opened).toHaveAccessibleName(/1\.100\sđ/);
+  await expect(opened).toHaveAccessibleName(/1\.200\sđ/);
 });
 
 test('the opened rules go to the comparison page as set B, and can be taken back', async ({ page }) => {
@@ -121,7 +122,7 @@ test('the opened rules go to the comparison page as set B, and can be taken back
   await expect(page).toHaveURL(/#\/quy-tac$/);
   const { ruleB, scenarios } = await savedState(page);
   expect(ruleB.rules.baseSharePct).toBe(20);
-  expect(allowancePerCrabDay({ ...scenarios.roe, rules: ruleB.rules })).toBeCloseTo(1_300, 6);
+  expect(allowancePerCrabDay({ ...scenarios.roe, rules: ruleB.rules })).toBeCloseTo(1_400, 6);
   expect(ruleB).toEqual({ rules: { ...scenarios.roe.rules, utilPerCrabDay: ruleB.rules.utilPerCrabDay }, preorderPct: scenarios.roe.preorderPct });
   await page.getByRole('button', { name: 'Hoàn tác' }).click();
   expect((await savedState(page)).ruleB).toEqual(before);
@@ -143,8 +144,18 @@ test('needed levels stand beside the typical and the average value', async ({ pa
   await open(page, PAGE);
   await finished(page);
   const row = (name: string): Locator => part(page, 'Mỗi con số phải tới mức nào thì cả lô hòa vốn?').getByRole('listitem').filter({ hasText: name });
-  await expect(row('Giá bán đ/kg')).toContainText(/Thường gặp 330\.000.*Trung bình 342\.000.*Cần đạt từ khoảng 46\d\.000 trở lên/);
+  await expect(row('Giá bán đ/kg')).toContainText(/Thường gặp 270\.000.*Trung bình 298\.000.*Cần đạt từ khoảng 50\d\.000 trở lên/);
   await expect(row('Tỷ lệ sống')).toContainText('không đủ nếu chỉ đổi số này');
+});
+
+test('the batch is tried at the prices of every quarter that was found', async ({ page }) => {
+  await open(page, PAGE);
+  await chooseRoe(page);
+  await finished(page);
+  const quarters = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: /^Quý \d\/20\d\d$/ }) });
+  await expect(quarters).toHaveCount(8);
+  await expect(quarters.filter({ hasText: 'Quý 4/2025' })).toContainText(/450\.000 \(280–550 nghìn\).*−9\d\d\.000\sđ.*7\d trên 100 lô/);
+  await expect(page.getByText(/^Cả lô có lời trung bình ở 7 trên 8 quý có giá\. Cao nhất là quý 1\/2025/)).toBeVisible();
 });
 
 test('the bad cases explain why more deaths can help the farmer', async ({ page }) => {

@@ -8,6 +8,7 @@ import { AssumptionTable } from './AssumptionTable';
 import { KindFilter, type Shown } from './KindFilter';
 import { assumptionCsv, assumptionGroups, countKinds } from './rows';
 import { PriceHistory } from './PriceHistory';
+import { StudyList } from './StudyList';
 import { WeakPoints } from './WeakPoints';
 
 const WEAK = 'cho-con-yeu';
@@ -74,6 +75,9 @@ export default function AssumptionsPage() {
       </div>
       <div className="mt-10 border-t border-hairline">
         <PriceHistory key={product} scenario={validScenario} />
+      </div>
+      <div className="mt-10 border-t border-hairline">
+        <StudyList scenario={validScenario} />
       </div>
       <WeakPoints product={product} id={WEAK} />
     </TwoZone>

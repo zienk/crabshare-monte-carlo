@@ -64,7 +64,7 @@ test('an edit is marked, survives a reload and goes away with the reset of the p
   await open(page, '#/lo');
   const price = rangeField(page, 'Giá bán chào', 'Thường gặp');
   const reset = page.getByRole('complementary').getByRole('button', { name: 'Đặt lại mặc định' });
-  await expect(price).toHaveValue('330.000');
+  await expect(price).toHaveValue('270.000');
   await expect(reset).toBeDisabled();
   await price.fill('350000');
   await expect(page.getByRole('button', { name: 'Đã sửa, xem căn cứ của Giá bán chào' })).toBeVisible();
@@ -73,7 +73,7 @@ test('an edit is marked, survives a reload and goes away with the reset of the p
   await page.reload();
   await expect(price).toHaveValue('350.000');
   await reset.click();
-  await expect(price).toHaveValue('330.000');
+  await expect(price).toHaveValue('270.000');
   await expect(reset).toBeDisabled();
   await expect(reset).toBeFocused();
 });
@@ -113,7 +113,7 @@ test('a saved scenario file brings the numbers back', async ({ page }) => {
   expect(name).toMatch(/^kich-ban-crabshare-\d{4}-\d\d-\d\d\.json$/);
 
   await (await openMenu(page)).getByRole('button', { name: /^Đặt lại mặc định/ }).click();
-  await expect(rangeField(page, 'Tỷ lệ sống', 'Thấp')).toHaveValue('55');
+  await expect(rangeField(page, 'Tỷ lệ sống', 'Thấp')).toHaveValue('54');
   await page.getByText('Cua thịt', { exact: true }).click();
 
   await openFile(page, 'nhom-4.json', text);
@@ -146,7 +146,7 @@ test('a broken file is refused with a reason and changes nothing', async ({ page
 test('a damaged saved state does not keep the app from opening', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('crabshare-monte-carlo', '{"app":"crabshare-monte-carlo","version":1,"state":{}}'));
   const errors = await open(page, '#/lo');
-  await expect(rangeField(page, 'Tỷ lệ sống', 'Thường gặp')).toHaveValue('85');
+  await expect(rangeField(page, 'Tỷ lệ sống', 'Thường gặp')).toHaveValue('84');
   await expect(page.getByText('Không đọc được các số đã nhập lần trước, nên mọi số đang ở mức mặc định.')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -187,17 +187,17 @@ test.describe('a mistake keeps the last valid scenario', () => {
   test('levels in the wrong order', async ({ page }) => {
     await open(page, '#/lo');
     const survival = rangeField(page, 'Tỷ lệ sống', 'Thường gặp');
-    await survival.fill('99');
+    await survival.fill('50');
     await expect(page.getByText('Mức thường gặp phải nằm giữa mức thấp và mức cao.')).toBeVisible();
     await expect(page.getByText('1 ô nhập sai')).toBeVisible();
     await expect(wrongInput(page)).toBeVisible();
-    expect((await savedState(page)).scenarios.meat.inputs.survivalPct.mode).toBe(85);
+    expect((await savedState(page)).scenarios.meat.inputs.survivalPct.mode).toBe(84);
 
     // The other crab type has no mistake; coming back, the wrong number is still there to be corrected.
     await page.getByText('Cua gạch', { exact: true }).click();
     await expect(wrongInput(page)).toHaveCount(0);
     await page.getByText('Cua thịt', { exact: true }).click();
-    await expect(survival).toHaveValue('99');
+    await expect(survival).toHaveValue('50');
     await expect(wrongInput(page)).toBeVisible();
   });
 
@@ -206,7 +206,7 @@ test.describe('a mistake keeps the last valid scenario', () => {
     // The same number for both types, so only the revision can tell the box to show it again.
     await rangeField(page, 'Tỷ lệ sống', 'Thấp').fill('abc');
     await page.getByText('Cua gạch', { exact: true }).click();
-    await expect(rangeField(page, 'Tỷ lệ sống', 'Thấp')).toHaveValue('55');
+    await expect(rangeField(page, 'Tỷ lệ sống', 'Thấp')).toHaveValue('54');
     await expect(wrongInput(page)).toHaveCount(0);
   });
 

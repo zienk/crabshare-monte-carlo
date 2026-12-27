@@ -5,8 +5,8 @@ export type Shown = BadgeKind | 'all';
 
 const MEANING: Record<Shown, string> = {
   all: 'Bấm vào một loại để chỉ xem các số loại đó.',
-  source: 'Nhóm đã mở trang gốc và đối chiếu khoảng số. Mức thường gặp phần lớn do nhóm chọn trong khoảng đó.',
-  partial: 'Chỉ một phần của số này có nguồn. Phần còn lại do nhóm đặt hoặc suy ra, ghi rõ ở từng dòng.',
+  source: 'Từ ba lần ghi nhận độc lập trở lên, đã mở trang gốc để kiểm. Mức thường gặp là số đứng giữa của các lần đó.',
+  partial: 'Chỉ có một hoặc hai lần ghi nhận, hoặc phải suy ra từ số khác. Cách suy ra ghi ở từng dòng.',
   assumption: 'Nhóm tự đặt vì chưa tìm được nguồn, hoặc vì đây là lựa chọn của nhóm.',
   system: `Đọc từ code CrabShare tại commit ${RULES_COMMIT}. Code đổi sau đó thì phải đọc lại. Đây là quy tắc, không phải số đo ngoài đời.`,
   edited: 'Bạn đã sửa các số này. Căn cứ ghi trong bảng là của mức mặc định.',

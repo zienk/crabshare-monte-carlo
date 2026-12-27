@@ -3,7 +3,7 @@ import { evaluate } from '../src/engine/batch';
 import { defaultScenario } from '../src/engine/defaults';
 import { modeInputs } from '../src/engine/draws';
 import { runBlock } from '../src/engine/simulate';
-import { expectNoSidewaysScroll, open } from './helpers';
+import { expectNoSidewaysScroll, open, rangeField } from './helpers';
 
 const WORKER = /assets\/worker-.*\.js/;
 const ANSWERS = /settlement-golden-.*\.json/;
@@ -54,7 +54,13 @@ test('the answers of the C# code are read only when this page opens', async ({ p
 });
 
 test('a conclusion that changes is named, with both verdicts', async ({ page }) => {
-  await open(page, '#/tin-cay');
+  // Roe crab at prices where the batch only just pays, so that a wider spread turns it into a loss.
+  await open(page, '#/lo');
+  await page.getByText('Cua gạch', { exact: true }).first().click();
+  await rangeField(page, 'Giá bán chào', 'Cao').fill('800000');
+  await rangeField(page, 'Giá bán chào', 'Thường gặp').fill('495000');
+  await page.getByText('Cua thịt', { exact: true }).first().click();
+  await page.getByRole('link', { name: 'Độ tin cậy' }).click();
   await expect(check(page, CONCLUSION)).toContainText('không đổi ở cả 7 lần chạy lạiCua thịt: kết luận về từng bên giữ nguyên', { timeout: 30_000 });
   await page.getByText('Cua gạch', { exact: true }).first().click();
   // The result of meat crabs must not stand there as if it were that of the roe crabs.
@@ -99,8 +105,8 @@ test('every step shows its words, its numbers and its result', async ({ page }) 
   await group(page, 'Bán cua').click();
   const sold = worked.getByRole('listitem').filter({ hasText: 'Tiền từ người đặt trước' }).first();
   await expect(sold).toContainText('số cua × khối lượng mỗi con × giá');
-  await expect(sold).toContainText('30 con × 0,23875 kg × 330.000 đ');
-  await expect(sold).toContainText('2.363.625 đ');
+  await expect(sold).toContainText('30 con × 0,2159 kg × 270.000 đ');
+  await expect(sold).toContainText('1.748.790 đ');
 });
 
 test('a name in the overview leads to its part', async ({ page }) => {
@@ -167,7 +173,7 @@ test('results arrive, and are replaced, without moving the page', async ({ page 
   const conclusion = part(page, 'Kết luận có đổi không?');
   await expect(conclusion.getByRole('row')).toHaveCount(9);
   await expect(conclusion).not.toContainText('Đang tính…');
-  await expect(check(page, CONCLUSION)).toContainText('có đổi ở 1', { timeout: 30_000 });
+  await expect(check(page, CONCLUSION)).toContainText('Cua gạch: kết luận về từng bên giữ nguyên', { timeout: 30_000 });
   const moved = await page.evaluate(() => (window as unknown as { moved: number[] }).moved);
   expect(Math.max(0, ...moved)).toBeLessThan(0.02);
 });

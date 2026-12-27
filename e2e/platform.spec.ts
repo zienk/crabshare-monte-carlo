@@ -43,13 +43,13 @@ test('the first result is tied to the example cost and tells how the chosen plan
   expect(errors).toEqual([]);
 });
 
-test('a higher fixed cost needs more batches, and a huge one more than 100', async ({ page }) => {
+test('a lower fixed cost needs fewer batches, and a huge one more than 100', async ({ page }) => {
   const errors = await openPlatform(page);
   const before = await needed(page);
-  await enter(page, { 'Chi phí cố định mỗi tháng': '12000000' });
-  expect(await needed(page)).toBeGreaterThan(before);
+  await enter(page, { 'Chi phí cố định mỗi tháng': '6000000' });
+  expect(await needed(page)).toBeLessThan(before);
   await expect(example(page)).toHaveCount(0);
-  await expect(page.getByText('Chi phí cố định đang nhập là 12 triệu mỗi tháng.')).toBeVisible();
+  await expect(page.getByText('Chi phí cố định đang nhập là 6 triệu mỗi tháng.')).toBeVisible();
 
   await enter(page, { 'Chi phí cố định mỗi tháng': '500000000' });
   await expect(headline(page)).toHaveText('Với số đã nhập, 100 lô mỗi tháng vẫn chưa đủ');

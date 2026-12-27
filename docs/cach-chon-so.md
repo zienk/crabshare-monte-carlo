@@ -101,3 +101,48 @@ Phần này viết ngày 28/12/2026, sau khi đã đọc các bài tìm được
 - Bản đầu giả định cua chết rải đều. Không nghiên cứu nào ở Việt Nam đo theo ngày, nhưng nhóm làm ở Nghệ An ghi rằng hao hụt nhiều nhất là những ngày đầu.
 - Bốn nghiên cứu nước ngoài có theo dõi: cua chết trung bình ở khoảng 17%, 25%, 46% và 50% của vụ. Số đứng giữa là khoảng 35%.
 - Vì vậy mô hình đổi sang: chết nhiều nhất lúc mới thả, giảm dần tới lúc thu hoạch. Cách này cho điểm trung bình ở 33% của vụ. Tổng số cua chết cả vụ không đổi.
+
+## 9. Kết quả của các quy tắc trên
+
+Phần này viết **sau** khi chạy. Các quy tắc ở mục 1 đến 8 không bị sửa lại.
+
+**Ba mức trước và sau** (thấp / thường gặp / cao)
+
+| Số | Trước | Sau | Nhãn mới |
+|---|---|---|---|
+| Tỷ lệ sống, % | 55 / 85 / 96 | 54 / 84 / 100 | Có nguồn |
+| Giá bán cua thịt, nghìn đ/kg | 230 / 330 / 500 | 160 / 270 / 550 | Có nguồn |
+| Giá bán cua gạch, nghìn đ/kg | 350 / 600 / 850 | 280 / 550 / 900 | Có nguồn |
+| Giá mua cua nuôi cua thịt, nghìn đ/kg | 130 / 180 / 230 | 120 / 150 / 150 | Có nguồn, mới ba lần ghi nhận |
+| Giá mua cua cái thiếu gạch, nghìn đ/kg | 250 / 300 / 350 | 180 / 210 / 250 | Có nguồn một phần, hai lần ghi nhận |
+| Ngày nuôi cua thịt | 20 / 25 / 45 | 7 / 30 / 60 | Có nguồn |
+| Ngày nuôi cua gạch | 15 / 24 / 33 | 10 / 20 / 35 | Có nguồn |
+| Khối lượng thả, g | 200 / 225 / 250 | 150 / 200 / 250 | Có nguồn |
+| Tăng trọng, g/ngày | 0,50 / 0,55 / 0,60 | 0,38 / 0,53 / 0,61 | Có nguồn một phần |
+| Thức ăn, đ/con/ngày | 40 / 350 / 1.000 | 30 / 250 / 1.000 | Có nguồn một phần |
+| Điện nước, đ/con/ngày | 350 / 500 / 1.000 | giữ nguyên | Giả định |
+| Tiền công, đ/con/ngày | 330 | 400 | Có nguồn một phần |
+| Hao mòn máy móc, đ/con/ngày | 200 | 320 | Có nguồn một phần |
+
+**Kết quả trước và sau**, trung bình mỗi lô 100 con, 100.000 lô
+
+| | Cua thịt trước | Cua thịt sau | Cua gạch trước | Cua gạch sau |
+|---|---|---|---|---|
+| Nhà đầu tư | lỗ 0,29 triệu, 54/100 lô lỗ | lỗ 0,76 triệu, 68/100 | lời 1,53 triệu, 15/100 | lời 2,27 triệu, 10/100 |
+| Người nuôi, đã trừ công và máy móc | lỗ 2,09 triệu, 100/100 | lỗ 2,66 triệu, 100/100 | lỗ 1,60 triệu, 99/100 | lỗ 1,39 triệu, 98/100 |
+| Người nuôi, chỉ trừ tiền mặt | lỗ 0,64 triệu, 82/100 | lỗ 0,41 triệu, 69/100 | lỗ 0,33 triệu, 68/100 | lời 0,11 triệu, 42/100 |
+| Cả lô | lỗ 2,26 triệu, 95/100 | lỗ 3,32 triệu, 95/100 | lời 0,14 triệu, 44/100 | lời 1,06 triệu, 32/100 |
+
+Cua thịt xấu đi vì ba lý do nặng gần như nhau: giá bán thật thấp hơn mức cũ, nuôi lâu hơn, tiền công và máy móc cao hơn. Giá mua rẻ hơn chỉ bù lại được một phần. Cua gạch khá lên.
+
+**Vì sao cua gạch khá lên: chủ yếu nhờ giá mua cua.** Giữ mọi số mới, chỉ trả giá mua về 250 / 300 / 350 như cũ thì cả lô lại lỗ trung bình 0,71 triệu, 61 trên 100 lô lỗ. Giá mua mới chỉ dựa trên hai lần ghi nhận, đều ở Cà Mau, và một bài đầu năm 2025 vẫn ghi 300.000 đ/kg. Vì vậy chưa thể nói cua gạch ổn cho tới khi hỏi được giá mua thật.
+
+**Đối chiếu với trang bán hàng và mạng xã hội.** Nguồn hạng C không đặt mức, chỉ để so. Số thường gặp của từng quý, nghìn đ/kg:
+
+| Quý | Cua thịt, báo | Cua thịt, hạng C | Cua gạch, báo | Cua gạch, hạng C |
+|---|---|---|---|---|
+| 2/2026 | 250 | 380 | 510 | 570 |
+| 3/2026 | 240 | 260 | 580 | 440 |
+| 4/2026 | 280 | 270 | 610 | 480 |
+
+Với cua gạch, hai quý gần nhất hạng C thấp hơn báo từ 130 tới 140 nghìn. Đây là dấu hiệu giá báo có thể cao hơn giá thật. Phần lớn số hạng C lấy từ một trang duy nhất nên cũng chưa đủ để kết luận.

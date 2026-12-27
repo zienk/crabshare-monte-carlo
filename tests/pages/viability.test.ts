@@ -21,6 +21,7 @@ import {
   incentiveSentence,
   movedMoneySentences,
   neededText,
+  quarterSentences,
   needsSentence,
   rowFlips,
   rulesText,
@@ -92,6 +93,22 @@ test.each([
   [summary(0, 0, 0), 'Gộp cả ba bên, mỗi lô hòa vốn.'],
 ])('the whole batch', (total, sentence) => {
   expect(totalSentence(total)).toBe(sentence);
+});
+
+describe('the same batch in each quarter', () => {
+  const quarter = (name: string, mean: number) => ({ quarter: name, total: summary(mean, 0.5) });
+  test('some quarters pay and some do not', () => {
+    expect(quarterSentences([quarter('1/2025', 3_000_000), quarter('2/2025', -400_000), quarter('4/2025', -1_500_000), quarter('3/2025', 4_000)])).toEqual([
+      'Cả lô có lời trung bình ở 1 trên 4 quý có giá.', // 4,000 đ is too near 0 to count
+      'Cao nhất là quý 1/2025, lời 3 triệu. Thấp nhất là quý 4/2025, lỗ 1,5 triệu.',
+      'Vì vậy nên tính ngày thả cua để thu hoạch đúng lúc giá cao, và chốt giá với người mua từ trước.',
+    ]);
+  });
+  test('no advice on timing when every quarter ends the same way', () => {
+    expect(quarterSentences([quarter('1/2025', -300_000), quarter('2/2025', -400_000)])).toHaveLength(2);
+    expect(quarterSentences([quarter('1/2025', -300_000)])[0]).toBe('Theo giá của quý nào thì cả lô cũng không có lời trung bình.');
+    expect(quarterSentences([quarter('1/2025', 300_000), quarter('2/2025', 400_000)])[0]).toBe('Theo giá của cả 2 quý, cả lô đều có lời trung bình.');
+  });
 });
 
 describe('does the farmer gain from keeping more crabs alive', () => {

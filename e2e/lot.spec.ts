@@ -44,8 +44,8 @@ test('each party has a result and a number of its own', async ({ page }) => {
   // 4,5% of 225 g at 35.000 đ/kg plus 350 đ, against the averages of the two ranges.
   await expect(page.getByRole('heading', { name: 'Mỗi con mỗi ngày, hệ thống trả ít hơn tiền thức ăn và điện nước' })).toBeVisible();
   await expect(page.getByText('704 đ', { exact: true })).toBeVisible();
-  await expect(page.getByText('965 đ', { exact: true })).toBeVisible();
-  await expect(page.getByText('Mức thường gặp là 850 đ')).toBeVisible();
+  await expect(page.getByText('897 đ', { exact: true })).toBeVisible();
+  await expect(page.getByText('Mức thường gặp là 750 đ')).toBeVisible();
 
   await choose(page, 'CrabShare');
   await expect(page.getByText('Hệ thống trả', { exact: true })).toHaveCount(0);
@@ -112,7 +112,7 @@ test('the numbers download as a table for Excel', async ({ page }) => {
   expect(Math.round(Number(row('Nhà đầu tư')[1].replace(',', '.')))).toBe(await losses(page));
   expect(row('Chết hàng loạt')).toHaveLength(5);
   expect(row('Giá bán chào').slice(1, 2)).toEqual(['Nhà đầu tư']);
-  expect(text).toContain('Giá bán chào;đ/kg;230000;330000;500000;Có nguồn');
+  expect(text).toContain('Giá bán chào;đ/kg;160000;270000;550000;Có nguồn');
   expect(text).toContain('Phí nền tảng;%;;2;;Quy tắc CrabShare');
   expect(text).not.toMatch(/NaN|undefined|null/);
 });

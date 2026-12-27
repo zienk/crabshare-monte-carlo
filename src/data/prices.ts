@@ -1,7 +1,7 @@
 // Every crab price the team found, used or not, with where it was read. The rules are in docs/cach-chon-so.md.
 import { priceByQuarter, pricePoints, type PricePoint, type QuarterPrice } from '../engine/levels';
 import type { ProductId } from '../engine/types';
-import all from './prices.json';
+import all from './prices.json' with { type: 'json' };
 
 export interface Price {
   product: ProductId;
