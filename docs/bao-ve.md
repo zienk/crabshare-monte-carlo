@@ -85,7 +85,7 @@ Nói thêm nếu bị hỏi sâu: nghiên cứu Cà Mau không ghi giá bán, gi
 
 **6. Kết quả lỗ vậy thì dự án thất bại à?**
 Không hẳn. Cua thịt chưa ổn với giá và chi phí đang giả định. Cua gạch thì có chỗ để làm: cả lô có lời trung bình, và đổi mức trả người nuôi thì cả hai bên cùng có lời trong mô phỏng. Công cụ còn chỉ ra điều kiện phải giữ: với cua gạch, bán trung bình từ khoảng 496.000 đ/kg, mua dưới khoảng 265.000 đ/kg, cua sống từ khoảng 70%, thức ăn và điện nước dưới khoảng 1.340 đ mỗi con mỗi ngày.
-*Mở:* phần "Cần đạt bao nhiêu" ở trang "Có ổn không".
+*Mở:* phần "Mỗi con số phải tới mức nào thì cả lô hòa vốn?" ở trang "Có ổn không".
 
 **7. Với cua thịt, sao lúc thì nói cần 320.000 đ/kg, lúc thì 502.000 đ/kg?**
 Hai câu hỏi khác nhau:
