@@ -21,6 +21,7 @@ const setFee = (platformFeePct: number) => (s: AppState): AppState => ({
 describe('defaultState', () => {
   test('starts from the default scenarios, the rules in force and the plan of the brief', () => {
     expect(defaultState()).toMatchObject({
+      active: 'meat',
       scenarios: { meat: defaultScenario('meat'), roe: defaultScenario('roe') },
       ruleB: { rules: DEFAULT_RULES, preorderPct: 30 },
       plan: { batchesPerMonth: 10, roeShare: 0.5, fixedCostPerMonth: 10_000_000, marketShare: 0.5, diseaseShare: 0.3 },
@@ -64,29 +65,29 @@ describe('store', () => {
     const storage = memoryStorage();
     const store = createStore(storage);
     store.update(survival(80));
-    const good = store.get().state.scenarios.roe;
+    const good = store.get().state.scenarios.meat;
     store.update(survival(99));
     const { state, valid, issues, invalid } = store.get();
-    expect(state.scenarios.roe.inputs.survivalPct.mode).toBe(99);
-    expect(valid.scenarios.roe).toBe(good);
+    expect(state.scenarios.meat.inputs.survivalPct.mode).toBe(99);
+    expect(valid.scenarios.meat).toBe(good);
     expect(issues.map((issue) => issue.path)).toEqual(['inputs.survivalPct.mode']);
     expect(invalid).toBe(true);
-    expect(loadState(storage).scenarios.roe).toEqual(good);
+    expect(loadState(storage).scenarios.meat).toEqual(good);
 
     store.update(survival(90));
     expect(store.get().invalid).toBe(false);
-    expect(store.get().valid.scenarios.roe).toBe(store.get().state.scenarios.roe);
+    expect(store.get().valid.scenarios.meat).toBe(store.get().state.scenarios.meat);
   });
 
   test('a mistake in one crab type does not touch the other', () => {
     const store = createStore(null);
     store.update(survival(99));
-    store.update(switchTo('meat'));
-    expect(store.get()).toMatchObject({ invalid: false, issues: [] });
-    expect(store.get().valid.active).toBe('meat');
     store.update(switchTo('roe'));
+    expect(store.get()).toMatchObject({ invalid: false, issues: [] });
+    expect(store.get().valid.active).toBe('roe');
+    store.update(switchTo('meat'));
     expect(store.get().invalid).toBe(true);
-    expect(store.get().valid.scenarios.roe.inputs.survivalPct.mode).toBe(85);
+    expect(store.get().valid.scenarios.meat.inputs.survivalPct.mode).toBe(85);
   });
 
   test('rule set B and the plan keep their own mistakes and last valid values', () => {
@@ -106,7 +107,7 @@ describe('store', () => {
     const store = createStore(null);
     const before = store.get().valid;
     store.update((s) => ({ ...s, plan: { ...s.plan, batchesPerMonth: 20 } }));
-    expect(store.get().valid.scenarios.roe).toBe(before.scenarios.roe);
+    expect(store.get().valid.scenarios.meat).toBe(before.scenarios.meat);
     expect(store.get().valid.ruleB).toBe(before.ruleB);
     expect(store.get().valid.plan).not.toBe(before.plan);
   });
@@ -117,7 +118,7 @@ describe('store', () => {
     const note = () => revisions.push(store.get().revision);
     store.update(survival(80));
     note();
-    store.update(switchTo('meat'));
+    store.update(switchTo('roe'));
     note();
     store.replace(() => defaultState());
     note();
@@ -129,12 +130,12 @@ describe('store', () => {
 
   test('reset puts everything back but stays on the crab type in view', () => {
     const store = createStore(null);
-    store.update(switchTo('meat'));
+    store.update(switchTo('roe'));
     store.update(survival(80));
     store.update(setFee(5));
     store.update((s) => ({ ...s, seed: 5, runs: 10_000 }));
     store.reset();
-    expect(store.get().state).toEqual({ ...defaultState(), active: 'meat' });
+    expect(store.get().state).toEqual({ ...defaultState(), active: 'roe' });
   });
 
   test('a box with text that is not a number makes the page invalid until it is gone', () => {

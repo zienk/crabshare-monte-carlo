@@ -27,7 +27,7 @@ export interface AppState {
 export function defaultState(): AppState {
   const roe = defaultScenario('roe');
   return {
-    active: 'roe',
+    active: 'meat', // the first choice of the switch, not the one with the better results
     scenarios: { meat: defaultScenario('meat'), roe },
     ruleB: { rules: { ...DEFAULT_RULES }, preorderPct: roe.preorderPct },
     plan: { batchesPerMonth: 10, roeShare: 0.5, fixedCostPerMonth: 10_000_000, marketShare: 0.5, diseaseShare: 0.3 },

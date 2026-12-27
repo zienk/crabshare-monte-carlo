@@ -102,6 +102,12 @@ test('crabs must be a whole number of at least 1', () => {
   expect(issues((s) => (s.crabs = 1))).toEqual([]);
 });
 
+test('the lower survival mark may not be above the upper one', () => {
+  const message = 'Mốc này không được cao hơn mốc sống để nhận đủ.';
+  expect(issues((s) => (s.rules.lowTierPct = 86))).toEqual([{ path: 'rules.lowTierPct', message }]);
+  expect(issues((s) => (s.rules.lowTierPct = 85))).toEqual([]);
+});
+
 test('an unknown liquidation mark is reported', () => {
   expect(paths((s) => (s.rules.liquidateAtPct = 40 as 50))).toEqual(['rules.liquidateAtPct']);
   for (const mark of [0, 30, 50, 70] as const) expect(issues((s) => (s.rules.liquidateAtPct = mark))).toEqual([]);

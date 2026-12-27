@@ -150,7 +150,7 @@ const withKeys = <K extends string>(fields: Record<K, Fields>) =>
 const PERCENT = { unit: '%', min: 0, max: 100, step: 1 };
 const PRICE = { unit: 'đ/kg', min: 1_000, max: 5_000_000, step: 1_000 };
 const PER_CRAB_DAY = { unit: 'đ/con/ngày', min: 0, max: 50_000, step: 10 };
-const DAYS = { label: 'Số ngày nuôi', unit: 'ngày', min: 1, max: 120, step: 1 };
+const DAYS = { label: 'Thời gian nuôi', unit: 'ngày', min: 1, max: 120, step: 1 };
 const ASSUMED = { provenance: 'assumption', note: 'Nhóm tự đặt, chưa tìm được nguồn.' } as const;
 
 const SAME_FOR_BOTH = {
@@ -378,7 +378,7 @@ export const PARAM_META: Record<
   FieldMeta
 > = withKeys({
   crabs: {
-    label: 'Số con của lô',
+    label: 'Số cua mỗi lô',
     unit: 'con',
     min: 1,
     max: 10_000,

@@ -63,16 +63,16 @@ test('an edit is marked, survives a reload and goes away with the reset of the p
   await open(page, '#/lo');
   const price = rangeField(page, 'Giá bán chào', 'Thường gặp');
   const reset = page.getByRole('complementary').getByRole('button', { name: 'Đặt lại mặc định' });
-  await expect(price).toHaveValue('600.000');
+  await expect(price).toHaveValue('330.000');
   await expect(reset).toBeDisabled();
-  await price.fill('650000');
+  await price.fill('350000');
   await expect(page.getByRole('button', { name: 'Đã sửa, xem căn cứ của Giá bán chào' })).toBeVisible();
   await expect(page.getByText('1 số đã sửa')).toBeVisible();
 
   await page.reload();
-  await expect(price).toHaveValue('650.000');
+  await expect(price).toHaveValue('350.000');
   await reset.click();
-  await expect(price).toHaveValue('600.000');
+  await expect(price).toHaveValue('330.000');
   await expect(reset).toBeDisabled();
 });
 
@@ -95,18 +95,18 @@ test('the reset of the menu covers every page and can be undone', async ({ page 
 
 test('a saved scenario file brings the numbers back', async ({ page }) => {
   await open(page, '#/lo');
-  await page.getByText('Cua thịt', { exact: true }).click();
+  await page.getByText('Cua gạch', { exact: true }).click();
   await rangeField(page, 'Tỷ lệ sống', 'Thấp').fill('60');
   const { name, text } = await savedFile(page, (await openMenu(page)).getByRole('button', { name: /^Tải kịch bản/ }));
   expect(name).toMatch(/^kich-ban-crabshare-\d{4}-\d\d-\d\d\.json$/);
 
   await (await openMenu(page)).getByRole('button', { name: /^Đặt lại mặc định/ }).click();
   await expect(rangeField(page, 'Tỷ lệ sống', 'Thấp')).toHaveValue('55');
-  await page.getByText('Cua gạch', { exact: true }).click();
+  await page.getByText('Cua thịt', { exact: true }).click();
 
   await openFile(page, 'nhom-4.json', text);
   await expect(page.getByText('Đã mở kịch bản từ tệp nhom-4.json.')).toBeVisible();
-  await expect(page.getByRole('radio', { name: 'Cua thịt' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Cua gạch' })).toBeChecked();
   await expect(rangeField(page, 'Tỷ lệ sống', 'Thấp')).toHaveValue('60');
 });
 
@@ -163,7 +163,7 @@ test.describe('a mistake keeps the last valid scenario', () => {
       await expect(wrongInput(page)).toBeVisible();
       await expect(price).toHaveValue(text);
       await expect(price).toHaveAttribute('aria-invalid', 'true');
-      expect((await savedState(page)).scenarios.roe.inputs.sellPrice.high).toBe(900_000);
+      expect((await savedState(page)).scenarios.meat.inputs.sellPrice.high).toBe(900_000);
     }
     await price.fill('910.000');
     await expect(wrongInput(page)).toHaveCount(0);
@@ -178,12 +178,12 @@ test.describe('a mistake keeps the last valid scenario', () => {
     await expect(page.getByText('Mức thường gặp phải nằm giữa mức thấp và mức cao.')).toBeVisible();
     await expect(page.getByText('1 ô nhập sai')).toBeVisible();
     await expect(wrongInput(page)).toBeVisible();
-    expect((await savedState(page)).scenarios.roe.inputs.survivalPct.mode).toBe(85);
+    expect((await savedState(page)).scenarios.meat.inputs.survivalPct.mode).toBe(85);
 
     // The other crab type has no mistake; coming back, the wrong number is still there to be corrected.
-    await page.getByText('Cua thịt', { exact: true }).click();
-    await expect(wrongInput(page)).toHaveCount(0);
     await page.getByText('Cua gạch', { exact: true }).click();
+    await expect(wrongInput(page)).toHaveCount(0);
+    await page.getByText('Cua thịt', { exact: true }).click();
     await expect(survival).toHaveValue('99');
     await expect(wrongInput(page)).toBeVisible();
   });
@@ -192,7 +192,7 @@ test.describe('a mistake keeps the last valid scenario', () => {
     await open(page, '#/lo');
     // The same number for both types, so only the revision can tell the box to show it again.
     await rangeField(page, 'Tỷ lệ sống', 'Thấp').fill('abc');
-    await page.getByText('Cua thịt', { exact: true }).click();
+    await page.getByText('Cua gạch', { exact: true }).click();
     await expect(rangeField(page, 'Tỷ lệ sống', 'Thấp')).toHaveValue('55');
     await expect(wrongInput(page)).toHaveCount(0);
   });
