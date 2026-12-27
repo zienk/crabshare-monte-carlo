@@ -4,6 +4,7 @@ export { FanChart, type FanChartProps, type FanPoint } from './FanChart';
 export { HeatGrid, type HeatAxis, type HeatCell, type HeatGridProps, type HeatKey } from './HeatGrid';
 export type { ChartScale } from './hooks';
 export { LineChart, type LineChartProps, type LinePoint, type LineSeries } from './LineChart';
+export { PriceChart, type PriceChartProps } from './PriceChart';
 export { RackPlot, type RackPlotProps } from './RackPlot';
 export { BOX_LOOK, CrabRack, type CrabRackProps } from './CrabRack';
 export { TrackChart, type DayEvent, type TrackChartProps } from './TrackChart';
