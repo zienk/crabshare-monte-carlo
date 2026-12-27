@@ -448,8 +448,8 @@ export function stressScenario(s: Scenario, id: StressId): Scenario;
 
 ### Task 14: Presenter mode (spec 11) and defence guide
 
-**Files:** Create `src/pages/present/*`, `fixtures/demo-results.json`, `tools/demo-fixture` script, `docs/bao-ve.md`. Test: `e2e/present.spec.ts`.
+**Files:** Create `src/pages/present/*`, `fixtures/demo-results.json`, `tools/demo-fixture` script. Check and adapt `docs/bao-ve.md` (written). Test: `e2e/present.spec.ts`.
 
 - [ ] **Step 1: Failing browser tests:** ArrowRight, Space and PageDown go forward, ArrowLeft and PageUp back, digits jump, Esc leaves to the last page; edits in the saved scenario do not change any figure here; the figures equal those of a default run on the page "Một lô cua"; with the worker blocked the page shows the saved results and says "Kết quả đã lưu"; text is at least 24 px at 1366 × 768 and nothing scrolls at 1366 × 768 or 1920 × 1080.
-- [ ] **Step 2:** Screens in the order of spec 11, one idea each, every figure from the engine. The only animation is boxes filling the rack on the results screen, off with reduced motion.
+- [ ] **Step 2:** The nine screens of spec 11 in order, one idea each, every figure from the engine. Conclusions in words are pure functions with tests, so a change of the defaults cannot leave a false sentence behind. The only animation is boxes filling the rack on the results screen, off with reduced motion.
 - [ ] **Step 3:** Screenshots of every screen at 1366 × 768 and 1920 × 1080, look, fix. Commit `feat: add presenter mode`.

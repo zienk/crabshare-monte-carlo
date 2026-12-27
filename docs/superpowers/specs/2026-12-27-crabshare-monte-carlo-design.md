@@ -320,4 +320,14 @@ Thêm một phép thử ngược: giá bán giảm bao nhiêu phần trăm thì 
 - Mọi số lấy từ bộ tính đang chạy, không gõ tay. Kết quả được tính sẵn khi mở để chuyển màn không phải chờ.
 - Nếu bộ tính lỗi thì dùng kết quả đã lưu trong `fixtures/`, và màn hình ghi rõ "Kết quả đã lưu".
 - Chế độ này luôn dùng kịch bản mặc định, không dùng số người dùng đang sửa dở, để buổi bảo vệ luôn ra cùng một kết quả.
-- Thứ tự kể: câu hỏi, cách một lô ra tiền, số nào là giả định, kết quả hiện tại, vì sao, cải thiện được gì, làm sao biết tính đúng và giới hạn. Kết quả xấu vẫn được nói thẳng ở đúng chỗ của nó.
+- Chín màn, theo thứ tự kể:
+  1. Câu hỏi.
+  2. Một lô ra tiền thế nào.
+  3. Số nào có nguồn, số nào là giả định, số nào yếu nhất.
+  4. Kết quả hiện tại của cua thịt: nhà đầu tư và người nuôi, mỗi bên 100 hộp.
+  5. Kết quả hiện tại của cua gạch, cùng cách trình bày.
+  6. Vì sao: cả lô lời hay lỗ trước khi chia, và người nuôi được trả bao nhiêu so với chi phí thật.
+  7. Cải thiện được gì: đã thử 65 cách chia, bộ chia đều nhất vẫn ra sao, số nào phải đổi tới đâu.
+  8. Làm sao biết tính đúng, và điều chưa biết: phép tính đã kiểm, dự báo thì chưa. Nêu rõ cả lô cua gạch đổi từ lời sang lỗ khi đổi cách rải số.
+  9. CrabShare nên làm gì tiếp: ba việc, mỗi việc gắn với một kết quả. Đây là hướng để bàn, không phải điều đã chứng minh.
+- Kết quả xấu được nói thẳng ở đúng chỗ của nó. Màn cuối mang tính xây dựng nhưng không hứa có lời.
