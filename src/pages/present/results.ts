@@ -1,0 +1,125 @@
+// What the nine screens show. Everything comes from the engine with the numbers the app starts with,
+// never from what the user typed. The same code runs in the page and in tools/demo-fixture.mjs.
+import { evaluate } from '../../engine/batch';
+import { INPUT_META, PARAM_META, type FieldMeta, type Provenance } from '../../engine/defaults';
+import type { Shape } from '../../engine/dist';
+import { modeInputs } from '../../engine/draws';
+import type { Party } from '../../engine/simulate';
+import type { PartySummary } from '../../engine/stats';
+import { UNCERTAIN_KEYS, type ProductId, type Scenario } from '../../engine/types';
+import { allowancePerCrabDay, averageOf, type FlipRow, type GridCell } from '../../engine/viability';
+import { defaultState } from '../../state/state';
+import type { Client, FlipsResult, GridResult } from '../../worker/client';
+
+export const { scenarios: SCENARIOS, seed: SEED, runs: RUNS } = defaultState();
+
+export type ByProduct<T> = Record<ProductId, T>;
+
+export interface Lot {
+  parties: Record<Party, PartySummary>;
+  total: PartySummary; // the three parties of a batch added up
+}
+
+/** The rules that share the risk most evenly, judged by the check on other batches. */
+export interface Division extends Pick<GridCell, 'allowance' | 'sharePct' | 'loss' | 'verdict'> {
+  tried: number;
+  isCurrent: boolean;
+}
+
+export interface Price {
+  average: number;
+  needed: number | null; // from which the whole batch breaks even
+}
+
+/** Of the numbers without a full source: the one that moves the result most, and the same among those with no source at all. */
+export interface AskFirst {
+  first: FlipRow['key'] | null;
+  weakest: FlipRow['key'] | null;
+}
+
+export interface Results {
+  lots: ByProduct<Lot>;
+  ask: ByProduct<AskFirst>;
+  /** The whole roe batch with the same three levels spread in two ways. */
+  spread: Record<Shape, PartySummary>;
+  division: ByProduct<Division>;
+  price: ByProduct<Price>;
+}
+
+const dividedBy = ({ current, cells, fairest, recheck }: GridResult): Division => ({
+  tried: cells.length,
+  isCurrent: fairest.allowance === current.allowance && fairest.sharePct === current.sharePct,
+  allowance: recheck.allowance,
+  sharePct: recheck.sharePct,
+  loss: recheck.loss,
+  verdict: recheck.verdict,
+});
+
+const askedFirst = ({ rows, first }: FlipsResult): AskFirst => ({
+  first: first?.key ?? null,
+  weakest: rows.find((row) => row.provenance === 'assumption')?.key ?? null, // the rows come widest first
+});
+
+/** Asks every question of the screens. `publish` gets each answer as soon as it is there, in the order of the screens. */
+export async function askAll(client: Client, publish: (part: Partial<Results>) => void, signal?: AbortSignal): Promise<void> {
+  const both = async <T>(ask: (s: Scenario) => Promise<T>): Promise<ByProduct<T>> => {
+    const [meat, roe] = await Promise.all([ask(SCENARIOS.meat), ask(SCENARIOS.roe)]);
+    return { meat, roe };
+  };
+  const lot = async (s: Scenario): Promise<Lot> => {
+    const { parties, total } = await client.lot(s, SEED, RUNS, signal);
+    return { parties, total };
+  };
+  const wholeRoe = async (shape: Shape) => (await lot({ ...SCENARIOS.roe, shape })).total;
+
+  publish({ lots: await both(lot) });
+  await Promise.all([
+    both(async (s) => askedFirst(await client.flips(s, SEED, signal))).then((ask) => publish({ ask })),
+    Promise.all([wholeRoe('pert'), wholeRoe('triangular')]).then(([pert, triangular]) => publish({ spread: { pert, triangular } })),
+    both(async (s) => dividedBy(await client.grid(s, SEED, signal))).then((division) => publish({ division })),
+    both(async (s): Promise<Price> => {
+      const { needs } = await client.needs(s, SEED, signal);
+      const { average, needed } = needs.find(({ key }) => key === 'sellPrice')!;
+      return { average, needed };
+    }).then((price) => publish({ price })),
+  ]);
+}
+
+/** One batch with every number at its typical level, from the capital to what is left to divide. */
+export function typicalBatch(s: Scenario) {
+  const inputs = modeInputs(s);
+  const { capital, revenue, fee, remuneration, investor } = evaluate(s, inputs);
+  // The same batch when the rules pay nothing for feed, power and water: what is left of the capital buys the crabs.
+  const crabsOnly = evaluate({ ...s, rules: { ...s.rules, feedPricePerKg: 0, utilPerCrabDay: 0 } }, inputs).capital;
+  return { crabs: crabsOnly, running: capital - crabsOnly, capital, revenue, fee, remuneration, investor };
+}
+export type TypicalBatch = ReturnType<typeof typicalBatch>;
+
+export interface Cost {
+  name: string;
+  amount: number;
+}
+
+/** What the rules pay the farmer for one crab and one day, and what it costs on average. A cost that is not entered is left out. */
+export function farmerPay(s: Scenario): { paid: number; costs: Cost[]; spent: number } {
+  const costs = [
+    { name: 'thức ăn', amount: averageOf(s.inputs.feedActual, s.shape) },
+    { name: 'điện nước', amount: averageOf(s.inputs.utilActual, s.shape) },
+    { name: 'công', amount: s.labourPerCrabDay },
+    { name: 'máy móc', amount: s.equipmentPerCrabDay },
+  ].filter((cost): cost is Cost => cost.amount !== null);
+  return { paid: allowancePerCrabDay(s), costs, spent: costs.reduce((sum, { amount }) => sum + amount, 0) };
+}
+
+const COST_KEYS = ['labourPerCrabDay', 'equipmentPerCrabDay'] as const;
+const EVENT_KEYS = ['massDeathPct', 'massDeathMaxSurvivalPct', 'buyerDefaultPct', 'corrBuySell', 'corrMarketDiscount'] as const;
+
+/** Every number that describes the real world, by where it comes from. Sizes that the team chose, such as crabs per batch, are not among them. */
+export function numbersBySource(): Record<Exclude<Provenance, 'system'>, FieldMeta[]> {
+  const all = [...UNCERTAIN_KEYS.map((key) => INPUT_META.meat[key]), ...[...COST_KEYS, ...EVENT_KEYS].map((key) => PARAM_META[key])];
+  const from = (provenance: Provenance) => all.filter((meta) => meta.provenance === provenance);
+  return { source: from('source'), partial: from('partial'), assumption: from('assumption') };
+}
+
+export const nameOfNumber = (key: FlipRow['key']): string =>
+  (key === 'labourPerCrabDay' || key === 'equipmentPerCrabDay' ? PARAM_META[key] : INPUT_META.meat[key]).label;
