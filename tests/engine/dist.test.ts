@@ -138,6 +138,12 @@ test('the same three values and shape reuse one table; anything else gets its ow
   ];
   expect(new Set([first, ...others].map((q) => q(1))).size).toBe(5);
 
+  // A table that stays in use is kept while many others come and go.
+  for (let i = 0; i < 100; i++) {
+    makeQuantile(i, i + 1, i + 3, 'triangular');
+    expect(makeQuantile(10, 20, 40, 'pert')).toBe(first);
+  }
+
   // Many other tables push the first one out; it is then built again with the same numbers.
   const before = first(0.7);
   for (let i = 0; i < 100; i++) makeQuantile(i, i + 1, i + 2, 'triangular');

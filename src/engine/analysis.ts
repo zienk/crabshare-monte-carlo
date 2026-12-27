@@ -147,7 +147,8 @@ export function driverScenario(s: Scenario): Scenario {
   return { ...s, corrBuySell: 0, corrMarketDiscount: 0 };
 }
 
-const SLOT: Record<UncertainKey, number> = {
+// Where BlockResult.draws keeps each number; not the order of UNCERTAIN_KEYS.
+export const SLOT: Record<UncertainKey, number> = {
   sellPrice: DRAW.SELL,
   buyPrice: DRAW.BUY,
   survivalPct: DRAW.SURVIVAL,

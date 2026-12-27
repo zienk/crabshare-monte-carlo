@@ -28,7 +28,7 @@ describe('summarize', () => {
   });
 
   test('the worst 5% is ceil(n / 20) values', () => {
-    // 0.05 × 140 is 7.000000000000001 in floating point; the seven lowest average 4, eight would give 4.5.
+    // Seven values average 4, eight average 4.5.
     expect(summarize(oneTo(140)).cvar5).toBe(4);
     expect(summarize(oneTo(141)).cvar5).toBe(4.5);
     expect(summarize(oneTo(19)).cvar5).toBe(1);
