@@ -100,7 +100,7 @@ export function ScenarioPanel() {
   };
 
   const isWrong = (key: FieldKey) => issues.some(({ path }) => path === key || path.startsWith(`inputs.${key}.`));
-  const untouched = JSON.stringify(scenario) === JSON.stringify(DEFAULTS[product]);
+  const nothingToReset = !invalid && JSON.stringify(scenario) === JSON.stringify(DEFAULTS[product]);
 
   return (
     <>
@@ -119,7 +119,8 @@ export function ScenarioPanel() {
         ))}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Button icon={ArrowCounterClockwise} disabled={untouched && !invalid} onClick={reset}>
+        {/* Not `disabled`: that would take the focus away from the button that was just pressed. */}
+        <Button icon={ArrowCounterClockwise} aria-disabled={nothingToReset} onClick={() => !nothingToReset && reset()}>
           Đặt lại mặc định
         </Button>
         <span className="text-small text-muted">Chỉ các số của {PRODUCT_NAME[product]}</span>

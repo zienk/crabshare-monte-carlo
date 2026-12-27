@@ -195,7 +195,7 @@ Menu trên cùng, địa chỉ dạng `#/lo`, `#/quy-tac`, `#/on-khong`, `#/nen-
  [Tải số liệu] [Tải kịch bản]        Hòa vốn: giá bán từ X đ/kg, tỷ lệ sống từ Y%
 ```
 - Cột trái: mỗi số có ba ô thấp, thường gặp, cao và nhãn "Có nguồn", "Có nguồn một phần" hoặc "Giả định". Nhóm ít dùng thu gọn được.
-- Thẻ người nuôi nêu rõ hệ thống trả bao nhiêu đ/con/ngày và chi phí thực tế thường gặp là bao nhiêu. Với số mặc định, định mức khoảng 700 đ cho thức ăn và điện nước, còn thực tế thường gặp là 850 đ, thêm công và máy móc 530 đ. Kết quả ra sao thì hiện đúng như vậy, và ghi rõ phần này còn yếu nguồn.
+- Thẻ người nuôi nêu rõ hệ thống trả bao nhiêu đ/con/ngày, chi phí thực tế trung bình và mức thường gặp là bao nhiêu. Với số mặc định, định mức khoảng 704 đ cho thức ăn và điện nước, còn thực tế trung bình 965 đ (thường gặp 850 đ), thêm công và máy móc 530 đ. Trung bình quyết định tiền lâu dài nên đứng trước. Tiêu đề chỉ so hai mức này, không nói tổng tiền thiếu hay đủ: hệ thống trả theo số cua lúc thả, còn thức ăn chỉ tốn cho cua còn sống. Khoản nào chưa nhập thì ghi rõ là chưa tính. Kết quả ra sao thì hiện đúng như vậy, và ghi rõ phần này còn yếu nguồn.
 - Yếu tố ảnh hưởng: ghi "Xét từng yếu tố riêng, các số khác thay đổi độc lập". Mỗi hàng một yếu tố, hai chấm nối nhau là tỷ lệ lỗ khi yếu tố đó ở 10% thấp nhất và 10% cao nhất, xếp theo mức ảnh hưởng.
 - Hòa vốn: giữ các số khác ở mức thường gặp, không sự cố, tìm giá bán và tỷ lệ sống để nhà đầu tư vừa đủ vốn.
 - Lô bị thanh lý hoặc thiếu hàng đặt trước hiện số trên 100 lô.

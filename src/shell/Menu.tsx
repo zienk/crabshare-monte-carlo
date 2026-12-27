@@ -2,12 +2,10 @@ import { ArrowCounterClockwise, DotsThree, DownloadSimple, FolderOpen, type Icon
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { MAX_SEED } from '../engine/simulate';
 import { download, exportScenario, importScenario } from '../state/files';
-import { RUNS, validateSeed, type AppState } from '../state/state';
+import { RUNS, validateSeed } from '../state/state';
 import { store, useApp } from '../state/store';
 import { formatNumber, Segmented, useNumberText } from '../ui';
-import { say } from './message';
-
-const undoTo = (before: AppState) => () => store.replace(() => before);
+import { say, sayWithUndo } from './message';
 
 function save() {
   const { valid, issues, ruleBIssues, planIssues } = store.get();
@@ -22,13 +20,13 @@ async function open(file: File) {
   if (!result.ok) return say({ kind: 'error', text: `${result.message} Kịch bản đang dùng vẫn được giữ nguyên.` });
   const before = store.get().valid;
   store.replace(() => result.state);
-  say({ kind: 'info', text: `Đã mở kịch bản từ tệp ${file.name}.`, undo: undoTo(before) });
+  sayWithUndo(`Đã mở kịch bản từ tệp ${file.name}.`, before);
 }
 
 function reset() {
   const before = store.get().valid;
   store.reset();
-  say({ kind: 'info', text: 'Đã đặt lại mọi số về mặc định.', undo: undoTo(before) });
+  sayWithUndo('Đã đặt lại mọi số về mặc định.', before);
 }
 
 function Item({ icon: Glyph, note, onClick, children }: { icon: Icon; note: string; onClick(): void; children: ReactNode }) {

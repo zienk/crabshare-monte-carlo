@@ -79,6 +79,12 @@ export class Pool {
     for (const job of pending) if (job.call === call) job.reject(error);
   }
 
+  // Ends the call of a job that is in no queue and no slot any more, so `#end` would not find it.
+  #fail(job: Job, error: Error): void {
+    job.reject(error);
+    this.#end(job.call, error);
+  }
+
   #handOut(): void {
     for (let job = this.#next(); job; job = this.#next()) this.#start(job);
   }
@@ -98,11 +104,16 @@ export class Pool {
       try {
         slot = this.#open();
       } catch {
-        return this.#end(job.call, new WorkerFailure(CANNOT_START));
+        return this.#fail(job, new WorkerFailure(CANNOT_START));
       }
     }
     slot.job = job;
-    slot.worker.postMessage(job.request, [...buffersOf(job.request)]);
+    try {
+      slot.worker.postMessage(job.request, [...buffersOf(job.request)]);
+    } catch (error) {
+      slot.job = null;
+      this.#fail(job, error as Error);
+    }
   }
 
   #open(): Slot {
@@ -111,7 +122,7 @@ export class Pool {
       const job = slot.job!;
       slot.job = null;
       slot.answered = true;
-      if ('error' in data) this.#end(job.call, new Error(data.error));
+      if ('error' in data) this.#fail(job, new Error(data.error));
       else job.resolve(data.value);
       this.#handOut();
     };

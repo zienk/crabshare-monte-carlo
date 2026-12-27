@@ -7,6 +7,7 @@ import type { PlatformPlan } from '../../src/engine/platform';
 import { MAX_SEED } from '../../src/engine/simulate';
 import { UNCERTAIN_KEYS } from '../../src/engine/types';
 import {
+  allowancePerCrabDay,
   assembleIncentive,
   fairestCell,
   flipRow,
@@ -103,6 +104,16 @@ describe.each([1, 4])('with %i workers', (size) => {
     });
     expect(batches(workers)).toEqual([100_000]);
   });
+});
+
+test('the rules in force can be the fairest', async () => {
+  const inForce = allowancePerCrabDay(roe);
+  const workers = new FakeWorkers({
+    gridCell: (_, allowance, sharePct, seed, n) => ({ allowance, sharePct, seed, n, worst: allowance === inForce ? 0.1 : 0.2 }) as never,
+  });
+  const { current, fairest, recheck } = await createClient(new Pool(workers.spawn, 4)).grid(roe, SEED);
+  expect(fairest).toEqual(current);
+  expect(recheck).toMatchObject({ allowance: inForce, sharePct: 20, seed: SEED + 1, n: 100_000 });
 });
 
 test('the check of the fairest rules after the last seed uses seed 0', async () => {
