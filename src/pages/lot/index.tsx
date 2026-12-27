@@ -5,10 +5,9 @@ import { download, toCsv } from '../../state/files';
 import { useApp } from '../../state/store';
 import { useSimulation } from '../../state/useSimulation';
 import { Button, Disclaimer, formatMoney, formatNumber, Notice, PageHeader, Segmented } from '../../ui';
-import { lossSentence, PARTY_NAME, PRODUCT_NAME, ScenarioPanel, TwoZone } from '../shared';
+import { about, countInWords, lossSentence, PARTY_NAME, PRODUCT_NAME, ScenarioPanel, TwoZone } from '../shared';
 import { lotRows } from './csv';
 import { Results } from './Results';
-import { about, countInWords } from './words';
 
 export default function LotPage() {
   const { validScenario, valid } = useApp();

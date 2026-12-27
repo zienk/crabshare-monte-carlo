@@ -2,8 +2,7 @@ import type { ReactNode } from 'react';
 import type { LotResult } from '../../engine/analysis';
 import type { Scenario } from '../../engine/types';
 import { formatNumber } from '../../ui';
-import { Fact, FactList } from './Fact';
-import { about, countInWords } from './words';
+import { about, countInWords, Fact, FactList } from '../shared';
 
 /** The same for every party: when the investor breaks even, and what goes wrong, also for those who ordered ahead. */
 export function Facts({ scenario, lot }: { scenario: Scenario; lot: LotResult }) {

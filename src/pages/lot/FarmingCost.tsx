@@ -1,8 +1,7 @@
 import type { Scenario } from '../../engine/types';
 import { allowancePerCrabDay, averageOf } from '../../engine/viability';
 import { formatMoney, Section, Stat } from '../../ui';
-import { StatRow } from './StatRow';
-import { about } from './words';
+import { about, StatRow } from '../shared';
 
 /** What the rules pay the farmer for a crab and a day, beside what it costs. */
 export function FarmingCost({ scenario }: { scenario: Scenario }) {

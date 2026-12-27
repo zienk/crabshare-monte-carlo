@@ -5,12 +5,11 @@ import type { Party } from '../../engine/simulate';
 import { quantileDots, shareBelow, type PartySummary } from '../../engine/stats';
 import type { Scenario } from '../../engine/types';
 import { DataTable, formatMoney, formatNumber, formatPer100, Section, Stat } from '../../ui';
-import { lossSentence, PARTY_NAME, PRODUCT_NAME } from '../shared';
+import { about, countInWords, lossSentence, PARTY_NAME, PRODUCT_NAME, roughly, StatRow, toneOf } from '../shared';
 import { Drivers } from './Drivers';
 import { Facts } from './Facts';
 import { FarmingCost } from './FarmingCost';
-import { StatRow } from './StatRow';
-import { about, countInWords, defaultMarker, markerSentence, roughly, toneOf } from './words';
+import { defaultMarker, markerSentence } from './words';
 
 export interface ResultsProps {
   /** What the numbers were calculated from, which may be older than what the fields show. */

@@ -1,7 +1,6 @@
 import { ChartFrame, DriverChart } from '../../charts';
 import { formatNumber, formatPer100, DataTable } from '../../ui';
-import { driverLabels, PARTY_NAME } from '../shared';
-import { Fact, FactList } from './Fact';
+import { driverLabels, Fact, FactList, PARTY_NAME } from '../shared';
 import type { ResultsProps } from './Results';
 import { direction, driverNote, sameForAll } from './words';
 

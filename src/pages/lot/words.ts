@@ -1,17 +1,7 @@
 // The sentences of this page, and the rules for when they may stand.
 import type { Driver } from '../../engine/analysis';
-import { amountInWords } from '../shared';
-import { formatMoney, formatPer100 } from '../../ui';
-
-/** Three digits, as `formatMoney` already does from a million up: the rest is noise of the random runs. */
-export const about = (amount: number): number => Number(amount.toPrecision(3));
-
-export const roughly = (amount: number): string => amountInWords(about(amount));
-
-export const toneOf = (amount: number): 'loss' | 'gain' | undefined => (amount < 0 ? 'loss' : amount > 0 ? 'gain' : undefined);
-
-export const countInWords = (share: number): string =>
-  `${formatPer100(share).replace('>', 'hơn ').replace('<', 'chưa tới ')} trên 100 lô`;
+import { formatMoney } from '../../ui';
+import { countInWords } from '../shared';
 
 const USUAL_MARKER = -2_000_000;
 
