@@ -12,29 +12,38 @@ Công cụ này **kiểm tra mô hình**, không phải để chứng minh dự 
 
 | Điều tìm được | Việc CrabShare có thể làm |
 |---|---|
-| Cua thịt lỗ ngay từ trước khi chia tiền: cả lô trung bình lỗ 2,26 triệu | Chưa nên mở lô cua thịt với giá và chi phí hiện tại. Giá bán phải khoảng 466.000 đ/kg mới hòa vốn, trong khi giá thường gặp là 330.000 đ/kg |
-| Cua gạch gần hòa vốn: cả lô trung bình lời 0,14 triệu, nhưng đổi cách rải số thì thành lỗ 0,62 triệu | Nếu thử thật thì bắt đầu từ cua gạch, lô nhỏ, và phải giảm chi phí hoặc bán giá tốt hơn |
+| Cua thịt lỗ ngay từ trước khi chia tiền: cả lô trung bình lỗ 2,26 triệu | Chưa nên mở lô cua thịt với giá và chi phí hiện tại. Giá bán trung bình phải từ khoảng 465.000 đ/kg cả lô mới hòa vốn, hiện giả định trung bình 342.000 đ/kg |
+| Cua gạch gần hòa vốn: cả lô trung bình lời 0,14 triệu, nhưng đổi cách rải số thì thành lỗ 0,62 triệu | Hỏi số thật từ trại trước. Nếu thử thật thì bắt đầu từ một lô cua gạch nhỏ |
 | Người nuôi lỗ gần như mọi lô. Hệ thống trả khoảng 704 đ mỗi con mỗi ngày, còn chi phí trung bình khoảng 1.495 đ, gồm 965 đ thức ăn, điện nước và 530 đ công, máy móc | Xem lại định mức chi phí trước khi ký với trại |
-| Tiền thức ăn trả theo số cua lúc thả, nên với cua thịt, cua sống nhiều hơn thì người nuôi lại lỗ nhiều hơn | Cân nhắc trả theo số cua còn sống |
-| Tiền thức ăn là số ảnh hưởng nhiều nhất trong các số chưa có nguồn chắc | Hỏi trại thật con số này trước |
+| Tiền thức ăn trả theo số cua lúc thả, còn cua chết thì không ăn. Với cua thịt, cua sống nhiều hơn mà người nuôi lại lỗ nhiều hơn. Với cua gạch, phải sống từ khoảng 85% thì người nuôi mới đỡ lỗ hơn, vì từ mức đó mới được chia đủ phần lời | Cân nhắc trả theo số cua còn sống |
+| Tiền thức ăn làm kết quả đổi nhiều nhất trong các số **chưa có nguồn chắc**. Giá bán còn làm kết quả đổi nhiều hơn, nhưng đã có nguồn tham khảo | Hỏi trại thật tiền thức ăn trước, rồi thay giá bán bằng giá thật của mình khi có |
 
 Các gợi ý này là hướng để nhóm bàn tiếp. Mô phỏng chưa thử hết hệ quả của chúng, ví dụ chưa thử cách trả theo số cua còn sống.
 
 ## 3. Kịch bản demo, khoảng 5 phút
 
-Bấm "Trình bày" ở góc trên. Mỗi màn chỉ nói một ý.
+Bấm "Trình bày" ở góc trên. Có chín màn, mỗi màn chỉ nói một ý.
 
 | Màn | Nói gì | Khoảng |
 |---|---|---|
-| Câu hỏi | "Khi chưa có dữ liệu thật, làm sao biết cách chia tiền của CrabShare có ổn không?" | 20 giây |
-| Một lô ra tiền thế nào | Nhà đầu tư góp vốn, người nuôi nuôi, bán cua, trừ phí 2%, rồi chia phần lời | 45 giây |
-| Số nào là giả định | Giá bán và tỷ lệ sống có nguồn. Điện nước là số yếu nhất | 40 giây |
-| Kết quả hiện tại | Đọc số lô lỗ trên 100 của từng bên, cho cả hai loại cua. Nói thẳng kết quả của người nuôi | 60 giây |
-| Vì sao | Cua thịt lỗ trước khi chia. Người nuôi được trả ít hơn chi phí thật | 50 giây |
-| Cải thiện được gì | Đã thử 65 cách chia. Trả người nuôi cao hơn thì họ đỡ lỗ, nhưng nhà đầu tư chịu phần đó | 50 giây |
-| Làm sao biết tính đúng, và giới hạn | "Phép tính đã được kiểm. Dự báo thì chưa, vì chưa có lô thật nào để so" | 45 giây |
+| 1. Câu hỏi | "Chưa có lô cua thật nào, làm sao biết cách chia tiền của CrabShare có ổn không?" Nhóm cho máy thử 100.000 lô, rồi đếm xem cứ 100 lô thì mấy lô lỗ. Mỗi hộp trên hình là một lô | 20 giây |
+| 2. Một lô cua ra tiền thế nào | Lấy 100 con cua thịt, mọi số ở mức thường gặp. Nhà đầu tư góp 6,18 triệu, trong đó 2,13 triệu trả người nuôi lo thức ăn và điện nước. Bán được 6,44 triệu, trừ phí 2%, trả lại vốn, còn lời 126.000 đ để chia 80 và 20. "Phần lời rất mỏng, nên lệch một chút là lỗ" | 40 giây |
+| 3. Số nào có nguồn | Trong 18 số chỉ 5 số có nguồn đầy đủ. Giá bán có nguồn và làm kết quả đổi nhiều nhất. Điện nước là số yếu nhất: không có nguồn mà vẫn làm kết quả đổi nhiều | 35 giây |
+| 4. Cua thịt | Nhà đầu tư lỗ 54 trên 100 lô. Người nuôi lỗ gần như mọi lô. Nói thẳng: cua thịt không ổn cho cả hai | 35 giây |
+| 5. Cua gạch | Nhà đầu tư lỗ 15 trên 100 lô, người nuôi lỗ 99 trên 100 lô. Nhà đầu tư ổn mà người nuôi thì không | 30 giây |
+| 6. Vì sao | Gộp cả ba bên, cua thịt đã lỗ 95 trên 100 lô, nên chia kiểu nào cũng có bên lỗ. Người nuôi được trả 704 đ mỗi con mỗi ngày mà tốn khoảng 1.495 đ | 40 giây |
+| 7. Cải thiện được gì | Đã thử 65 cách chia, đây là cách đều rủi ro nhất, vạch đen là mức trước khi đổi. Với cua gạch, người nuôi lên trên mức hòa vốn một chút, còn nhà đầu tư từ "Ổn" thành "Bấp bênh". "Trả người nuôi thêm là nhà đầu tư chịu." Đổi cách chia không cứu được cua thịt: giá bán phải từ khoảng 465.000 đ/kg | 40 giây |
+| 8. Đã kiểm gì, chưa biết gì | "Phép tính đã kiểm, dự báo thì chưa." Cua gạch chưa chắc: đổi cách rải số thì cả lô từ lời 141.000 đ thành lỗ 619.000 đ | 35 giây |
+| 9. CrabShare nên làm gì tiếp | Đọc ba việc, mỗi việc chỉ vào hình bên cạnh, là kết quả vừa xem. "Đây là hướng để bàn, chưa phải điều đã chứng minh" | 25 giây |
 
-Nếu còn thời gian, mở trang "Một lô cua" và để hội đồng chọn một số để đổi, ví dụ giá bán. Kết quả đổi ngay là phần dễ thuyết phục nhất.
+Cách bấm:
+
+- Mũi tên phải, phím cách hoặc Page Down để sang màn sau. Mũi tên trái hoặc Page Up để về màn trước. Phím 1 đến 9 để nhảy tới một màn, dùng khi hội đồng hỏi lại.
+- Đồng hồ chạy từ lần sang màn đầu tiên. Bấm hình đồng hồ để ẩn nó cùng số màn.
+- Phần này luôn dùng bộ số mặc định, dù ở trang khác đang sửa số.
+- Nếu góc dưới bên trái ghi "Kết quả đã lưu" thì máy không chạy được phép tính, và số trên màn là của lần chạy trước với cùng bộ số. Cứ trình bày tiếp.
+
+Nếu còn thời gian, bấm Esc, mở trang "Một lô cua" và để hội đồng chọn một số để đổi, ví dụ giá bán. Kết quả đổi ngay là phần dễ thuyết phục nhất.
 
 ## 4. Câu hội đồng dễ hỏi
 
@@ -43,7 +52,7 @@ Nếu còn thời gian, mở trang "Một lô cua" và để hội đồng chọ
 *Mở:* trang "Có ổn không".
 
 **2. Monte Carlo là gì?**
-Là cho máy làm thử rất nhiều lần, mỗi lần bốc ngẫu nhiên giá, tỷ lệ sống, chi phí, rồi đếm bao nhiêu lần lời, bao nhiêu lần lỗ. Mỗi ô vuông trên hình là một lô trong 100 lô.
+Là cho máy làm thử rất nhiều lần, mỗi lần bốc ngẫu nhiên giá, tỷ lệ sống, chi phí, rồi đếm bao nhiêu lần lời, bao nhiêu lần lỗ. Mỗi hộp trên hình là một lô trong 100 lô.
 *Mở:* trang "Một lô cua".
 
 **3. Các con số lấy ở đâu?**
@@ -55,7 +64,7 @@ Có bốn cách kiểm:
 - Phần chia tiền khớp từng đồng với code C# của CrabShare trên 3.000 ca.
 - Một bản viết riêng bằng Python cho ra cùng kết quả, trong mức sai số ngẫu nhiên.
 - Tiền luôn cân: ba bên cộng lại đúng bằng tiền bán trừ chi phí thật.
-- Công thức cho ra gần đúng lợi nhuận của bốn nhóm cua trong nghiên cứu Cà Mau, lệch dưới 1.500 đ/kg.
+- Công thức cho ra gần đúng lợi nhuận của bốn nhóm cua trong nghiên cứu Cà Mau, lệch nhiều nhất 935 đ/kg.
 
 *Mở:* trang "Độ tin cậy", chọn "Giải một lô từng bước".
 
@@ -64,7 +73,7 @@ Chưa. Phép tính đã được kiểm, còn dự báo thì chưa, vì chưa c�
 Nói thêm nếu bị hỏi sâu: nghiên cứu Cà Mau không ghi giá bán, giá 340.000 đ/kg là nhóm tính ngược từ bảng của họ. Vì vậy phép so này kiểm công thức, không kiểm dự báo giá.
 
 **6. Kết quả lỗ vậy thì dự án thất bại à?**
-Không hẳn. Cua thịt không ổn với giá hiện tại. Cua gạch thì quanh mức hòa vốn, chưa đủ chắc để nói là có lời. Công cụ còn chỉ ra cần đạt mức nào: với cua gạch, chi phí thức ăn và điện nước phải dưới khoảng 1.016 đ mỗi con mỗi ngày, hiện trung bình là 965 đ.
+Không hẳn. Cua thịt không ổn với giá hiện tại. Cua gạch thì quanh mức hòa vốn, chưa đủ chắc để nói là có lời. Công cụ còn chỉ ra cần đạt mức nào: với cua gạch, cả lô chỉ không lỗ khi thức ăn và điện nước dưới khoảng 1.030 đ mỗi con mỗi ngày, hiện giả định trung bình 965 đ.
 
 **7. Giá hòa vốn của cua thịt khoảng 324.000 đ/kg, giá thường gặp 330.000 đ/kg, sao vẫn 54 trên 100 lô lỗ?**
 Giá hòa vốn tính khi mọi số khác ở mức thường gặp và không có sự cố. Trong mô phỏng, cua có thể chết nhiều hơn, nuôi lâu hơn, hoặc bán giá thấp hơn. Mức thường gặp chỉ cao hơn mức hòa vốn một chút, nên lệch nhẹ là lỗ.
@@ -80,7 +89,7 @@ Vì khi đó kết quả không còn dùng để quyết định được. Nhóm
 Excel làm được bản đơn giản. Bản này chạy đúng quy tắc của CrabShare, thử 100.000 lô mỗi khi đổi một số, và có bài kiểm tra tự động. Làm vậy trong Excel khó kiểm lỗi hơn nhiều.
 
 **11. Vì sao là 100.000 lô?**
-Để sai số do may rủi nhỏ, khoảng 0,2 lô trên 100 lô ở số lô lỗ. Chạy nhiều hơn không làm giả định đúng hơn.
+Để sai số do may rủi nhỏ, khoảng 0,3 lô trên 100 lô ở số lô lỗ. Chạy nhiều hơn không làm giả định đúng hơn.
 *Mở:* biểu đồ "Kết quả ổn định dần" ở trang "Độ tin cậy".
 
 **12. Vì sao chọn cách rải số này?**
@@ -105,6 +114,9 @@ Hệ thống CrabShare không hiện lợi nhuận dự kiến cho nhà đầu t
 - "Dự án chắc chắn có lời" hoặc "an toàn 85%". Nên nói "trong mô phỏng, nhà đầu tư cua gạch lỗ khoảng 15 trên 100 lô".
 - "Mô phỏng đã được kiểm chứng với thực tế." Mới kiểm phép tính.
 - "Người nuôi có lời." Với bộ số mặc định thì không.
+- "Cua gạch an toàn." Cả lô quanh mức hòa vốn, và đổi cách rải số là thành lỗ.
+- "Trả theo số cua còn sống thì sẽ ổn." Cách này chưa được mô phỏng.
+- "Tiền thức ăn ảnh hưởng nhiều nhất." Chỉ đúng trong các số chưa có nguồn chắc, còn giá bán ảnh hưởng nhiều hơn.
 
 ## 6. Từ cần hiểu trước khi lên bảng
 
