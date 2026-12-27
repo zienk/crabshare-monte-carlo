@@ -1,0 +1,241 @@
+// Every sentence of the page that concludes something. They are pure functions of what the engine
+// returned, so that each outcome can be tested, also those the default numbers never reach. No amount
+// is worked out here: figures are only compared and written down.
+import { PARTIES, type Party } from '../../engine/simulate';
+import type { PartySummary } from '../../engine/stats';
+import type { Scenario } from '../../engine/types';
+import {
+  verdictOf,
+  type FlipRow,
+  type GridCell,
+  type GridRules,
+  type Incentive,
+  type IncentiveVerdict,
+  type Need,
+  type StressCell,
+  type StressId,
+  type Verdict,
+} from '../../engine/viability';
+import { formatMoney, formatNumber, formatPer100 } from '../../ui';
+import { about, lossSentence, PARTY_NAME, roughly, VERDICT_NAME } from '../shared/words';
+
+/** The two sides between which the rules divide the money. */
+export const SIDES = ['investor', 'farmer'] as const;
+type Side = (typeof SIDES)[number];
+type Means = Record<Party, number>;
+
+const lower = (text: string) => text.charAt(0).toLocaleLowerCase('vi') + text.slice(1);
+const upper = (text: string) => text.charAt(0).toLocaleUpperCase('vi') + text.slice(1);
+/** The name of a party inside a sentence. */
+const nameOf = (party: Party) => (party === 'platform' ? PARTY_NAME.platform : lower(PARTY_NAME[party]));
+const verdictWord = (verdict: Verdict) => lower(VERDICT_NAME[verdict]);
+const listed = (words: string[], joint: string) =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} ${joint} ${words.at(-1)}`;
+
+const TOO_CLOSE = 'quá gần 0 nên chưa nói chắc được';
+
+const WORST_FIRST: Verdict[] = ['bad', 'shaky', 'unclear', 'ok'];
+
+/** "Không ổn cho người nuôi, ổn cho nhà đầu tư". A party that cannot be judged is left out. */
+export function verdictLine(verdicts: Record<Party, Verdict>): string {
+  const judged = PARTIES.filter((party) => verdicts[party] !== 'missing');
+  const parts = WORST_FIRST.flatMap((verdict) => {
+    const parties = judged.filter((party) => verdicts[party] === verdict);
+    if (parties.length === 0) return [];
+    if (parties.length === 3) return [`${verdictWord(verdict)} cho cả ba bên`];
+    const everyone = parties.length === judged.length && parties.length > 1;
+    return [`${verdictWord(verdict)} cho ${everyone ? 'cả ' : ''}${listed(parties.map(nameOf), 'và')}`];
+  });
+  return upper(parts.join(', '));
+}
+
+export function averageSentence(party: PartySummary): string {
+  const amount = roughly(party.mean);
+  const sentence = `Trung bình ${amount}${amount === 'hòa vốn' ? '' : ' mỗi lô'}`;
+  return verdictOf(party) === 'unclear' ? `${sentence}, ${TOO_CLOSE}` : sentence;
+}
+
+/** What the farmer's result leaves out, or null when both costs are entered. */
+export function costsNote(s: Pick<Scenario, 'labourPerCrabDay' | 'equipmentPerCrabDay'>): string | null {
+  const missing = [s.labourPerCrabDay === null && 'công', s.equipmentPerCrabDay === null && 'máy móc'].filter((word) => word !== false);
+  return missing.length ? `Chưa tính ${listed(missing, 'và')}, thực tế sẽ thấp hơn` : null;
+}
+
+export function totalSentence(total: PartySummary): string {
+  const amount = roughly(total.mean);
+  if (amount === 'hòa vốn') return 'Gộp cả ba bên, mỗi lô hòa vốn.';
+  if (verdictOf(total) === 'unclear') return `Gộp cả ba bên, mỗi lô gần như hòa vốn: trung bình ${amount}, ${TOO_CLOSE}.`;
+  const [word, ...money] = amount.split(' ');
+  const start = `Gộp cả ba bên, mỗi lô ${word} trung bình ${money.join(' ')}`;
+  if (total.mean < 0) return `${start}. Chia kiểu nào thì về lâu dài cũng có ít nhất một bên lỗ.`;
+  if (total.loss === 0) return `${start} và không lô nào bị lỗ.`;
+  return `${start}, nhưng ${lower(lossSentence(total.loss)).replace(' bị lỗ', ' vẫn bị lỗ')}.`;
+}
+
+export function incentiveSentence(verdict: IncentiveVerdict, points: Incentive['points']): string {
+  const [first, last] = [points[0], points.at(-1)!];
+  if (verdict.kind === 'yes') return 'Có: cua sống nhiều hơn thì người nuôi được nhiều hơn.';
+  if (verdict.kind === 'partly') {
+    return `Một phần: cua phải sống từ khoảng ${verdict.fromPct}% thì người nuôi mới được nhiều hơn mức sống ${first.survivalPct}%.`;
+  }
+  return `Chưa: cua sống nhiều hơn mà người nuôi ${last.farmer < first.farmer ? 'lại được ít hơn' : 'không được thêm'}.`;
+}
+
+/** "trả người nuôi 1.100 đ mỗi con mỗi ngày và chia 20% phần lời" */
+export const rulesText = ({ allowance, sharePct }: GridRules): string =>
+  `trả người nuôi ${formatNumber(allowance)} đ mỗi con mỗi ngày và chia ${formatNumber(sharePct, 2)}% phần lời`;
+
+export const sameRules = (a: GridRules, b: GridRules): boolean => a.allowance === b.allowance && a.sharePct === b.sharePct;
+
+const bothGain = ({ mean, verdict }: GridCell) => SIDES.every((side) => mean[side] > 0 && verdict[side] !== 'unclear');
+
+/**
+ * Whether the two rules tried can leave both sides with a gain (spec 10.3). Together the two sides get
+ * the total less what CrabShare keeps, whatever these rules say.
+ */
+export function bothSidesSentences(r: { total: number; platform: number; current: GridCell; cells: GridCell[] }): string[] {
+  if (r.total <= r.platform) {
+    return [
+      'Không mức trả hay phần chia nào giúp cả hai bên cùng có lời về lâu dài.',
+      r.total <= 0
+        ? 'Phải đổi chính các con số của lô, như giá bán, chi phí hay tỷ lệ sống.'
+        : 'Cả lô vẫn dư một ít, nhưng phần dư nhỏ hơn phí CrabShare thu.',
+    ];
+  }
+  if (bothGain(r.current)) return ['Quy tắc đang dùng đã cho cả nhà đầu tư và người nuôi có lời trung bình.'];
+  const good = r.cells.filter(bothGain).length;
+  if (good === 0) return ['Cả lô đủ tiền cho cả hai bên cùng có lời, nhưng chưa bộ nào đã thử làm được rõ ràng.'];
+  return [`Đổi quy tắc giúp được cả hai bên: ${good} trong ${r.cells.length} bộ đã thử cho cả nhà đầu tư và người nuôi có lời trung bình.`];
+}
+
+/** The rules that share the risk most evenly, judged by the check on other batches. */
+export function fairestSentences(r: { current: GridCell; cells: GridCell[]; fairest: GridCell | null; recheck: GridCell | null }): string[] {
+  if (r.cells.length === 0 || !r.fairest || !r.recheck) {
+    return ['Không thử được bộ nào: riêng tiền thức ăn trong quy tắc đang dùng đã cao hơn mọi mức trả đem thử.'];
+  }
+  if (sameRules(r.fairest, r.current)) return ['Không bộ nào trong số đã thử chia rủi ro đều hơn quy tắc đang dùng.'];
+  const { investor, farmer } = r.recheck.verdict;
+  const verdict = lower(verdictLine({ investor, farmer, platform: 'missing' }));
+  return [
+    `Bộ chia đều rủi ro nhất là ${rulesText(r.fairest)}.`,
+    investor === 'bad' || farmer === 'bad' ? `Nhưng bộ này vẫn ${verdict}.` : `Bộ này ${verdict}.`,
+  ];
+}
+
+/** Who gains and who pays when the rules change. */
+export function movedMoneySentences(from: Means, to: Means): string[] {
+  const change = (side: Side) => Math.sign(Math.round(to[side]) - Math.round(from[side]));
+  const words = (side: Side) => `từ ${roughly(from[side])} thành ${roughly(to[side])}`;
+  const sentences = [
+    ...SIDES.filter((side) => change(side) > 0).map((side) => `${PARTY_NAME[side]} được thêm: trung bình ${words(side)} mỗi lô.`),
+    ...SIDES.filter((side) => change(side) < 0).map((side) => `${PARTY_NAME[side]} chịu thiệt: ${words(side)}.`),
+  ];
+  return sentences.length ? sentences : ['Đổi sang bộ này không bên nào được thêm hay mất đi.'];
+}
+
+/** Three digits: with other batches the needed levels move by up to about one in a hundred. */
+export function roughNumber(value: number): string {
+  const places = value === 0 ? 0 : 2 - Math.floor(Math.log10(Math.abs(value)));
+  const unit = 10 ** -Math.min(places, 1);
+  return formatNumber(Math.round(value / unit) * unit, value < 100 ? 1 : 0);
+}
+
+const HIGH_IS_GOOD: Need['key'][] = ['sellPrice', 'survivalPct'];
+
+/** The level at which the whole batch breaks even. `total` is its mean now, which tells the two empty answers apart. */
+export function neededText({ key, needed }: Need, total: number): string {
+  if (needed === null) return total > 0 ? 'mức nào trong ô nhập cũng đủ' : 'không đủ nếu chỉ đổi số này';
+  if (needed === 0) return 'phải bằng 0';
+  return `từ khoảng ${roughNumber(needed)} trở ${HIGH_IS_GOOD.includes(key) ? 'lên' : 'xuống'}`;
+}
+
+export function needsSentence(total: PartySummary): string {
+  if (verdictOf(total) === 'unclear') return 'Cả lô đang quanh mức hòa vốn. Cột “Cần đạt” là mức mỗi số phải giữ được để không lỗ.';
+  return total.mean < 0
+    ? 'Cả lô đang lỗ trung bình. Muốn hòa vốn mà chỉ sửa một số thì số đó phải tới cột “Cần đạt”.'
+    : 'Cả lô đang lời trung bình. Cột “Cần đạt” là mức mỗi số phải giữ được để cả lô không quay sang lỗ.';
+}
+
+export function cushionSentence(cushion: number | null): string {
+  if (cushion === null) return 'Nhà đầu tư đã lỗ trung bình ngay ở giá đang nhập, nên giá không còn khoảng nào để giảm.';
+  const fall = cushion < 1 ? 'chỉ cần giảm chưa tới 1%' : `giảm khoảng ${formatNumber(cushion)}%`;
+  return `Giá bán ${fall} là nhà đầu tư chỉ còn hòa vốn trung bình.`;
+}
+
+export const STRESS_NAME: Record<StressId, string> = {
+  price: 'Giá bán giảm 20%',
+  disease: 'Chết hàng loạt nhiều hơn',
+  cost: 'Tiền thức ăn và điện nước tăng 30%',
+  all: 'Cả ba cùng lúc',
+};
+
+/** What the bad cases do to the verdicts of the rules in force, and to the batch as a whole. */
+export function stressSentences(cells: Record<StressId | 'base', StressCell>): string[] {
+  const { base, all } = cells;
+  const changes = (id: StressId) =>
+    SIDES.filter((side) => cells[id].verdict[side] !== base.verdict[side]).map(
+      (side) => `${nameOf(side)} từ ${verdictWord(base.verdict[side])} thành ${verdictWord(cells[id].verdict[side])}`,
+    );
+  const single = (['price', 'disease', 'cost'] as const).flatMap((id) => {
+    const changed = changes(id);
+    return changed.length ? [`${STRESS_NAME[id]}: ${changed.join(', ')}.`] : [];
+  });
+  const together = changes('all');
+  const [before, after] = [base.totalLoss, all.totalLoss].map(formatPer100);
+  const lost = `${lower(lossSentence(all.totalLoss))} khi tính gộp mọi bên`;
+
+  const sentences = [...single];
+  if (single.length === 0 && together.length > 0) {
+    sentences.push(`Từng chuyện xấu một thì chưa làm đổi kết luận. Gặp cả ba chuyện cùng lúc: ${together.join(', ')}.`);
+  } else if (single.length === 0) {
+    sentences.push(
+      SIDES.every((side) => base.verdict[side] === 'bad')
+        ? 'Chưa gặp chuyện xấu thì cả nhà đầu tư và người nuôi đã không ổn.'
+        : 'Không tình huống nào ở đây làm đổi kết luận của hai bên.',
+    );
+  }
+  sentences.push(`Gặp cả ba chuyện cùng lúc thì ${before === after ? `vẫn ${lost}` : `${lost}, lúc chưa gặp là ${before}`}.`);
+  return sentences;
+}
+
+type WithDisease = Record<'base' | 'disease', StressCell>;
+
+/** Why the farmer can gain from more deaths, or null when that does not happen. `b` is null without other rules to show. */
+export function deathSentence(a: WithDisease, b: WithDisease | null): string | null {
+  const better = [
+    { cells: a, rules: 'quy tắc đang dùng' },
+    { cells: b, rules: 'bộ chia đều hơn' },
+  ].flatMap(({ cells, rules }) =>
+    cells && cells.disease.mean.farmer > cells.base.mean.farmer
+      ? [`từ ${roughly(cells.base.mean.farmer)} thành ${roughly(cells.disease.mean.farmer)} với ${rules}`]
+      : [],
+  );
+  if (better.length === 0) return null;
+  return (
+    `Chết nhiều hơn mà người nuôi lại khá hơn: trung bình ${better.join(', ')}. ` +
+    'Cua chết không ăn, trong khi tiền thức ăn vẫn được trả theo số cua lúc thả.'
+  );
+}
+
+type NameOf = (key: FlipRow['key']) => string;
+
+/** Whose verdict hangs on one number. CrabShare is only mentioned when its verdict changes. */
+export function flipsSentences(rows: FlipRow[], name: NameOf): string[] {
+  if (rows.every((row) => row.flips.length === 0)) return ['Dời số nào cũng không làm đổi kết luận của bên nào.'];
+  return PARTIES.flatMap((party) => {
+    const names = rows.filter((row) => row.flips.includes(party)).map((row) => lower(name(row.key)));
+    if (names.length) return [`Kết luận của ${nameOf(party)} đổi khi dời ${listed(names, 'hoặc')}.`];
+    return party === 'platform' ? [] : [`Kết luận của ${nameOf(party)} không đổi, dù dời số nào.`];
+  });
+}
+
+/** "Đổi kết luận của nhà đầu tư", beside a number that does. */
+export const rowFlips = ({ flips }: FlipRow): string => `Đổi kết luận của ${listed(flips.map(nameOf), 'và')}`;
+
+export function askFirstSentence(first: FlipRow | null, name: NameOf): string {
+  if (!first) return 'Dời các số chưa có nguồn chắc không làm kết quả đổi, nên chưa có số nào cần hỏi trước.';
+  return `Nên hỏi “${lower(name(first.key))}” trước: trong các số chưa có nguồn chắc, số này làm kết quả đổi nhiều nhất.`;
+}
+
+/** Signed money for tables; sentences say loss or gain in words. */
+export const signedMoney = (amount: number): string => formatMoney(about(amount), { sign: true });

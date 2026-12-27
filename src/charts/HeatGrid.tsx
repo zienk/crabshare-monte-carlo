@@ -32,6 +32,8 @@ export interface HeatGridProps extends ChartScale {
   columns: HeatAxis;
   /** In any order. Combinations left out show "–", which the key explains, and are skipped by the arrow keys. */
   cells: HeatCell[];
+  /** What a combination that is left out is. Default "mức không dùng được". */
+  gapName?: string;
   /** What the left and the right number are, e.g. ["nhà đầu tư", "người nuôi"]. */
   numberNames: [string, string];
   /** What the shade shows, e.g. "Số lô lỗ trên 100 của bên thiệt hơn". */
@@ -64,6 +66,7 @@ export function HeatGrid({
   rows,
   columns,
   cells,
+  gapName = 'mức không dùng được',
   numberNames,
   valueName,
   formatValue = formatPer100,
@@ -125,7 +128,7 @@ export function HeatGrid({
   ];
   const hasGaps = cells.length > 0 && byPlace.some((row) => row.includes(undefined));
   const key = wrapText(
-    `Mỗi ô có hai số: bên trái là ${numberNames[0]}, bên phải là ${numberNames[1]}.` + (hasGaps ? ' Dấu – là mức không dùng được.' : ''),
+    `Mỗi ô có hai số: bên trái là ${numberNames[0]}, bên phải là ${numberNames[1]}.` + (hasGaps ? ` Dấu – là ${gapName}.` : ''),
     width,
   );
   const keyTitle = wrapText(`${valueName}, càng nhiều càng đậm`, width);
@@ -209,7 +212,7 @@ export function HeatGrid({
                 {row.map((cell, c) => {
                   if (!cell)
                     return (
-                      <g key={columns.items[c].key} role="gridcell" aria-label={`${columns.items[c].label}: không dùng được`}>
+                      <g key={columns.items[c].key} role="gridcell" aria-label={`${columns.items[c].label}: ${gapName}`}>
                         <rect x={cellX(c) + 0.5} y={cellY(r) + 0.5} width={cellWidth - 1} height={CELL_HEIGHT - 1} rx={3} fill="none" stroke={GRID} />
                         {hasGaps && (
                           <text x={cellX(c) + cellWidth / 2} y={cellY(r) + CELL_HEIGHT / 2 + 5} textAnchor="middle" fontSize={numberSize} fill={MUTED}>

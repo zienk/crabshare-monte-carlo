@@ -107,10 +107,11 @@ export class Pool {
         return this.#fail(job, new WorkerFailure(CANNOT_START));
       }
     }
+    slot.job = job;
     try {
       slot.worker.postMessage(job.request, [...buffersOf(job.request)]);
-      slot.job = job;
     } catch (error) {
+      slot.job = null;
       this.#fail(job, error as Error);
     }
   }

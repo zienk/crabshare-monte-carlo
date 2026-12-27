@@ -1,11 +1,12 @@
 // The numbers of the page as rows for a spreadsheet: results, drivers, and what they were calculated from.
-import type { LotResult } from '../../engine/analysis';
+import { DRIVER_RUNS, type LotResult } from '../../engine/analysis';
 import { INPUT_META, PARAM_META, RULE_META, type FieldMeta } from '../../engine/defaults';
 import { PARTIES } from '../../engine/simulate';
 import type { PartySummary } from '../../engine/stats';
 import { UNCERTAIN_KEYS, type Scenario } from '../../engine/types';
 import { BADGE_TEXT } from '../../ui';
 import { driverLabels, PARTY_NAME, PRODUCT_NAME } from '../shared';
+import { ownCosts } from './words';
 
 type Row = (string | number)[];
 
@@ -21,6 +22,7 @@ const summaryRow = (name: string, s: PartySummary): Row => [
 export function lotRows(scenario: Scenario, lot: LotResult): Row[] {
   const { product, inputs, rules } = scenario;
   const labels = driverLabels(product);
+  const { counted } = ownCosts(scenario);
   const single = (meta: FieldMeta, value: number | null): Row => [
     meta.label,
     meta.unit,
@@ -39,7 +41,7 @@ export function lotRows(scenario: Scenario, lot: LotResult): Row[] {
     [],
     ['Lời lỗ mỗi lô, đồng', 'Lô lỗ trên 100', 'Sai số ±', 'Mức giữa (P50)', 'Trung bình', '5 lô xấu nhất trong 100 (CVaR 5%)', 'P5', 'P25', 'P75', 'P95'],
     ...PARTIES.map((party) => summaryRow(PARTY_NAME[party], lot.parties[party])),
-    summaryRow('Người nuôi, chưa trừ công và máy móc', lot.beforeExtra.farmer),
+    ...(counted ? [summaryRow(`Người nuôi, chưa trừ ${counted}`, lot.beforeExtra.farmer)] : []),
     summaryRow('Cả ba bên cộng lại', lot.total),
     [],
     ['Vốn của một lô, mức giữa, đồng', Math.round(lot.medianCapital)],
@@ -51,6 +53,7 @@ export function lotRows(scenario: Scenario, lot: LotResult): Row[] {
     ['Lô thiếu cua cho người đặt trước trên 100', per100(lot.per100.shortage / 100)],
     ['Số cua thiếu trung bình ở lô bị thiếu, con', Number(lot.meanShortageWhenShort.toFixed(1))],
     [],
+    [`Yếu tố ảnh hưởng: tính riêng trên ${DRIVER_RUNS.toLocaleString('vi')} lô, các số thay đổi độc lập`],
     ['Yếu tố ảnh hưởng', 'Bên', 'Lô lỗ trên 100 khi thấp nhất hoặc không xảy ra', 'Lô lỗ trên 100 khi cao nhất hoặc có xảy ra', 'Tương quan hạng (Spearman)'],
     ...PARTIES.flatMap((party) =>
       lot.drivers[party].map(({ key, lossLow, lossHigh, rho, constant }): Row =>
@@ -67,6 +70,7 @@ export function lotRows(scenario: Scenario, lot: LotResult): Row[] {
       return [label, unit, low, mode, high, BADGE_TEXT[provenance]];
     }),
     ...keysOf(PARAM_META).map((key) => single(PARAM_META[key], scenario[key])),
+    ['Cách rải số ngẫu nhiên', '', '', scenario.shape === 'pert' ? 'Dồn về giữa (PERT)' : 'Rải rộng hơn (tam giác)', '', BADGE_TEXT.assumption],
     ...keysOf(RULE_META).map((key) => single(RULE_META[key], rules[key])),
     ['Dừng khi cua sống chỉ còn', '%', '', rules.liquidateAtPct || 'không dừng', '', BADGE_TEXT.assumption],
   ];

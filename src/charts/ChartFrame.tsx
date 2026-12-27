@@ -12,6 +12,8 @@ export interface ChartFrameProps {
   fileName: string;
   /** A DataTable with the numbers of the chart, behind "Xem bảng số". */
   table?: ReactNode;
+  /** False when words stand in place of the chart, so there is no picture to save. */
+  picture?: boolean;
   /** New results are on their way: the chart stays, at 55% opacity. */
   busy?: boolean;
   /** One chart. */
@@ -20,7 +22,7 @@ export interface ChartFrameProps {
 
 const chartIn = (element: HTMLElement | null) => element?.querySelector<SVGSVGElement>('svg[data-chart]') ?? null;
 
-export function ChartFrame({ title, titleHidden = false, note, fileName, table, busy = false, children }: ChartFrameProps) {
+export function ChartFrame({ title, titleHidden = false, note, fileName, table, picture = true, busy = false, children }: ChartFrameProps) {
   const id = useId();
   const body = useRef<HTMLDivElement>(null);
   const [showsTable, setShowsTable] = useState(false);
@@ -70,9 +72,11 @@ export function ChartFrame({ title, titleHidden = false, note, fileName, table, 
             {showsTable ? 'Ẩn bảng số' : 'Xem bảng số'}
           </Button>
         )}
-        <Button kind="quiet" icon={DownloadSimple} disabled={!hasChart || saving === 'working'} onClick={save}>
-          Tải hình
-        </Button>
+        {picture && (
+          <Button kind="quiet" icon={DownloadSimple} disabled={!hasChart || saving === 'working'} onClick={save}>
+            Tải hình
+          </Button>
+        )}
         {saving === 'failed' && (
           <span role="alert" className="text-small text-error">
             Chưa lưu được hình. Hãy bấm lại.
