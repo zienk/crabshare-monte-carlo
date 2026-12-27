@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { formatPer100 } from '../ui/format';
 import { HaloText, layoutLegend, Legend, ReferenceLine, TooltipRows, type LegendItem } from './axes';
 import { ChartBox } from './ChartBox';
@@ -30,6 +30,7 @@ export interface DriverChartProps extends ChartScale {
   labels: Record<string, DriverLabel>;
   /** Loss share over all batches, 0 to 1. */
   overall: number;
+  /** The row under the pointer or the keyboard cursor; null when there is none any more. */
   onHover?(key: string | null): void;
 }
 
@@ -48,7 +49,20 @@ export function DriverChart({ drivers, labels, overall, onHover, scale = 1 }: Dr
   const fixed = drivers.filter((driver) => driver.constant);
   const cursor = useCursor(rows.length);
   const active = cursor.index === null ? null : rows[cursor.index].key;
-  useEffect(() => onHover?.(active), [active, onHover]);
+  // Reports a change of row only, not a new handler on every render of the page.
+  const report = useRef(onHover);
+  useEffect(() => {
+    report.current = onHover;
+  });
+  useEffect(() => {
+    report.current?.(active);
+  }, [active]);
+  useEffect(
+    () => () => {
+      report.current?.(null);
+    },
+    [],
+  );
 
   const nameOf = (key: string) => labels[key]?.name ?? key;
   const nameWidth = Math.ceil(Math.max(0, ...rows.map((row) => textWidth(nameOf(row.key), 400, 15))));
@@ -122,9 +136,20 @@ export function DriverChart({ drivers, labels, overall, onHover, scale = 1 }: Dr
                 {nameOf(row.key)}
               </HaloText>
               <line x1={low} x2={high} y1={y} y2={y} stroke={GREY} strokeWidth={2} />
-              <circle cx={low} cy={y} r={7} fill="#fff" />
-              <circle cx={low} cy={y} r={5} fill="#fff" stroke={INK} strokeWidth={2} />
-              <circle cx={high} cy={y} r={6} fill={INK} stroke="#fff" strokeWidth={2} />
+              {lowText === highText ? (
+                // One dot would hide the other, so the hollow one becomes a ring around the filled one.
+                <>
+                  <circle cx={(low + high) / 2} cy={y} r={9.5} fill="#fff" />
+                  <circle cx={(low + high) / 2} cy={y} r={7.5} fill="#fff" stroke={INK} strokeWidth={2} />
+                  <circle cx={(low + high) / 2} cy={y} r={3.5} fill={INK} />
+                </>
+              ) : (
+                <>
+                  <circle cx={low} cy={y} r={7} fill="#fff" />
+                  <circle cx={low} cy={y} r={5} fill="#fff" stroke={INK} strokeWidth={2} />
+                  <circle cx={high} cy={y} r={6} fill={INK} stroke="#fff" strokeWidth={2} />
+                </>
+              )}
               {lowText !== highText && (
                 <text x={low + (lowIsLeft ? -11 : 11)} y={y + 4.5} textAnchor={lowIsLeft ? 'end' : 'start'}>
                   {lowText}
