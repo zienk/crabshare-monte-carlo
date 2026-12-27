@@ -104,11 +104,27 @@ function betaInverse(alpha: number, beta: number): Inverse {
   };
 }
 
+type Quantile = (z: number) => number;
+
+// A table takes about 1 ms to build and every block of batches needs eleven. Runs that change one
+// input keep the other tables. The most recently used ones stay; the first key is the oldest.
+const KEPT_TABLES = 64;
+const tables = new Map<string, Quantile>();
+
 // Maps a standard normal z to the value at probability Φ(z), which lets correlated normals
 // drive PERT or triangular inputs.
-export function makeQuantile(low: number, mode: number, high: number, shape: Shape): (z: number) => number {
+export function makeQuantile(low: number, mode: number, high: number, shape: Shape): Quantile {
   if (low === high) return () => low;
 
+  const key = `${low} ${mode} ${high} ${shape}`;
+  const quantile = tables.get(key) ?? buildQuantile(low, mode, high, shape);
+  tables.delete(key);
+  tables.set(key, quantile);
+  if (tables.size > KEPT_TABLES) tables.delete(tables.keys().next().value!);
+  return quantile;
+}
+
+function buildQuantile(low: number, mode: number, high: number, shape: Shape): Quantile {
   const range = high - low;
   const peak = (mode - low) / range;
   const inverse = shape === 'pert' ? betaInverse(1 + 4 * peak, 1 + 4 * (1 - peak)) : triangularInverse(peak);
