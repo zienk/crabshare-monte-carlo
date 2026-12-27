@@ -16,6 +16,7 @@ import {
   movedMoneySentences,
   neededText,
   needsSentence,
+  rowFlips,
   rulesText,
   stressSentences,
   totalSentence,
@@ -177,10 +178,10 @@ describe('who gains and who pays', () => {
 describe('needed levels', () => {
   const need = (key: Need['key'], needed: number | null): Need => ({ key, current: 1, average: 1, needed });
   test.each([
-    [need('sellPrice', 466_198), -1, 'từ khoảng 466.200 trở lên'],
-    [need('buyPrice', 79_638), -1, 'từ khoảng 79.640 trở xuống'],
+    [need('sellPrice', 466_198), -1, 'từ khoảng 466.000 trở lên'],
+    [need('buyPrice', 79_638), -1, 'từ khoảng 79.600 trở xuống'],
     [need('survivalPct', 80.5), 1, 'từ khoảng 80,5 trở lên'],
-    [need('runningCost', 1_016.27), 1, 'từ khoảng 1.016 trở xuống'],
+    [need('runningCost', 1_016.27), 1, 'từ khoảng 1.020 trở xuống'],
     [need('runningCost', 0), -1, 'phải bằng 0'],
     [need('survivalPct', null), -1, 'không đủ nếu chỉ đổi số này'],
     [need('buyPrice', null), 1, 'mức nào trong ô nhập cũng đủ'],
@@ -198,8 +199,8 @@ describe('needed levels', () => {
 });
 
 test.each([
-  [16.415, 'Giá bán giảm khoảng 16,4% là nhà đầu tư chỉ còn hòa vốn trung bình.'],
-  [0.004, 'Giá bán chỉ cần giảm chưa tới 0,1% là nhà đầu tư chỉ còn hòa vốn trung bình.'],
+  [16.415, 'Giá bán giảm khoảng 16% là nhà đầu tư chỉ còn hòa vốn trung bình.'],
+  [0.004, 'Giá bán chỉ cần giảm chưa tới 1% là nhà đầu tư chỉ còn hòa vốn trung bình.'],
   [null, 'Nhà đầu tư đã lỗ trung bình ngay ở giá đang nhập, nên giá không còn khoảng nào để giảm.'],
 ])('price cushion %s', (cushion, sentence) => {
   expect(cushionSentence(cushion)).toBe(sentence);
@@ -268,6 +269,11 @@ describe('which number to ask about first', () => {
       'Kết luận của CrabShare đổi khi dời giá bán chào.',
     ]);
     expect(flipsSentences([row('sellPrice'), row('days')], name)).toEqual(['Dời số nào cũng không làm đổi kết luận của bên nào.']);
+  });
+
+  test('beside a number', () => {
+    expect(rowFlips(row('days', ['investor']))).toBe('Đổi kết luận của nhà đầu tư');
+    expect(rowFlips(row('days', ['investor', 'farmer', 'platform']))).toBe('Đổi kết luận của nhà đầu tư, người nuôi và CrabShare');
   });
 
   test('the number to ask about', () => {

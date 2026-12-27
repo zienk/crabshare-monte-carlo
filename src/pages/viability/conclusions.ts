@@ -133,9 +133,9 @@ export function movedMoneySentences(from: Means, to: Means): string[] {
   return sentences.length ? sentences : ['Đổi sang bộ này không bên nào được thêm hay mất đi.'];
 }
 
-/** Four digits that mean something: the search itself is good to about one in a thousand. */
+/** Three digits: with other batches the needed levels move by up to about one in a hundred. */
 export function roughNumber(value: number): string {
-  const places = value === 0 ? 0 : 3 - Math.floor(Math.log10(Math.abs(value)));
+  const places = value === 0 ? 0 : 2 - Math.floor(Math.log10(Math.abs(value)));
   const unit = 10 ** -Math.min(places, 1);
   return formatNumber(Math.round(value / unit) * unit, value < 100 ? 1 : 0);
 }
@@ -158,7 +158,7 @@ export function needsSentence(total: PartySummary): string {
 
 export function cushionSentence(cushion: number | null): string {
   if (cushion === null) return 'Nhà đầu tư đã lỗ trung bình ngay ở giá đang nhập, nên giá không còn khoảng nào để giảm.';
-  const fall = cushion < 0.1 ? 'chỉ cần giảm chưa tới 0,1%' : `giảm khoảng ${formatNumber(cushion, 1)}%`;
+  const fall = cushion < 1 ? 'chỉ cần giảm chưa tới 1%' : `giảm khoảng ${formatNumber(cushion)}%`;
   return `Giá bán ${fall} là nhà đầu tư chỉ còn hòa vốn trung bình.`;
 }
 
@@ -228,6 +228,9 @@ export function flipsSentences(rows: FlipRow[], name: NameOf): string[] {
     return party === 'platform' ? [] : [`Kết luận của ${nameOf(party)} không đổi, dù dời số nào.`];
   });
 }
+
+/** "Đổi kết luận của nhà đầu tư", beside a number that does. */
+export const rowFlips = ({ flips }: FlipRow): string => `Đổi kết luận của ${listed(flips.map(nameOf), 'và')}`;
 
 export function askFirstSentence(first: FlipRow | null, name: NameOf): string {
   if (!first) return 'Dời các số chưa có nguồn chắc không làm kết quả đổi, nên chưa có số nào cần hỏi trước.';
