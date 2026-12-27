@@ -11,6 +11,7 @@ import type { Verdict } from '../../src/engine/viability';
 import { farmerPay, nameOfNumber, numbersBySource, typicalBatch, type AskFirst, type Division, type Lot, type Results } from '../../src/pages/present/results';
 import { makeSaved } from '../../src/pages/present/saved';
 import {
+  afterChange,
   average,
   beforeTitle,
   changedCount,
@@ -23,10 +24,11 @@ import {
   nextSteps,
   numberNote,
   payTitle,
-  priceSentence,
+  priceLine,
   pythonLine,
   rackMeaning,
   sourcesTitle,
+  triedLine,
   spreadTitle,
 } from '../../src/pages/present/sentences';
 import { clockText, placeFrom, screenAfter } from '../../src/pages/present/steps';
@@ -44,10 +46,10 @@ const lot = (total: number, investorLoss = 0.5, farmerLoss = 0.99): Lot => ({
 const verdicts = (investor: Verdict, farmer: Verdict): Record<Party, Verdict> => ({ investor, farmer, platform: 'missing' });
 const division = (change: Partial<Division> = {}): Division => ({
   tried: 65, isCurrent: false, allowance: 1_100, sharePct: 20,
-  loss: { investor: 0.9, farmer: 0.88, platform: 0 }, verdict: verdicts('bad', 'bad'), ...change,
+  loss: { investor: 0.9, farmer: 0.88, platform: 0 }, mean: { investor: -1_600_000, farmer: -784_000, platform: 124_000 }, verdict: verdicts('bad', 'bad'), ...change,
 });
 const twice = <T>(value: T) => ({ meat: value, roe: value });
-const asked = (first: AskFirst['first'], weakest: AskFirst['weakest']): AskFirst => ({ first, weakest });
+const asked = (first: AskFirst['first'], weakest: AskFirst['weakest']): AskFirst => ({ widest: 'sellPrice', first, weakest });
 
 describe('saved results', () => {
   test('are those of a fresh run; when this fails, run `npm run demo-fixture` and read the screens again', async () => {
@@ -98,13 +100,14 @@ describe('sources', () => {
 
   test('the notes stand beside the right numbers, and name the crab when it holds for one only', () => {
     const same = twice(asked('feedActual', 'utilActual'));
-    expect(numberNote('feedActual', same)).toBe('làm kết quả đổi nhiều nhất trong các số chưa chắc');
+    expect(numberNote('sellPrice', same)).toBe('làm kết quả đổi nhiều nhất');
+    expect(numberNote('feedActual', same)).toBe('đổi nhiều nhất trong các số chưa có nguồn chắc');
     expect(numberNote('utilActual', same)).toBe('yếu nhất: không có nguồn mà vẫn làm kết quả đổi nhiều');
     expect(numberNote('buyPrice', same)).toBeNull();
     const apart = { meat: asked('feedActual', 'utilActual'), roe: asked('buyPrice', 'utilActual') };
-    expect(numberNote('buyPrice', apart)).toBe('làm kết quả đổi nhiều nhất trong các số chưa chắc, với cua gạch');
-    // The strongest unsure number that is also the strongest assumption gets one note, not two.
-    expect(numberNote('utilActual', twice(asked('utilActual', 'utilActual')))).toBe('làm kết quả đổi nhiều nhất trong các số chưa chắc');
+    expect(numberNote('buyPrice', apart)).toBe('đổi nhiều nhất trong các số chưa có nguồn chắc, với cua gạch');
+    // The number with the largest effect of all is not called second best.
+    expect(numberNote('utilActual', twice({ widest: 'utilActual', first: 'utilActual', weakest: 'utilActual' }))).toBe('làm kết quả đổi nhiều nhất');
     expect(numberNote('utilActual', twice(asked(null, null)))).toBeNull();
   });
 });
@@ -146,19 +149,23 @@ describe('what would help', () => {
   const now = twice(lot(-1, 0.5, 0.99));
   const title = (meat: Division, roe = meat) => divisionTitle(now, { meat, roe });
   test('the title says who gains and who pays', () => {
-    expect(title(division())).toBe('Đã thử 65 cách chia: người nuôi đỡ lỗ thì nhà đầu tư lỗ thêm');
-    expect(divisionTitle(twice(lot(-1, 0.95, 0.5)), twice(division()))).toBe('Đã thử 65 cách chia: nhà đầu tư đỡ lỗ thì người nuôi lỗ thêm');
-    expect(title(division({ isCurrent: true }))).toBe('Đã thử 65 cách chia, không cách nào đều hơn cách đang dùng');
-    expect(title(division({ verdict: verdicts('ok', 'ok') }))).toBe('Đã thử 65 cách chia, có cách ổn cho cả nhà đầu tư và người nuôi');
-    expect(title(division(), division({ isCurrent: true }))).toBe('Đã thử 65 cách chia, mỗi loại cua ra một kết quả khác');
-    expect(title(division({ loss: { investor: 0.4, farmer: 0.9, platform: 0 } }))).toBe('Đã thử 65 cách chia, mỗi loại cua ra một kết quả khác');
+    expect(title(division())).toBe('Người nuôi đỡ lỗ thì nhà đầu tư lỗ thêm');
+    expect(divisionTitle(twice(lot(-1, 0.95, 0.5)), twice(division()))).toBe('Nhà đầu tư đỡ lỗ thì người nuôi lỗ thêm');
+    expect(title(division({ isCurrent: true }))).toBe('Không cách chia nào đều hơn cách đang dùng');
+    expect(title(division({ verdict: verdicts('ok', 'ok') }))).toBe('Có cách chia ổn cho cả nhà đầu tư và người nuôi');
+    expect(title(division(), division({ isCurrent: true }))).toBe('Đổi cách chia: mỗi loại cua ra một kết quả khác');
+    expect(title(division({ loss: { investor: 0.4, farmer: 0.9, platform: 0 } }))).toBe('Đổi cách chia: mỗi loại cua ra một kết quả khác');
+  });
+
+  test('the number of ways tried is the one that ran', () => {
+    expect(triedLine(twice(division()))).toBe('Cách chia đều rủi ro nhất trong 65 cách đã thử');
   });
 
   test('the rules are named only as far as they change', () => {
     const inForce = { allowance: 704.4, sharePct: 20 };
-    expect(divisionLine(division(), inForce)).toBe('Cách đều nhất: trả người nuôi 1.100 đ mỗi con mỗi ngày');
-    expect(divisionLine(division({ sharePct: 30 }), inForce)).toBe('Cách đều nhất: trả người nuôi 1.100 đ mỗi con mỗi ngày, chia 30% phần lời');
-    expect(divisionLine(division({ isCurrent: true }), inForce)).toBe('Cách đang dùng đã là cách đều nhất');
+    expect(divisionLine(division(), inForce)).toBe('trả người nuôi 1.100 đ thay cho 704 đ mỗi con mỗi ngày');
+    expect(divisionLine(division({ sharePct: 30 }), inForce)).toBe('trả người nuôi 1.100 đ thay cho 704 đ mỗi con mỗi ngày, chia 30% phần lời');
+    expect(divisionLine(division({ isCurrent: true }), inForce)).toBe('giữ cách đang dùng');
   });
 
   test('counts before and after', () => {
@@ -167,11 +174,17 @@ describe('what would help', () => {
     expect(changedCount(0.5, 0.501)).toBe('vẫn 50 trên 100 lô lỗ');
   });
 
+  test('a side that the fairest rules harm is named with what it loses', () => {
+    expect(plain(afterChange('ok', 'shaky', -133_870))).toBe('Trung bình lỗ 134.000 đ, thành bấp bênh');
+    expect(plain(afterChange('bad', 'ok', 56_264))).toBe('Trung bình lời 56.300 đ, thành ổn');
+    expect(plain(afterChange('bad', 'bad', -1_600_300))).toBe('Trung bình lỗ 1,6 triệu, vẫn không ổn');
+  });
+
   test('the price that is needed, above and below the present one, and when no price will do', () => {
-    expect(priceSentence(summary(-1), { average: 341_667, needed: 465_314 })).toBe('Muốn cả lô hòa vốn: bán từ khoảng 465.000 đ/kg, hiện trung bình 342.000');
-    expect(priceSentence(summary(1), { average: 600_000, needed: 590_721 })).toBe('Để cả lô không lỗ: bán từ khoảng 591.000 đ/kg, hiện trung bình 600.000');
-    expect(priceSentence(summary(-1), { average: 1, needed: null })).toBe('Bán giá nào cả lô cũng chưa hòa vốn');
-    expect(priceSentence(summary(1), { average: 1, needed: null })).toBe('Bán giá nào cả lô cũng không lỗ');
+    expect(priceLine(summary(-1), { average: 341_667, needed: 465_314 })).toBe('từ khoảng 465.000 đ/kg, đang giả định trung bình 342.000');
+    expect(priceLine(summary(1), { average: 600_000, needed: 590_721 })).toBe('từ khoảng 591.000 đ/kg, đang giả định trung bình 600.000');
+    expect(priceLine(summary(-1), { average: 1, needed: null })).toBe('giá nào cũng chưa đủ');
+    expect(priceLine(summary(1), { average: 1, needed: null })).toBe('giá nào cũng không lỗ');
   });
 });
 
@@ -210,15 +223,15 @@ describe('what next', () => {
 
   test('three steps, each from a result', () => {
     expect(steps(-2_258_000, 141_000, -619_000)).toEqual([
-      'Chưa mở lô cua thịt với giá và chi phí hiện tại | Cả lô lỗ 2,26 triệu trước khi chia',
+      'Chưa mở lô cua thịt với giá và chi phí hiện tại | Chưa chia tiền, mỗi lô cua thịt đã lỗ trung bình 2,26 triệu',
       'Tính lại mức trả người nuôi trước khi ký với trại | Mỗi con mỗi ngày đang trả 704 đ, tốn khoảng 1.495 đ. Trả thêm thì nhà đầu tư chịu',
-      'Hỏi trại thật tiền thức ăn, rồi thử một lô cua gạch nhỏ | Cua gạch lời hay lỗ còn tùy những số chưa chắc này',
+      'Hỏi trại thật tiền thức ăn, rồi thử một lô cua gạch nhỏ | Cua gạch đang quanh mức hòa vốn, cần số thật mới biết lời hay lỗ',
     ]);
   });
 
   test('no trial of a crab whose whole batch loses', () => {
     expect(steps(-2_258_000, -900_000, -1_500_000)).toEqual([
-      'Chưa mở lô cua thịt và cua gạch với giá và chi phí hiện tại | Cua thịt lỗ 2,26 triệu, cua gạch lỗ 900.000 đ trước khi chia',
+      'Chưa mở lô cua thịt và cua gạch với giá và chi phí hiện tại | Chưa chia tiền, mỗi lô cua thịt đã lỗ trung bình 2,26 triệu, mỗi lô cua gạch đã lỗ trung bình 900.000 đ',
       expect.any(String),
       'Hỏi trại thật tiền thức ăn trước khi thử lô nào | Chưa có lô thật nào để so với mô phỏng',
     ]);

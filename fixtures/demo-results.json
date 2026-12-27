@@ -136,10 +136,12 @@
     },
     "ask": {
       "meat": {
+        "widest": "sellPrice",
         "first": "feedActual",
         "weakest": "utilActual"
       },
       "roe": {
+        "widest": "sellPrice",
         "first": "feedActual",
         "weakest": "utilActual"
       }
@@ -165,6 +167,11 @@
           "farmer": 0.87725,
           "platform": 0
         },
+        "mean": {
+          "investor": -1600256.28922,
+          "farmer": -783947.33498,
+          "platform": 123700.23986
+        },
         "verdict": {
           "investor": "bad",
           "farmer": "bad",
@@ -180,6 +187,11 @@
           "investor": 0.45937,
           "farmer": 0.44519,
           "platform": 0
+        },
+        "mean": {
+          "investor": -133871.17226,
+          "farmer": 56264.20554,
+          "platform": 215491.54727
         },
         "verdict": {
           "investor": "shaky",

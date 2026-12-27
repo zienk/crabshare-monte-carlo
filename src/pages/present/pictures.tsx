@@ -62,28 +62,33 @@ export function Rack({ loss, before, filling = false, className = '' }: RackProp
   );
 }
 
-const BINS = 16;
+const BINS = 18;
 
 /** 100 batches over one number between its low and high level, as one way of drawing puts them. Empty boxes: no result is meant. */
 export function SpreadRack({ range, shape, className = '' }: { range: Range3; shape: Shape; className?: string }) {
+  const bins = stacks(range, shape);
+  const levels = Math.max(...stacks(range, 'pert'), ...stacks(range, 'triangular')); // one height for both, to compare
+  return (
+    <svg viewBox={`0 0 ${BINS * STEP - 2} ${levels * STEP}`} className={`present__rack ${className}`} aria-hidden>
+      {bins.flatMap((count, bin) =>
+        Array.from({ length: count }, (_, level) => (
+          <rect key={`${bin}-${level}`} x={bin * STEP + 0.5} y={(levels - level - 1) * STEP + 0.5} width={SIZE - 1} height={SIZE - 1} rx={2.5} className="present__drawn" />
+        )),
+      )}
+    </svg>
+  );
+}
+
+/** How many of 100 evenly spread draws fall in each part of the range. */
+function stacks(range: Range3, shape: Shape): number[] {
   const quantile = makeQuantile(range.low, range.mode, range.high, shape);
   const bins = new Array<number>(BINS).fill(0);
   for (let i = 0; i < 100; i++) {
     const share = (quantile(normalQuantile((i + 0.5) / 100)) - range.low) / (range.high - range.low || 1);
     bins[Math.min(BINS - 1, Math.max(0, Math.floor(share * BINS)))]++;
   }
-  return (
-    <svg viewBox={`0 0 ${BINS * STEP - 2} ${SPREAD_LEVELS * STEP}`} className={`present__rack ${className}`} aria-hidden>
-      {bins.flatMap((count, bin) =>
-        Array.from({ length: count }, (_, level) => (
-          <rect key={`${bin}-${level}`} x={bin * STEP + 0.5} y={(SPREAD_LEVELS - level - 1) * STEP + 0.5} width={SIZE - 1} height={SIZE - 1} rx={2.5} className="present__drawn" />
-        )),
-      )}
-    </svg>
-  );
+  return bins;
 }
-/** Room for the tallest stack of either shape. */
-const SPREAD_LEVELS = 14;
 
 export interface BarPart {
   key: string;

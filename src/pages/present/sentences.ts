@@ -6,14 +6,13 @@ import type { PartySummary } from '../../engine/stats';
 import type { ProductId } from '../../engine/types';
 import { verdictOf, type Verdict } from '../../engine/viability';
 import { formatMoney, formatNumber } from '../../ui';
-import { about, countInWords, inList, PRODUCT_NAME, roughly } from '../shared/words';
+import { about, countInWords, inList, PRODUCT_NAME, roughly, VERDICT_NAME } from '../shared/words';
 import { roughNumber, SIDES, verdictLine } from '../viability/conclusions';
 import type { Check, Checks } from './checks';
 import type { AskFirst, ByProduct, Division, Lot, Price, TypicalBatch } from './results';
 
 const PRODUCTS: ProductId[] = ['meat', 'roe'];
 const lower = (text: string) => text.charAt(0).toLocaleLowerCase('vi') + text.slice(1);
-const upper = (text: string) => text.charAt(0).toLocaleUpperCase('vi') + text.slice(1);
 
 /** An amount with three digits: the rest is noise. */
 export const money = (amount: number): string => formatMoney(about(amount));
@@ -40,18 +39,19 @@ export function sourcesTitle(counts: Record<'source' | 'partial' | 'assumption',
   return `${counts.source * 2 < all ? 'Chỉ ' : ''}${counts.source} trong ${all} số có nguồn đầy đủ`;
 }
 
-const FIRST = 'làm kết quả đổi nhiều nhất trong các số chưa chắc';
-const WEAKEST = 'yếu nhất: không có nguồn mà vẫn làm kết quả đổi nhiều';
+const ROLE_NOTE: Record<keyof AskFirst, string> = {
+  widest: 'làm kết quả đổi nhiều nhất',
+  first: 'đổi nhiều nhất trong các số chưa có nguồn chắc',
+  weakest: 'yếu nhất: không có nguồn mà vẫn làm kết quả đổi nhiều',
+};
 
-/** What to say beside a number in the lists of sources, or null for most of them. */
+/** What to say beside a number in the lists of sources, or null for most of them. A number gets the note that says most. */
 export function numberNote(key: string, ask: ByProduct<AskFirst>): string | null {
-  const notes = (['first', 'weakest'] as const).flatMap((role) => {
+  for (const role of ['widest', 'first', 'weakest'] as const) {
     const where = PRODUCTS.filter((product) => ask[product][role] === key);
-    if (where.length === 0 || (role === 'weakest' && where.every((product) => ask[product].first === key))) return [];
-    const only = where.length === 1 ? `, với ${lower(PRODUCT_NAME[where[0]])}` : '';
-    return [`${role === 'first' ? FIRST : WEAKEST}${only}`];
-  });
-  return notes.length > 0 ? notes.join('; ') : null;
+    if (where.length > 0) return `${ROLE_NOTE[role]}${where.length === 1 ? `, với ${lower(PRODUCT_NAME[where[0]])}` : ''}`;
+  }
+  return null;
 }
 
 // 4 and 5. The results now
@@ -86,34 +86,35 @@ function moved(before: Lot, division: Division): Moved {
 }
 
 export function divisionTitle(lots: ByProduct<Lot>, division: ByProduct<Division>): string {
-  const tried = Math.max(division.meat.tried, division.roe.tried);
   const [meat, roe] = PRODUCTS.map((product) => moved(lots[product], division[product]));
-  const start = `Đã thử ${tried} cách chia`;
-  if (meat !== roe || meat === 'other') return `${start}, mỗi loại cua ra một kết quả khác`;
-  if (meat === 'same') return `${start}, không cách nào đều hơn cách đang dùng`;
-  if (meat === 'both') return `${start}, có cách ổn cho cả nhà đầu tư và người nuôi`;
-  const [better, worse] = meat === 'toFarmer' ? ['người nuôi', 'nhà đầu tư'] : ['nhà đầu tư', 'người nuôi'];
-  return `${start}: ${better} đỡ lỗ thì ${worse} lỗ thêm`;
+  if (meat !== roe || meat === 'other') return 'Đổi cách chia: mỗi loại cua ra một kết quả khác';
+  if (meat === 'same') return 'Không cách chia nào đều hơn cách đang dùng';
+  if (meat === 'both') return 'Có cách chia ổn cho cả nhà đầu tư và người nuôi';
+  return meat === 'toFarmer' ? 'Người nuôi đỡ lỗ thì nhà đầu tư lỗ thêm' : 'Nhà đầu tư đỡ lỗ thì người nuôi lỗ thêm';
 }
 
+export const triedLine = ({ meat, roe }: ByProduct<Division>): string =>
+  `Cách chia đều rủi ro nhất trong ${formatNumber(Math.max(meat.tried, roe.tried))} cách đã thử`;
+
 export function divisionLine(division: Division, inForce: { allowance: number; sharePct: number }): string {
-  if (division.isCurrent) return 'Cách đang dùng đã là cách đều nhất';
+  if (division.isCurrent) return 'giữ cách đang dùng';
   const share = division.sharePct === inForce.sharePct ? '' : `, chia ${formatNumber(division.sharePct)}% phần lời`;
-  return `Cách đều nhất: trả người nuôi ${formatNumber(division.allowance)} đ mỗi con mỗi ngày${share}`;
+  return `trả người nuôi ${formatNumber(division.allowance)} đ thay cho ${formatNumber(inForce.allowance)} đ mỗi con mỗi ngày${share}`;
 }
+
+/** What the mean of a side becomes and what its verdict turns into, so the side that pays for the change is seen. */
+export const afterChange = (before: Verdict, after: Verdict, mean: number): string =>
+  `Trung bình ${roughly(mean)}, ${before === after ? 'vẫn' : 'thành'} ${lower(VERDICT_NAME[after])}`;
 
 const count = (share: number) => countInWords(share).replace(' trên 100 lô', '');
 
 export const changedCount = (before: number, after: number): string =>
   count(before) === count(after) ? `vẫn ${count(after)} trên 100 lô lỗ` : `${count(after)} trên 100 lô lỗ, trước là ${count(before)}`;
 
-/** Three digits for the reader; the exact figure still decides which sentence stands. */
-export function priceSentence(total: PartySummary, { average, needed }: Price): string {
-  if (needed === null) return total.mean < 0 ? 'Bán giá nào cả lô cũng chưa hòa vốn' : 'Bán giá nào cả lô cũng không lỗ';
-  const [from, now] = [needed, average].map(roughNumber);
-  return needed > average
-    ? `Muốn cả lô hòa vốn: bán từ khoảng ${from} đ/kg, hiện trung bình ${now}`
-    : `Để cả lô không lỗ: bán từ khoảng ${from} đ/kg, hiện trung bình ${now}`;
+/** The selling price at which the whole batch breaks even, beside the one assumed now. */
+export function priceLine(total: PartySummary, { average, needed }: Price): string {
+  if (needed === null) return total.mean < 0 ? 'giá nào cũng chưa đủ' : 'giá nào cũng không lỗ';
+  return `từ khoảng ${roughNumber(needed)} đ/kg, đang giả định trung bình ${roughNumber(average)}`;
 }
 
 // 8. What is checked and what is not
@@ -168,21 +169,18 @@ export function nextSteps(r: {
       action: losing.length > 0 ? `Chưa mở lô ${names} với giá và chi phí hiện tại` : 'Giữ lô nhỏ cho tới khi có số thật',
       because:
         losing.length > 0
-          ? upper(losing.map((product) => `${losing.length > 1 ? `${lower(PRODUCT_NAME[product])} ` : 'cả lô '}${roughly(r.lots[product].total.mean)}`).join(', ')) +
-            ' trước khi chia'
+          ? `Chưa chia tiền, ${losing.map((product) => `mỗi lô ${lower(PRODUCT_NAME[product])} đã lỗ trung bình ${money(-r.lots[product].total.mean)}`).join(', ')}`
           : 'Cả lô chưa lỗ trung bình, nhưng đó là theo giả định',
     },
     {
       from: 'pay',
       action: short ? 'Tính lại mức trả người nuôi trước khi ký với trại' : 'Giữ mức trả người nuôi, đo lại chi phí tại trại',
-      because: short
-        ? `${paidAndSpent}. Trả thêm thì nhà đầu tư chịu`
-        : paidAndSpent,
+      because: short ? `${paidAndSpent}. Trả thêm thì nhà đầu tư chịu` : paidAndSpent,
     },
     {
       from: 'spread',
       action: `${first.length > 0 ? `Hỏi trại thật ${inList(first)}` : 'Xin số thật từ trại'}${trial ? `, rồi thử một lô ${trial} nhỏ` : ' trước khi thử lô nào'}`,
-      because: shaky ? 'Cua gạch lời hay lỗ còn tùy những số chưa chắc này' : 'Chưa có lô thật nào để so với mô phỏng',
+      because: shaky ? 'Cua gạch đang quanh mức hòa vốn, cần số thật mới biết lời hay lỗ' : 'Chưa có lô thật nào để so với mô phỏng',
     },
   ];
 }

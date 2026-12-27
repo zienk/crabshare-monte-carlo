@@ -21,7 +21,7 @@ export interface Lot {
 }
 
 /** The rules that share the risk most evenly, judged by the check on other batches. */
-export interface Division extends Pick<GridCell, 'allowance' | 'sharePct' | 'loss' | 'verdict'> {
+export interface Division extends Pick<GridCell, 'allowance' | 'sharePct' | 'loss' | 'mean' | 'verdict'> {
   tried: number;
   isCurrent: boolean;
 }
@@ -31,8 +31,9 @@ export interface Price {
   needed: number | null; // from which the whole batch breaks even
 }
 
-/** Of the numbers without a full source: the one that moves the result most, and the same among those with no source at all. */
+/** The number that moves the result most: of all, of those without a full source, and of those with no source at all. */
 export interface AskFirst {
+  widest: FlipRow['key'];
   first: FlipRow['key'] | null;
   weakest: FlipRow['key'] | null;
 }
@@ -52,12 +53,15 @@ const dividedBy = ({ current, cells, fairest, recheck }: GridResult): Division =
   allowance: recheck.allowance,
   sharePct: recheck.sharePct,
   loss: recheck.loss,
+  mean: recheck.mean,
   verdict: recheck.verdict,
 });
 
+// The rows come widest first.
 const askedFirst = ({ rows, first }: FlipsResult): AskFirst => ({
+  widest: rows[0].key,
   first: first?.key ?? null,
-  weakest: rows.find((row) => row.provenance === 'assumption')?.key ?? null, // the rows come widest first
+  weakest: rows.find((row) => row.provenance === 'assumption')?.key ?? null,
 });
 
 /** Asks every question of the screens. `publish` gets each answer as soon as it is there, in the order of the screens. */
