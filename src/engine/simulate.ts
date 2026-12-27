@@ -6,6 +6,7 @@ import { Rng } from './rng';
 import { UNCERTAIN_KEYS, type Scenario } from './types';
 
 export const BLOCK = 10_000;
+export const MAX_SEED = 2 ** 31 - 1; // from 0; platform streams start above it
 export const PARTIES = ['investor', 'farmer', 'platform'] as const;
 export type Party = (typeof PARTIES)[number];
 
