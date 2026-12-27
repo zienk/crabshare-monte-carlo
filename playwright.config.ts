@@ -11,7 +11,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   // Several worktrees may test at the same time, so each takes few browsers and gives them time.
-  workers: 3,
+  workers: 2,
   timeout: 60_000,
   expect: { timeout: 10_000 },
   use: {
