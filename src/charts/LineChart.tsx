@@ -130,6 +130,7 @@ export function LineChart({
       scale={scale}
       width={width}
       height={height}
+      empty={xs.length === 0}
       label={summary}
       keys={cursor.keys}
       onLeave={() => cursor.setIndex(null)}

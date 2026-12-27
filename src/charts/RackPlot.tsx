@@ -67,6 +67,7 @@ export function RackPlot({
       scale={scale}
       width={width}
       height={height}
+      empty={isEmpty}
       label={summary}
       tooltip={tooltip}
       keys={cursor.keys}
