@@ -8,7 +8,7 @@ import { vi } from '../../engine/format';
 import { UNCERTAIN_KEYS, type BatchInputs, type Scenario } from '../../engine/types';
 import { Button, DataTable, Disclosure, formatNumber, Segmented, useNumberText } from '../../ui';
 import { Fact, FactList, PRODUCT_NAME, roughly } from '../shared';
-import { Part } from './Part';
+import { Compact, Part } from './Part';
 import { GROUPS, randomBatch, resultText, sampleInvestors, wordsOf } from './worked';
 
 export interface WorkedPartProps {
@@ -99,7 +99,7 @@ export function WorkedPart({ scenario, seed, runs, lot }: WorkedPartProps) {
         Ba người góp 50%, 30% và 20% vốn. Lời lỗ chia theo vốn góp, bỏ phần lẻ, rồi vài đồng còn lại phát mỗi người một đồng, ai có phần lẻ lớn nhất nhận trước.
         {scenario.crabs % 10 !== 0 && ' Vốn góp tính theo số con cua, nên với lô này tỷ lệ chỉ gần đúng.'}
       </p>
-      <Split steps={steps} investors={sampleInvestors(outcome, scenario.crabs)} capital={outcome.capital} investor={outcome.investor} />
+      <Split investors={sampleInvestors(outcome, scenario.crabs)} capital={outcome.capital} investor={outcome.investor} />
     </Part>
   );
 }
@@ -201,7 +201,6 @@ function Step({ number, step }: { number: number; step: TraceStep }) {
 }
 
 interface SplitProps {
-  steps: TraceStep[];
   investors: ReturnType<typeof sampleInvestors>;
   capital: number;
   investor: number;
@@ -210,21 +209,22 @@ interface SplitProps {
 function Split({ investors, capital, investor }: SplitProps) {
   const dong = (value: number, sign = false) => `${formatNumber(value, 0, { sign })}\u00a0đ`;
   const rows = [
-    ...investors.map((line) => ({ name: line.name, share: `${formatNumber(line.sharePct, 2)}%`, capital: line.capital, profit: line.profitShare, payout: line.netPayout })),
-    { name: 'Cộng lại', share: '100%', capital, profit: investor, payout: capital + investor },
+    ...investors.map((line) => ({ name: `Người góp ${formatNumber(line.sharePct, 2)}%`, capital: line.capital, profit: line.profitShare, payout: line.netPayout })),
+    { name: 'Cộng lại', capital, profit: investor, payout: capital + investor },
   ];
   return (
-    <DataTable
-      caption="Tiền của ba nhà đầu tư mẫu"
-      captionHidden
-      columns={[
-        { key: 'name', label: 'Người góp' },
-        { key: 'share', label: 'Phần góp', numeric: true },
-        { key: 'capital', label: 'Vốn góp', numeric: true, render: (row) => dong(row.capital) },
-        { key: 'profit', label: 'Lời hoặc lỗ', numeric: true, render: (row) => <span className="font-semibold">{dong(row.profit, true)}</span> },
-        { key: 'payout', label: 'Nhận về', numeric: true, render: (row) => dong(row.payout) },
-      ]}
-      rows={rows}
-    />
+    <Compact>
+      <DataTable
+        caption="Tiền của ba nhà đầu tư mẫu"
+        captionHidden
+        columns={[
+          { key: 'name', label: 'Người góp' },
+          { key: 'capital', label: 'Vốn góp', numeric: true, render: (row) => dong(row.capital) },
+          { key: 'profit', label: 'Lời hoặc lỗ', numeric: true, render: (row) => <span className="font-semibold">{dong(row.profit, true)}</span> },
+          { key: 'payout', label: 'Nhận về', numeric: true, render: (row) => dong(row.payout) },
+        ]}
+        rows={rows}
+      />
+    </Compact>
   );
 }

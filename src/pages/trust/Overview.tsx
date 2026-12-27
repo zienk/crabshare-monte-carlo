@@ -26,6 +26,12 @@ export function Overview({ checks }: { checks: CheckLine[] }) {
             </li>
           ))}
         </ul>
+        <p className="mt-3">
+          Muốn tự bấm máy tính kiểm lại?{' '}
+          <button type="button" className="link" onClick={() => goTo('mot-lo')}>
+            Giải một lô từng bước
+          </button>
+        </p>
       </div>
       <div>
         <h2 className="text-section font-semibold">Chưa kiểm được</h2>
@@ -42,7 +48,7 @@ export function Overview({ checks }: { checks: CheckLine[] }) {
           </li>
           <li className="py-2">
             <span className="font-medium">Hỏi chủ trại</span>
-            <span className="block text-muted">Cần 2–3 chủ trại xem kết quả có hợp lý không.</span>
+            <span className="block text-muted">Chưa hỏi. Cần 2–3 chủ trại xem kết quả có hợp lý không.</span>
           </li>
         </ul>
       </div>

@@ -2,7 +2,7 @@ import type { Verdict } from '../../engine/viability';
 import { formatMoney, formatPer100 } from '../../ui';
 import { about, amountInWords, VERDICT_NAME } from '../shared';
 import { changeCount, changesOf, JUDGED, JUDGED_NAME, meanRange, type Conclusion, type Judged, type Rerun, type Variant } from './conclusion';
-import { Fade, Part, Proof } from './Part';
+import { Compact, Fade, Part, Proof } from './Part';
 
 const lower = (text: string) => (text === 'CrabShare' ? text : text.replace(/^./, (first) => first.toLocaleLowerCase('vi')));
 
@@ -56,48 +56,50 @@ function Reruns({ base, runs, seed, reruns, waiting, busy }: ConclusionData & { 
           </>
         )}
       </div>
-      <table className="table mt-5 table-fixed">
-        <caption className="sr-only">Kết luận về từng bên ở mỗi lần chạy</caption>
-        <colgroup>
-          <col className="w-[28%] lg:w-[34%]" />
-        </colgroup>
-        <thead>
-          <tr>
-            <th scope="col">Lần chạy</th>
-            {shown.map((who) => (
-              <th key={who} scope="col">
-                {JUDGED_NAME[who]}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <RunName label="Đang dùng" term={`${runs} lô, seed ${seed}`} />
-            {shown.map((who) => (
-              <Cell key={who} who={who} at={base} />
-            ))}
-          </tr>
-          {reruns.map((run) => (
-            <tr key={run.variant.key}>
-              <RunName label={run.variant.label} term={run.variant.term} />
+      <Compact>
+        <table className="table mt-5 table-fixed">
+          <caption className="sr-only">Kết luận về từng bên ở mỗi lần chạy</caption>
+          <colgroup>
+            <col className="w-[28%] lg:w-[34%]" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Lần chạy</th>
               {shown.map((who) => (
-                <Cell key={who} who={who} at={run} before={base.verdict[who]} />
+                <th key={who} scope="col">
+                  {JUDGED_NAME[who]}
+                </th>
               ))}
             </tr>
-          ))}
-          {waiting.map((variant) => (
-            <tr key={variant.key}>
-              <RunName label={variant.label} term={variant.term} />
+          </thead>
+          <tbody>
+            <tr>
+              <RunName label="Đang dùng" term={`${runs} lô, seed ${seed}`} />
               {shown.map((who) => (
-                <td key={who} className="text-muted">
-                  –<span className="block text-small max-lg:min-h-[2lh]">{'\u00a0'}</span>
-                </td>
+                <Cell key={who} who={who} at={base} />
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+            {reruns.map((run) => (
+              <tr key={run.variant.key}>
+                <RunName label={run.variant.label} term={run.variant.term} />
+                {shown.map((who) => (
+                  <Cell key={who} who={who} at={run} before={base.verdict[who]} />
+                ))}
+              </tr>
+            ))}
+            {waiting.map((variant) => (
+              <tr key={variant.key}>
+                <RunName label={variant.label} term={variant.term} />
+                {shown.map((who) => (
+                  <td key={who} className="text-muted">
+                    –<span className="block text-small max-lg:min-h-[2lh]">{'\u00a0'}</span>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Compact>
       <p className="mt-3 max-w-[100ch] text-small text-pretty text-muted">
         “Ổn”: trung bình có lời và dưới 50 trên 100 lô lỗ. “Không ổn”: trung bình lỗ và từ 50 trên 100 lô trở lên bị lỗ. “Bấp bênh”: chỉ đạt một
         trong hai. “Chưa đủ rõ”: trung bình quá gần 0 so với sai số.
@@ -108,7 +110,7 @@ function Reruns({ base, runs, seed, reruns, waiting, busy }: ConclusionData & { 
           !done
             ? 'Đang chờ các lần chạy lại.'
             : changes.length === 0
-              ? 'Kết luận không do may rủi của một lần chạy, cũng không do cách bốc số mà nhóm chọn.'
+              ? 'Kết luận không do may rủi của một lần chạy, và vẫn vậy với những cách bốc số đã thử ở trên.'
               : 'Kết luận ở chỗ đã đổi phụ thuộc vào may rủi hoặc cách bốc số. Không nên dựa vào kết luận đó khi chưa có số liệu thật.'
         }
         not={
@@ -139,8 +141,12 @@ function Cell({ who, at: { verdict, summary }, before }: { who: Judged; at: Conc
   const changed = before !== undefined && before !== verdict[who];
   return (
     <td>
-      <span className={changed ? 'font-semibold' : ''}>{VERDICT_NAME[verdict[who]]}</span>
-      {changed && <span className="font-semibold">, trước là {VERDICT_NAME[before]}</span>}
+      <span className={`whitespace-nowrap ${changed ? 'font-semibold' : ''}`}>{VERDICT_NAME[verdict[who]]}</span>
+      {changed && (
+        <span className="font-semibold max-lg:block">
+          <span className="max-lg:hidden">, </span>đang dùng là {VERDICT_NAME[before]}
+        </span>
+      )}
       <span className="block text-small text-muted">
         <span className="whitespace-nowrap max-lg:block">
           {formatMoney(about(mean), { sign: true })}

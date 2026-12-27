@@ -111,7 +111,6 @@ export function resultText({ value, unit }: Pick<TraceStep, 'value' | 'unit'>): 
 const SAMPLE_PCT = [50, 30, 20];
 
 export interface SampleInvestor extends SettlementLine {
-  name: string;
   sharePct: number; // of the capital
 }
 
@@ -135,5 +134,5 @@ export function sampleInvestors(o: BatchOutcome, crabs: number): SampleInvestor[
     platformFee: o.fee,
     shares,
   });
-  return lines.map((line) => ({ ...line, name: `Người góp thứ ${['nhất', 'hai', 'ba'][line.investorId - 1]}`, sharePct: (100 * line.capital) / o.capital }));
+  return lines.map((line) => ({ ...line, sharePct: (100 * line.capital) / o.capital }));
 }

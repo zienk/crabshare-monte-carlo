@@ -5,7 +5,7 @@ import { DataTable, formatMoney, formatNumber, Section } from '../../ui';
 import { about, PARTY_NAME, PRODUCT_NAME } from '../shared';
 import type { ProductId } from '../../engine/types';
 import type { Extreme } from './extremes';
-import { Fade, Part, Proof } from './Part';
+import { Compact, Fade, Part, Proof } from './Part';
 
 const dong = (value: number) => `${formatNumber(value)}\u00a0đ`;
 
@@ -16,19 +16,29 @@ export function ExtremePart({ cases }: { cases: Extreme[] }) {
       title="Thử các ca cực đoan"
       note="Lấy lô thường gặp rồi đẩy một số tới mức tận cùng. Các ca này biết trước đáp án, nên sai là thấy ngay."
     >
-      <DataTable
-        caption="Các ca cực đoan"
-        captionHidden
-        columns={[
-          { key: 'name', label: 'Ca thử' },
-          { key: 'expected', label: 'Phải ra' },
-          { key: 'revenue', label: 'Doanh thu', numeric: true, render: ({ outcome }) => dong(outcome.revenue) },
-          { key: 'investor', label: 'Nhà đầu tư', numeric: true, render: ({ outcome }) => dong(outcome.investor) },
-          { key: 'fee', label: 'Phí nền tảng', numeric: true, render: ({ outcome }) => dong(outcome.fee) },
-          { key: 'ok', label: 'Kết quả', render: ({ ok }) => (ok ? 'Đúng' : <span className="font-semibold text-error">Sai</span>) },
-        ]}
-        rows={cases}
-      />
+      <Compact>
+        <DataTable
+          caption="Các ca cực đoan"
+          captionHidden
+          columns={[
+            {
+              key: 'name',
+              label: 'Ca thử',
+              render: ({ name, expected }) => (
+                <>
+                  {name}
+                  <span className="block text-small font-normal text-muted">Phải ra: {expected}</span>
+                </>
+              ),
+            },
+            { key: 'ok', label: 'Kết quả', render: ({ ok }) => (ok ? 'Đúng' : <span className="font-semibold text-error">Sai</span>) },
+            { key: 'revenue', label: 'Doanh thu', numeric: true, render: ({ outcome }) => dong(outcome.revenue) },
+            { key: 'investor', label: 'Nhà đầu tư', numeric: true, render: ({ outcome }) => dong(outcome.investor) },
+            { key: 'fee', label: 'Phí nền tảng', numeric: true, render: ({ outcome }) => dong(outcome.fee) },
+          ]}
+          rows={cases}
+        />
+      </Compact>
       <Proof
         shows="Mô hình không gãy ở mức tận cùng. Ở cả bốn ca, tiền vào bằng tiền ra tới từng đồng, và nhà đầu tư không mất quá số vốn đã góp."
         not="Các mức ở giữa có sát thực tế không."
@@ -48,20 +58,22 @@ export function RealBatchPart({ product, lot, busy }: { product: ProductId; lot:
     >
       <Fade busy={busy}>
         <div className="max-w-[640px]">
-          <DataTable
-            caption="Khoảng kết quả mỗi lô để đối chiếu với lô thật"
-            captionHidden
-            columns={[
-              { key: 'name', label: 'Bên' },
-              { key: 'p5', label: <Term name="Mức thấp" term="P5" />, numeric: true },
-              { key: 'p50', label: <Term name="Mức giữa" term="P50" />, numeric: true },
-              { key: 'p95', label: <Term name="Mức cao" term="P95" />, numeric: true },
-            ]}
-            rows={PARTIES.map((party) => {
-              const { p5, p50, p95 } = lot.parties[party];
-              return { name: PARTY_NAME[party], p5: money(p5), p50: money(p50), p95: money(p95) };
-            })}
-          />
+          <Compact>
+            <DataTable
+              caption="Khoảng kết quả mỗi lô để đối chiếu với lô thật"
+              captionHidden
+              columns={[
+                { key: 'name', label: 'Bên' },
+                { key: 'p5', label: <Term name="Mức thấp" term="P5" />, numeric: true },
+                { key: 'p50', label: <Term name="Mức giữa" term="P50" />, numeric: true },
+                { key: 'p95', label: <Term name="Mức cao" term="P95" />, numeric: true },
+              ]}
+              rows={PARTIES.map((party) => {
+                const { p5, p50, p95 } = lot.parties[party];
+                return { name: PARTY_NAME[party], p5: money(p5), p50: money(p50), p95: money(p95) };
+              })}
+            />
+          </Compact>
         </div>
       </Fade>
       <ul className="mt-4 max-w-[88ch] list-disc space-y-1 pl-5 text-pretty">

@@ -62,7 +62,7 @@ export default function TrustPage() {
 
   // The default scenarios of the Python file, once per visit, after everything that depends on the reader's numbers.
   const [free, setFree] = useState(false);
-  if (!free && (reruns.data || reruns.error || base.error)) setFree(true);
+  if (!free && (reruns.data || reruns.error)) setFree(true);
   const [pythonRows, setPythonRows] = useState<PythonResult>({});
   const python = useSimulation(
     free
@@ -85,6 +85,8 @@ export default function TrustPage() {
   const finished = conclusion && conclusion.waiting.length === 0 ? changesOf(conclusion.base, conclusion.reruns) : null;
   const wrongExtremes = extremeCases.filter(({ ok }) => !ok).length;
   const pythonResult = Object.keys(pythonRows).length === PYTHON_CASES.length ? pythonCount(pythonRows) : null;
+  // It waits for the runs above, so when those fail it has no result either.
+  const pythonFailed = { error: python.error ?? (free ? null : (base.error ?? null)) };
   const checks: CheckLine[] = [
     { part: 'on-dinh', name: 'Chạy thêm lô thì kết quả có đứng yên không', result: data ? `sai số ${marginOf(data.lot)} lô trên 100` : state(base) },
     {
@@ -102,11 +104,10 @@ export default function TrustPage() {
     {
       part: 'python',
       name: 'Một chương trình viết riêng có ra cùng số không',
-      result: pythonResult ?? state(python),
+      result: pythonResult ?? state(pythonFailed),
       alarm: pythonResult !== null && Object.values(pythonRows).some((rows) => rows.some(({ ok }) => !ok)),
     },
     { part: 'nghien-cuu', name: 'Có khớp một nghiên cứu đã công bố không', result: `lệch nhiều nhất ${formatNumber(studyGap)} đ/kg` },
-    { part: 'mot-lo', name: 'Bấm máy tính có ra cùng số không', result: 'tự thử với một lô' },
     {
       part: 'cuc-doan',
       name: 'Các ca cực đoan có ra đúng không',
@@ -152,7 +153,7 @@ export default function TrustPage() {
           </div>
         )}
         <ParityPart run={parity} />
-        <PythonPart results={pythonRows} run={python} />
+        <PythonPart results={pythonRows} run={python} failed={pythonFailed.error !== null} />
         <StudyPart />
         <WorkedPart scenario={shown} seed={shownSeed} runs={data?.lot.runs ?? runs} lot={data?.lot ?? null} />
         <ExtremePart cases={extremeCases} />

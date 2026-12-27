@@ -17,7 +17,7 @@ export function pythonCount(results: PythonResult): string {
   return `${rows.length} số, ${rows.filter(({ ok }) => !ok).length} số vượt ngưỡng`;
 }
 
-export function PythonPart({ results, run }: { results: PythonResult; run: Async<unknown> }) {
+export function PythonPart({ results, run, failed }: { results: PythonResult; run: Async<unknown>; failed: boolean }) {
   const death = results['meat-default']?.find(({ label }) => label === 'Lô chết hàng loạt');
   return (
     <Part
@@ -39,7 +39,7 @@ export function PythonPart({ results, run }: { results: PythonResult; run: Async
                   {term && <span className="ml-1.5 text-small font-normal text-muted">{term}</span>}
                 </span>
               }
-              note={rows ? summary(rows) : run.error ? 'chưa tính được' : 'đang tính…'}
+              note={rows ? <Summary rows={rows} /> : failed ? 'chưa tính được' : 'đang tính…'}
             >
               {rows ? <CheckTable name={name} rows={rows} /> : <div className="h-[900px]" />}
             </Disclosure>
@@ -62,11 +62,19 @@ export function PythonPart({ results, run }: { results: PythonResult; run: Async
   );
 }
 
-function summary(rows: CheckRow[]): string {
+function Summary({ rows }: { rows: CheckRow[] }) {
   const over = rows.filter(({ ok }) => !ok).length;
   if (over > 0) return `${over} trên ${rows.length} số vượt ngưỡng`;
-  return `${rows.length} số đều trong ngưỡng, lệch nhiều nhất bằng ${formatNumber(100 * closest(rows))}% ngưỡng`;
+  return (
+    <>
+      <span className="whitespace-nowrap">{rows.length} số đều trong ngưỡng</span>
+      <span className="max-sm:hidden">, lệch nhiều nhất bằng {formatNumber(100 * closest(rows))}% ngưỡng</span>
+    </>
+  );
 }
+
+// On phones the name of a number stands above its four values.
+const ROW = 'max-sm:grid max-sm:grid-cols-4 max-sm:border-b max-sm:border-hairline max-sm:py-2 max-sm:[&>*]:border-0 max-sm:[&>*]:p-0';
 
 const text = (value: number, unit: CheckRow['unit'], sign = false) =>
   unit === 'đ' ? `${formatNumber(value, 0, { sign })}\u00a0đ` : formatNumber(value, 2, { sign, fixed: true });
@@ -75,13 +83,15 @@ function CheckTable({ name, rows }: { name: string; rows: CheckRow[] }) {
   const caption = `So công cụ này với bản Python: ${name}`;
   return (
     <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
-      <table className="table">
+      <table className="table max-sm:block max-sm:text-small max-sm:[&>*]:block">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr>
-            <th scope="col">Số đem so</th>
+          <tr className={ROW}>
+            <th scope="col" className="max-sm:hidden">
+              Số đem so
+            </th>
             {['Công cụ này', 'Bản Python', 'Chênh lệch', 'Ngưỡng cho phép'].map((label) => (
-              <th key={label} scope="col" className="is-number">
+              <th key={label} scope="col" className="is-number max-sm:pl-2! max-sm:whitespace-normal!">
                 {label}
               </th>
             ))}
@@ -91,15 +101,15 @@ function CheckTable({ name, rows }: { name: string; rows: CheckRow[] }) {
           {GROUP_ORDER.map((group) => (
             <Fragment key={group}>
               <tr>
-                <th scope="colgroup" colSpan={5} className="pt-4 font-semibold!">
+                <th scope="colgroup" colSpan={5} className="pt-4 font-semibold! max-sm:text-body">
                   {GROUP_NAME[group]}
                 </th>
               </tr>
               {rows
                 .filter((row) => row.group === group)
                 .map(({ label, term, unit, ours, python, limit, ok }) => (
-                  <tr key={label}>
-                    <th scope="row" className="font-normal!">
+                  <tr key={label} className={ROW}>
+                    <th scope="row" className="font-normal! max-sm:col-span-4">
                       {label}
                       {unit === 'per100' && ', trên 100'}
                       {term && <span className="ml-1.5 text-small whitespace-nowrap text-muted">{term}</span>}

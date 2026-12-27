@@ -39,6 +39,11 @@ export function Proof({ shows, not }: { shows: ReactNode; not: ReactNode }) {
   );
 }
 
+/** Smaller type and spacing on phones, so a table keeps its main columns in sight. */
+export function Compact({ children }: { children: ReactNode }) {
+  return <div className="max-sm:text-small max-sm:[&_tbody_th]:min-w-0 max-sm:[&_td]:px-1.5 max-sm:[&_th]:px-1.5">{children}</div>;
+}
+
 /** Dims what belongs to the run before while a new one works. */
 export function Fade({ busy, children }: { busy: boolean; children: ReactNode }) {
   return (

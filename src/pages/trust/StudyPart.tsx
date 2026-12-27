@@ -1,7 +1,7 @@
 import { studyCheck } from '../../engine/checks';
 import { INPUT_META } from '../../engine/defaults';
 import { DataTable, formatNumber } from '../../ui';
-import { Part, Proof } from './Part';
+import { Compact, Part, Proof } from './Part';
 
 const rows = studyCheck().map((row) => ({ ...row, difference: row.predicted - row.reported }));
 export const studyGap = Math.max(...rows.map(({ difference }) => Math.abs(difference)));
@@ -16,18 +16,20 @@ export function StudyPart() {
       title="Đối chiếu một nghiên cứu ở Cà Mau"
       note="Nghiên cứu nuôi cua gạch ở bốn độ mặn và ghi lời lỗ của từng nhóm. Lấy tỷ lệ sống, khối lượng và chi phí của họ, tính lại lời lỗ rồi so."
     >
-      <DataTable
-        caption="Lời lỗ trên mỗi kg cua thả"
-        columns={[
-          { key: 'salinity', label: 'Độ mặn' },
-          { key: 'survivalPct', label: 'Tỷ lệ sống', numeric: true, render: (row) => `${formatNumber(row.survivalPct, 1)}%` },
-          { key: 'costPerKg', label: 'Chi phí', numeric: true, render: (row) => perKg(row.costPerKg, false) },
-          { key: 'reported', label: 'Bài báo ghi', numeric: true, render: (row) => perKg(row.reported) },
-          { key: 'predicted', label: 'Tính lại', numeric: true, render: (row) => perKg(row.predicted) },
-          { key: 'difference', label: 'Lệch', numeric: true, render: (row) => perKg(row.difference) },
-        ]}
-        rows={rows}
-      />
+      <Compact>
+        <DataTable
+          caption="Lời lỗ trên mỗi kg cua thả"
+          columns={[
+            { key: 'salinity', label: 'Độ mặn' },
+            { key: 'reported', label: 'Bài báo ghi', numeric: true, render: (row) => perKg(row.reported) },
+            { key: 'predicted', label: 'Tính lại', numeric: true, render: (row) => perKg(row.predicted) },
+            { key: 'difference', label: 'Lệch', numeric: true, render: (row) => perKg(row.difference) },
+            { key: 'survivalPct', label: 'Tỷ lệ sống', numeric: true, render: (row) => `${formatNumber(row.survivalPct, 1)}%` },
+            { key: 'costPerKg', label: 'Chi phí', numeric: true, render: (row) => perKg(row.costPerKg, false) },
+          ]}
+          rows={rows}
+        />
+      </Compact>
       <p className="mt-4 max-w-[88ch] text-pretty">
         <strong className="font-semibold">Giá 340.000 đ/kg do nhóm suy ra từ bảng, bài không nêu.</strong> Cách tính lại: tỷ lệ sống × khối lượng thu / khối
         lượng thả × giá bán − chi phí.
