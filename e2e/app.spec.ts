@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { open, rangeField, savedState } from './helpers';
 
-const TABS = ['Một lô cua', 'Có ổn không', 'So sánh quy tắc', 'Cả nền tảng', 'Giả định và nguồn', 'Độ tin cậy'];
+const TABS = ['Một lô cua', 'Từng ngày', 'Có ổn không', 'So sánh quy tắc', 'Cả nền tảng', 'Giả định và nguồn', 'Độ tin cậy'];
 const LOSS = /^(Hơn |Chưa tới )?\d+ trên 100 lô bị lỗ$/;
 /** Pages run many batches, and other work may fill the machine. */
 const SLOW = { timeout: 45_000 };

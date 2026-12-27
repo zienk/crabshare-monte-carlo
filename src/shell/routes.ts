@@ -2,6 +2,7 @@ import { startTransition, useEffect, useState } from 'react';
 
 export const TABS = [
   { hash: '#/lo', label: 'Một lô cua' },
+  { hash: '#/tung-ngay', label: 'Từng ngày' },
   { hash: '#/on-khong', label: 'Có ổn không' },
   { hash: '#/quy-tac', label: 'So sánh quy tắc' },
   { hash: '#/nen-tang', label: 'Cả nền tảng' },

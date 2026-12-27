@@ -12,6 +12,8 @@ export const LOSS = '#dc4a1c';
 export const GAIN = '#1d8a5a';
 export const FAN_OUTER = '#ebe7de';
 export const FAN_INNER = '#cfc9bb';
+/** Single simulated courses over a band. */
+export const PATH = '#7d766a';
 export const FONT = '"Be Vietnam Pro"';
 /** Size of all chart text, in pixels. */
 export const TEXT = 13;

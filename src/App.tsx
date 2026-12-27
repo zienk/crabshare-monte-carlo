@@ -8,6 +8,7 @@ import { FieldRevision, UnreadableFields } from './ui';
 
 const PAGES: Record<PageHash, ComponentType> = {
   '#/lo': lazy(() => import('./pages/lot')),
+  '#/tung-ngay': lazy(() => import('./pages/days')),
   '#/on-khong': lazy(() => import('./pages/viability')),
   '#/quy-tac': lazy(() => import('./pages/rules')),
   '#/nen-tang': lazy(() => import('./pages/platform')),

@@ -3,6 +3,7 @@ import { expectNoSidewaysScroll, numberField, open, openFile, openMenu, panelTog
 
 const TABS = [
   ['Một lô cua', '#/lo'],
+  ['Từng ngày', '#/tung-ngay'],
   ['Có ổn không', '#/on-khong'],
   ['So sánh quy tắc', '#/quy-tac'],
   ['Cả nền tảng', '#/nen-tang'],
@@ -12,11 +13,11 @@ const TABS = [
 
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name });
 
-test('the six tabs stand on one line and open their pages', async ({ page }) => {
+test('the seven tabs stand on one line and open their pages', async ({ page }) => {
   const errors = await open(page, '');
   expect(page.url()).toMatch(/#\/lo$/);
   const tops = await page.getByRole('navigation').getByRole('link').evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top));
-  expect(tops).toHaveLength(6);
+  expect(tops).toHaveLength(7);
   expect(new Set(tops).size).toBe(1);
   for (const [name, hash] of TABS) {
     await tab(page, name).click();

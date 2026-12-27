@@ -5,3 +5,6 @@ export { HeatGrid, type HeatAxis, type HeatCell, type HeatGridProps, type HeatKe
 export type { ChartScale } from './hooks';
 export { LineChart, type LineChartProps, type LinePoint, type LineSeries } from './LineChart';
 export { RackPlot, type RackPlotProps } from './RackPlot';
+export { BOX_LOOK, CrabRack, type CrabRackProps } from './CrabRack';
+export { TrackChart, type DayEvent, type TrackChartProps } from './TrackChart';
+export { boxesOn, type BoxState } from './trackLayout';
