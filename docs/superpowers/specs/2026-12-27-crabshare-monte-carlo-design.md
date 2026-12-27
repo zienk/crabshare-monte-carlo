@@ -14,6 +14,11 @@ Thầy hướng dẫn yêu cầu mô phỏng nhiều trường hợp lời lỗ 
 
 Câu 4 và 5 là phần giúp CrabShare ra quyết định, và là mạch chính khi trình bày trước hội đồng (mục 10 và 11).
 
+**Nguyên tắc: thử trung thực, rồi góp ý xây dựng.** Công cụ kiểm tra mô hình có ổn không, không phải để chứng minh dự án thành công.
+- Số đầu vào và thước đo được chọn trước khi xem kết quả. Chỉ đổi khi có nguồn mới, và ghi lại lý do, dù kết quả đẹp lên hay xấu đi.
+- Luôn hiện kết quả của quy tắc đang dùng trước, tốt hay xấu đều nói rõ.
+- Sau đó mới chỉ nguyên nhân và cách cải thiện. Được phép kết luận "đổi quy tắc không giải quyết được".
+
 Người dùng là nhóm làm đồ án, lúc viết báo cáo và lúc bảo vệ. Họ không rành thống kê, nên chữ trên màn hình phải dễ hiểu, thuật ngữ chỉ là chú thích nhỏ.
 
 **Mục tiêu**
@@ -177,7 +182,7 @@ Giá trị mặc định đọc từ code tại commit `2a0dd2bf`.
 
 ## 5. Các trang
 
-Menu trên cùng, địa chỉ dạng `#/lo`, `#/quy-tac`, `#/can-bang`, `#/nen-tang`, `#/gia-dinh`, `#/tin-cay`. Trang "Cân bằng" ở mục 10. Chế độ trình bày `#/trinh-bay` ở mục 11. Kịch bản dùng chung cho mọi trang, tự lưu trong trình duyệt, có nút "Đặt lại mặc định".
+Menu trên cùng, địa chỉ dạng `#/lo`, `#/quy-tac`, `#/on-khong`, `#/nen-tang`, `#/gia-dinh`, `#/tin-cay`. Trang "Có ổn không" ở mục 10. Chế độ trình bày `#/trinh-bay` ở mục 11. Kịch bản dùng chung cho mọi trang, tự lưu trong trình duyệt, có nút "Đặt lại mặc định".
 
 ### 5.1 Một lô cua
 ```
@@ -245,30 +250,44 @@ Bảng mọi số đang dùng: tên, ba mức hoặc giá trị, loại nguồn,
 
 Cách chia file, thư viện vẽ (gợi ý tự vẽ SVG với d3-scale), cách chia việc cho worker, cách nội suy hàm ngược của PERT, tên test.
 
-## 10. Trang "Cân bằng" (`#/can-bang`)
+## 10. Trang "Có ổn không" (`#/on-khong`)
 
-Câu hỏi trên đầu trang: "Quy tắc nào giữ được cả nhà đầu tư lẫn người nuôi?"
+Ba phần theo thứ tự: hiện tại có ổn không, vì sao, và cải thiện được gì. Trang này luôn xét quy tắc và giả định người xem đang nhập, trước mọi gợi ý.
 
-### 10.1 Tiền làm ra trước khi chia
+### 10.1 Hiện tại có ổn không
 
-- `total = investor + farmer + platform` của từng lô, tính trên cùng các lô ngẫu nhiên. Đây là tiền bán cua trừ chi phí thật.
+Kết luận cho từng bên bằng thước đo cố định, không cần ai chọn ngưỡng:
+
+| Kết luận | Điều kiện |
+|---|---|
+| "Ổn" | trung bình mỗi lô dương và dưới 50 trên 100 lô bị lỗ |
+| "Bấp bênh" | trung bình dương nhưng từ 50 trên 100 lô trở lên bị lỗ, hoặc trung bình âm nhưng dưới 50 trên 100 lô bị lỗ |
+| "Không ổn" | trung bình âm và từ 50 trên 100 lô trở lên bị lỗ |
+| "Chưa đủ rõ" | trung bình cách 0 không quá 2 lần sai số chuẩn |
+
+- Xét "Chưa đủ rõ" trước. Mỗi kết luận kèm hai con số dẫn tới nó.
+- CrabShare: nếu chưa nhập chi phí vận hành mỗi lô thì ghi "Chưa đủ số để kết luận", vì phí luôn dương.
+- Người nuôi: nếu công và khấu hao để trống thì ghi thêm "chưa tính công và máy móc, thực tế sẽ thấp hơn".
+
+### 10.2 Vì sao
+
+- `total = investor + farmer + platform` của từng lô, trên cùng các lô ngẫu nhiên. Đây là tiền bán cua trừ chi phí thật, trước khi chia.
 - Hiện số lô có `total < 0` trên 100 lô và mức giữa, kèm câu "Đổi phí, phần chia, mốc sống hay định mức không làm số này đổi. Quy tắc chỉ quyết định ai nhận bao nhiêu."
-- Test: khi không thanh lý, đổi `platformFeePct`, `baseSharePct`, `survivalThresholdPct`, `lowTierPct`, `midTierFactorPct`, `feedPctPerDay`, `feedPricePerKg`, `utilPerCrabDay` thì `total` của từng lô đổi không quá 0 đồng. Riêng lô mà lỗ vượt vốn vẫn phải giữ đúng tổng.
+- Test: khi không thanh lý, đổi `platformFeePct`, `baseSharePct`, `survivalThresholdPct`, `lowTierPct`, `midTierFactorPct`, `feedPctPerDay`, `feedPricePerKg`, `utilPerCrabDay` thì `total` của từng lô có thu hoạch giữ nguyên từng đồng.
 
-### 10.2 Tìm vùng cân bằng
+### 10.3 Cải thiện được gì
 
-- Hai quy tắc được thử: **mức hệ thống trả người nuôi mỗi con mỗi ngày** từ 500 đến 1.700 đ, cách 100 đ; và **phần người nuôi** 10, 15, 20, 25, 30%. Tổng 65 bộ, mỗi bộ 10.000 lô, dùng chung các lô ngẫu nhiên.
-- Mức trả mỗi con mỗi ngày là `budgetG/1000 × feedPctPerDay × feedPricePerKg + utilPerCrabDay`. Khi thử, chỉ đổi `utilPerCrabDay`, phần thức ăn giữ nguyên. Mức nào làm `utilPerCrabDay` âm thì bỏ qua.
-- Lưới màu theo số lô lỗ trên 100 của **bên thiệt hơn** (số lớn hơn trong hai bên nhà đầu tư và người nuôi). Mỗi ô ghi cả hai số. Bộ quy tắc đang dùng có viền đậm.
-- Người xem đặt giới hạn: "Mỗi bên chịu được tối đa bao nhiêu lô lỗ trên 100" (mặc định 40, ghi là giả định). Ô đạt giới hạn cả hai bên được đánh dấu.
-- **Bộ cân bằng** là bộ có bên thiệt hơn lỗ ít lô nhất. Bằng nhau thì chọn bộ gần quy tắc đang dùng hơn. Bộ này không phụ thuộc vào giới hạn ở trên.
-- Kiểm lại bộ cân bằng bằng 100.000 lô với seed khác, và ghi cả hai kết quả. Tránh việc chọn trúng nhờ may mắn.
-- Một câu kết luận tự sinh, ba trường hợp: có bộ đạt giới hạn; không bộ nào đạt nhưng tổng tiền thường dương; tổng tiền thường âm, tức đổi quy tắc không cứu được, phải đổi giá, chi phí hoặc tỷ lệ sống.
-- Nút "Đưa vào bộ B" chuyển bộ cân bằng sang trang So sánh quy tắc.
+- **Thử đổi quy tắc.** Hai quy tắc: mức hệ thống trả người nuôi mỗi con mỗi ngày, từ 500 đến 1.700 đ, cách 100 đ; và phần người nuôi 10, 15, 20, 25, 30%. Tổng 65 bộ, mỗi bộ 10.000 lô, dùng chung các lô ngẫu nhiên.
+- Mức trả mỗi con mỗi ngày là `budgetG/1000 × feedPctPerDay × feedPricePerKg + utilPerCrabDay`. Khi thử chỉ đổi `utilPerCrabDay`. Mức làm số này âm thì bỏ qua.
+- Lưới màu theo số lô lỗ trên 100 của **bên thiệt hơn** giữa nhà đầu tư và người nuôi. Mỗi ô ghi cả hai số. Quy tắc đang dùng luôn được đánh dấu. Không đặt sẵn giới hạn "đạt".
+- **Bộ chia đều rủi ro nhất** là bộ có bên thiệt hơn lỗ ít lô nhất. Bằng nhau thì chọn bộ gần quy tắc đang dùng hơn. Kiểm lại bằng 100.000 lô với seed khác, hiện cả hai kết quả, và xét lại bằng đúng bảng ở 10.1. Bộ này vẫn có thể "Không ổn", khi đó nói thẳng.
+- Câu kết luận tự sinh nói ai được, ai mất khi đổi. Nếu `total` trung bình âm thì ghi "Đổi quy tắc không giải quyết được. Cần giá bán cao hơn, chi phí thấp hơn hoặc cua sống nhiều hơn".
+- **Cần đạt bao nhiêu.** Với từng yếu tố giá bán, giá mua, tỷ lệ sống, chi phí nuôi mỗi ngày: mức phải đạt để `total` trung bình bằng 0 khi các số khác giữ nguyên, tìm trong khoảng cho phép của ô nhập. Không có mức nào thì ghi "không đủ nếu chỉ đổi số này".
+- Nút "So sánh với quy tắc đang dùng" chuyển bộ đang xem sang trang So sánh quy tắc.
 
-### 10.3 Thử tình huống xấu
+### 10.4 Thử tình huống xấu
 
-Bốn tình huống có tên, chạy cho quy tắc đang dùng và cho bộ cân bằng, cùng các lô ngẫu nhiên: giá bán giảm 20%, chết hàng loạt ở 20 trên 100 lô, chi phí thức ăn và điện nước tăng 30%, và cả ba cùng lúc. Bảng ghi số lô lỗ trên 100 của từng bên và số lô có tổng tiền âm.
+Bốn tình huống có tên, chạy cho quy tắc đang dùng và cho bộ chia đều rủi ro nhất, cùng các lô ngẫu nhiên: giá bán giảm 20%, chết hàng loạt ở 20 trên 100 lô, chi phí thức ăn và điện nước tăng 30%, và cả ba cùng lúc. Bảng ghi số lô lỗ trên 100 của từng bên và số lô có `total` âm.
 
 ## 11. Chế độ trình bày (`#/trinh-bay`)
 
@@ -276,3 +295,4 @@ Bốn tình huống có tên, chạy cho quy tắc đang dùng và cho bộ cân
 - Mọi số lấy từ bộ tính đang chạy, không gõ tay. Kết quả được tính sẵn khi mở để chuyển màn không phải chờ.
 - Nếu bộ tính lỗi thì dùng kết quả đã lưu trong `fixtures/`, và màn hình ghi rõ "Kết quả đã lưu".
 - Chế độ này luôn dùng kịch bản mặc định, không dùng số người dùng đang sửa dở, để buổi bảo vệ luôn ra cùng một kết quả.
+- Thứ tự kể: câu hỏi, cách một lô ra tiền, số nào là giả định, kết quả hiện tại, vì sao, cải thiện được gì, làm sao biết tính đúng và giới hạn. Kết quả xấu vẫn được nói thẳng ở đúng chỗ của nó.
