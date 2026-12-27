@@ -1,6 +1,6 @@
 import { scaleLinear } from 'd3-scale';
 import { formatMoney } from '../ui/format';
-import { HaloText, layoutLegend, Legend, TooltipRows, XAxis, YAxis, type LegendItem, type Plot } from './axes';
+import { layoutLegend, Legend, TooltipRows, XAxis, YAxis, type LegendItem, type Plot } from './axes';
 import { ChartBox } from './ChartBox';
 import { onPoint, textWidth, useCursor, useFonts, useWidth, type ChartScale } from './hooks';
 import { formatSpan, formatTick, moneyUnit } from './money';
@@ -19,10 +19,8 @@ export interface FanChartProps extends ChartScale {
   /** One point per month, amounts in đồng. */
   points: FanPoint[];
   xLabel?: string;
-  /** What the amount is; the unit is added. */
+  /** What the amount is, and what 0 means: a name beside the zero line would run into this title or the curve. The unit is added. */
   yLabel?: string;
-  /** Name of the zero line. */
-  zeroLabel?: string;
 }
 
 const LEGEND: LegendItem[] = [
@@ -31,7 +29,7 @@ const LEGEND: LegendItem[] = [
   { text: '90 trên 100 kịch bản', swatch: <rect width={22} height={12} rx={2} fill={FAN_OUTER} /> },
 ];
 
-export function FanChart({ points, xLabel = 'Tháng', yLabel = 'Số dư', zeroLabel = 'Hòa vốn', scale = 1 }: FanChartProps) {
+export function FanChart({ points, xLabel = 'Tháng', yLabel = 'Số dư (0 là hòa vốn)', scale = 1 }: FanChartProps) {
   const [boxRef, width] = useWidth<HTMLDivElement>(scale);
   useFonts();
   const cursor = useCursor(points.length);
@@ -100,9 +98,6 @@ export function FanChart({ points, xLabel = 'Tháng', yLabel = 'Số dư', zeroL
       <path d={band('p75', 'p25')} fill={FAN_INNER} />
       <XAxis plot={plot} label={xLabel} ticks={months.map((month) => ({ x: x(month), text: String(month) }))} />
       <line x1={plot.left} x2={plot.right} y1={y(0)} y2={y(0)} stroke={INK} />
-      <HaloText x={plot.left + 6} y={y(0) - 7}>
-        {zeroLabel}
-      </HaloText>
       {at && <line data-screen-only x1={x(at.month)} x2={x(at.month)} y1={plot.top} y2={plot.bottom} stroke={INK} strokeOpacity={0.35} />}
       <path d={middle} fill="none" stroke={INK} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
       {points.map((p) => (

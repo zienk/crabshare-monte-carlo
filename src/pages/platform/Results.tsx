@@ -14,15 +14,15 @@ export interface ResultsProps {
 }
 
 export function Results({ plan, result, missing }: ResultsProps) {
-  const { fan, portfolio, medianPerBatch, futures } = result;
+  const { fan, portfolio, meanPerBatch, futures } = result;
   const yearEnd = fan[fan.length - 1].p50;
   return (
     <div className="@container">
       <StatRow className="mt-8">
         <Stat
           label="CrabShare giữ lại từ mỗi lô"
-          value={medianPerBatch < 0 ? roughly(medianPerBatch) : formatMoney(about(medianPerBatch))}
-          tone={medianPerBatch < 0 ? 'loss' : undefined}
+          value={meanPerBatch < 0 ? roughly(meanPerBatch) : formatMoney(about(meanPerBatch))}
+          tone={meanPerBatch < 0 ? 'loss' : undefined}
           note={costNote(missing)}
         />
         <Stat
@@ -44,8 +44,7 @@ export function Results({ plan, result, missing }: ResultsProps) {
           note="Mỗi kịch bản là một năm với giá, tỷ lệ sống và sự cố ngẫu nhiên."
         >
           <ChartFrame title="Số dư của CrabShare qua 12 tháng" titleHidden fileName="so-du-crabshare" table={<FanTable fan={fan} />}>
-            {/* The zero line is named in the axis title: beside the line, the name runs into the title or the curve. */}
-            <FanChart points={fan} yLabel="Số dư của CrabShare (0 là hòa vốn)" zeroLabel="" />
+            <FanChart points={fan} yLabel="Số dư của CrabShare (0 là hòa vốn)" />
             <div className="mt-3 max-w-[68ch] space-y-1 text-small text-muted">
               <p>{bandNote(fan)}</p>
               <p>Tiền thu và chi phí của mỗi lô được tính vào tháng sau khi mở lô, nên các lô mở ở tháng 12 chưa có trong hình.</p>

@@ -6,16 +6,17 @@ import { toPercent } from '../../state/plan';
 import { formatMoney, formatNumber } from '../../ui';
 import { countInWords, PRODUCT_NAME } from '../shared';
 
-type Needed = Pick<PlatformResult, 'neededBatches' | 'medianPerBatch'>;
+type Needed = Pick<PlatformResult, 'neededBatches' | 'meanPerBatch'>;
 export type Spread = Pick<PlatformResult['portfolio'][number], 'batches' | 'loss' | 'p5'>;
 
 const EXAMPLE_COST = defaultState().plan.fixedCostPerMonth;
 export const isExampleCost = (cost: number): boolean => cost === EXAMPLE_COST;
 
 /** A batch that does not pay for itself: more of them never help. */
-const neverEnough = ({ neededBatches, medianPerBatch }: Needed) => neededBatches === null && medianPerBatch <= 0;
+const neverEnough = ({ neededBatches, meanPerBatch }: Needed) => neededBatches === null && meanPerBatch <= 0;
 
 export function neededSentence(result: Needed): string {
+  if (neverEnough(result) && result.meanPerBatch === 0) return 'Mỗi lô không để lại đồng nào cho CrabShare, nên thêm lô cũng không giúp được';
   if (neverEnough(result)) return 'Mỗi lô thu không đủ bù chi phí của chính lô đó, nên thêm lô cũng không giúp được';
   const count = result.neededBatches === null ? 'hơn 100' : `ít nhất ${result.neededBatches}`;
   return `Với số đã nhập, cần ${count} lô mỗi tháng`;
@@ -60,8 +61,8 @@ export function missingCosts(roeShare: number, meat: number | null, roe: number 
 
 /** What is taken off the money of a batch, and what not. */
 export function costNote(missing: readonly ProductId[]): string {
-  if (missing.length === 0) return 'Mức giữa, đã trừ chi phí mỗi lô';
-  return `Mức giữa, chưa trừ chi phí ${missing.length === 1 ? `của lô ${crab(missing[0])}` : 'mỗi lô'}`;
+  if (missing.length === 0) return 'Trung bình, đã trừ chi phí mỗi lô';
+  return `Trung bình, chưa trừ chi phí ${missing.length === 1 ? `của lô ${crab(missing[0])}` : 'mỗi lô'}`;
 }
 
 export function mixSentence(roeShare: number): string {

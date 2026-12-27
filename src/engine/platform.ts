@@ -46,11 +46,11 @@ export interface PlatformChunk {
 
 export interface PlatformResult {
   futures: number;
-  neededBatches: number | null; // null = more than 100, or never when medianPerBatch is not above 0
+  neededBatches: number | null; // null = more than 100, or never when meanPerBatch is not above 0
   fan: { month: number; p5: number; p25: number; p50: number; p75: number; p95: number }[];
   endsPositive: number; // share of futures whose balance after 12 months is not below 0
   portfolio: { batches: number; loss: number; p5: number; p50: number }[];
-  medianPerBatch: number;
+  meanPerBatch: number; // the mean, not the median: it decides where the balance goes as batches add up
 }
 
 export const PORTFOLIO_SIZES = [1, 2, 3, 5, 10, 20, 50] as const;
@@ -164,12 +164,9 @@ export function assemblePlatform(plan: PlatformPlan, chunks: PlatformChunk[]): P
     return { batches, loss: shareBelow(sorted, 0), p5: quantile(sorted, 0.05), p50: quantile(sorted, 0.5) };
   });
 
-  const perBatch = new Float64Array(futures * MONTHS * MAX_BATCHES);
-  let at = 0;
+  let money = 0; // of every batch drawn; the last sum of a month holds all its batches
   for (const { feeByMonth } of chunks) {
-    for (let first = 0; first < feeByMonth.length; first += SUMS) {
-      for (let k = first + 1; k < first + SUMS; k++) perBatch[at++] = feeByMonth[k] - feeByMonth[k - 1];
-    }
+    for (let all = MAX_BATCHES; all < feeByMonth.length; all += SUMS) money += feeByMonth[all];
   }
   return {
     futures,
@@ -177,7 +174,7 @@ export function assemblePlatform(plan: PlatformPlan, chunks: PlatformChunk[]): P
     fan,
     endsPositive: reach(plan.batchesPerMonth),
     portfolio,
-    medianPerBatch: quantile(perBatch.sort(), 0.5),
+    meanPerBatch: money / (futures * MONTHS * MAX_BATCHES),
   };
 }
 
