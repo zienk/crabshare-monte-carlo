@@ -7,6 +7,7 @@ const DELAYS = [7, 0, 3, 11, 1, 5];
 
 export class FakeWorkers {
   posted: Request[] = [];
+  moved: number[] = []; // arrays transferred with each request
   started = 0;
   terminated = 0;
   running = 0;
@@ -28,6 +29,7 @@ export class FakeWorkers {
       postMessage: (message: Request, transfer: Transferable[]) => {
         const request = structuredClone(message, { transfer });
         this.posted.push(request);
+        this.moved.push(transfer.length);
         this.mostRunning = Math.max(this.mostRunning, ++this.running);
         setTimeout(() => {
           this.running--;

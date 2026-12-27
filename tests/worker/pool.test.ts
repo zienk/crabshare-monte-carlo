@@ -14,6 +14,7 @@ import { BLOCK, runBlock } from '../../src/engine/simulate';
 import type { Scenario } from '../../src/engine/types';
 import { createClient, poolSize } from '../../src/worker/client';
 import { Pool, type WorkerPort } from '../../src/worker/pool';
+import { buffersOf } from '../../src/worker/protocol';
 import { FakeWorkers } from './fakeWorker';
 
 const meat = defaultScenario('meat');
@@ -82,6 +83,8 @@ describe('results', () => {
     const { client, workers } = setUp(2);
     await client.lot(roe, 7, BLOCK);
     expect(workers.names()).toEqual(['runBlock', 'runBlock', 'runBlock', 'assembleLot']);
+    // Three blocks of eight arrays, and eleven draws in each of the two driver blocks: moved, not copied.
+    expect(workers.moved).toEqual([0, 0, 0, 3 * 8 + 2 * 11]);
   });
 });
 
@@ -205,6 +208,12 @@ describe('failures', () => {
     expect(refused).toBe(1);
     expect((await client.lot(roe, 7, BLOCK)).runs).toBe(BLOCK);
   });
+});
+
+test('buffersOf finds every array of a message once', () => {
+  const a = new Float64Array(2);
+  const b = new Uint8Array(3);
+  expect([...buffersOf({ list: [{ a }, null, 'text', 5], b, again: a, view: new Float64Array(a.buffer) })]).toEqual([a.buffer, b.buffer]);
 });
 
 test.each([
