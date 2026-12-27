@@ -488,7 +488,18 @@ test('capital equals whole-number arithmetic for any size, price, days and feed 
   );
 });
 
-// Weights such as 238.2 g have no exact double, so this fails if halves are left to chance.
+// One crab of 200.2 g grows to 213.4 g: 213.4 × 382.5 = 81,625.5 → 81,626, but doubles give 81,625.49999999999.
+// Every 2 g more adds 765 đ, so each of these is an exact half.
+test('an exact half goes up although the weight has no exact double', () => {
+  for (let k = 0; k < 25; k++) {
+    const o = run(
+      { survivalPct: 100, grade2Pct: 0, sellThroughPct: 100, startWeightG: (2002 + 20 * k) / 10, sellPrice: 382_500 },
+      { crabs: 1, preorderPct: 0 },
+    );
+    expect([k, o.revenue]).toEqual([k, 81_626 + 765 * k]);
+  }
+});
+
 test('crab money rounds halves up for decimal weights, checked with whole-number arithmetic', () => {
   fc.assert(
     fc.property(
