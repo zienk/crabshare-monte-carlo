@@ -4,7 +4,7 @@ Các số dưới đây là của bộ số mặc định, 100.000 lô, số kh�
 
 ## 1. Nói trong một câu
 
-> CrabShare chưa có dữ liệu thật, nên nhóm cho máy thử 100.000 lô cua với giá, tỷ lệ sống và chi phí ngẫu nhiên trong khoảng có nguồn, để xem mô hình chia tiền có ổn không và yếu tại đâu.
+> CrabShare chưa có dữ liệu thật, nên nhóm cho máy thử 100.000 lô cua với giá, tỷ lệ sống và chi phí ngẫu nhiên, một phần có nguồn và một phần là giả định, để xem mô hình chia tiền có ổn không và yếu tại đâu.
 
 Công cụ này **kiểm tra mô hình**, không phải để chứng minh dự án có lời. Kết quả xấu cũng là kết quả.
 
@@ -56,7 +56,8 @@ Là cho máy làm thử rất nhiều lần, mỗi lần bốc ngẫu nhiên gi�
 *Mở:* trang "Một lô cua".
 
 **3. Các con số lấy ở đâu?**
-Từ báo, một nghiên cứu ở Cà Mau và quy tắc trong hệ thống. Mỗi số ghi rõ là có nguồn, có nguồn một phần hay giả định, kèm liên kết. Nhóm chọn số trước khi xem kết quả.
+Từ báo, một nghiên cứu ở Cà Mau và quy tắc trong hệ thống. Mỗi số ghi rõ là có nguồn, có nguồn một phần hay giả định, kèm liên kết.
+Nói thật nếu bị hỏi có sửa số sau khi thấy kết quả không: có, một lần. Tiền thức ăn, tiền công và hao mòn máy móc của người nuôi được sửa sau lần chạy đầu, vì lúc đó mới tìm được nguồn. Lần sửa làm kết quả xấu đi: người nuôi cua thịt từ lỗ 1,45 triệu thành lỗ 2,09 triệu, cua gạch từ lỗ 1,06 triệu thành lỗ 1,60 triệu. Các số khác giữ nguyên từ bản đầu.
 *Mở:* trang "Giả định và nguồn".
 
 **4. Làm sao biết máy tính đúng?**
@@ -64,12 +65,12 @@ Có bốn cách kiểm:
 - Phần chia tiền khớp từng đồng với code C# của CrabShare trên 3.000 ca.
 - Một bản viết riêng bằng Python cho ra cùng kết quả, trong mức sai số ngẫu nhiên.
 - Tiền luôn cân: ba bên cộng lại đúng bằng tiền bán trừ chi phí thật.
-- Công thức cho ra gần đúng lợi nhuận của bốn nhóm cua trong nghiên cứu Cà Mau, lệch nhiều nhất 935 đ/kg.
+- Công thức cho ra gần đúng lợi nhuận của bốn nhóm cua trong nghiên cứu Cà Mau, lệch nhiều nhất 935 đ/kg. Giá bán trong phép so này là nhóm suy ra từ chính bảng của họ.
 
 *Mở:* trang "Độ tin cậy", chọn "Giải một lô từng bước".
 
 **5. Vậy có tin được là ngoài đời sẽ như thế không?**
-Chưa. Phép tính đã được kiểm, còn dự báo thì chưa, vì chưa có lô thật để so. Kết quả đúng tới đâu tùy giả định đúng tới đó. Khi có vài lô thật, thay số vào là so được ngay.
+Chưa. Phép tính đã được kiểm, còn dự báo thì chưa, vì chưa có lô thật để so. Kết quả đúng tới đâu tùy giả định đúng tới đó. Vài lô thật đầu tiên giúp thay giả định bằng số đo. Còn muốn kết luận mô hình đúng hay sai thì cần khoảng 20 lô.
 Nói thêm nếu bị hỏi sâu: nghiên cứu Cà Mau không ghi giá bán, giá 340.000 đ/kg là nhóm tính ngược từ bảng của họ. Vì vậy phép so này kiểm công thức, không kiểm dự báo giá.
 
 **6. Kết quả lỗ vậy thì dự án thất bại à?**
@@ -83,7 +84,7 @@ Giá hòa vốn tính khi mọi số khác ở mức thường gặp và không 
 Vì chưa trừ chi phí vận hành của CrabShare, và trang có ghi rõ điều này. Muốn biết CrabShare có sống được không thì xem trang "Cả nền tảng".
 
 **9. Sao không chỉnh số cho có lời?**
-Vì khi đó kết quả không còn dùng để quyết định được. Nhóm chọn số từ nguồn trước, rồi chạy.
+Vì khi đó kết quả không còn dùng để quyết định được. Nhóm chỉ sửa số khi có nguồn, và lần sửa duy nhất làm kết quả xấu đi chứ không đẹp lên (xem câu 3).
 
 **10. Vì sao không dùng Excel?**
 Excel làm được bản đơn giản. Bản này chạy đúng quy tắc của CrabShare, thử 100.000 lô mỗi khi đổi một số, và có bài kiểm tra tự động. Làm vậy trong Excel khó kiểm lỗi hơn nhiều.
@@ -112,6 +113,7 @@ Hệ thống CrabShare không hiện lợi nhuận dự kiến cho nhà đầu t
 ## 5. Đừng nói
 
 - "Dự án chắc chắn có lời" hoặc "an toàn 85%". Nên nói "trong mô phỏng, nhà đầu tư cua gạch lỗ khoảng 15 trên 100 lô".
+- "Nhóm chọn hết các số trước khi xem kết quả." Có ba số sửa sau, xem câu 3.
 - "Mô phỏng đã được kiểm chứng với thực tế." Mới kiểm phép tính.
 - "Người nuôi có lời." Với bộ số mặc định thì không.
 - "Cua gạch an toàn." Cả lô quanh mức hòa vốn, và đổi cách rải số là thành lỗ.
