@@ -100,7 +100,7 @@ test('the grid marks the rules in force, and the fairest rules show both checks'
   await finished(page);
   await expect(grid(page).getByRole('gridcell', { name: /^Trả mỗi con mỗi ngày 704\sđ, .* 20%: .*, đang dùng$/ })).toBeVisible();
   await expect(grid(page).getByRole('gridcell', { name: /, đang xem$/ })).toHaveAccessibleName(/1\.100\sđ, .* 20%/);
-  await expect(beside(page).getByRole('columnheader')).toHaveText(['Đang dùng', 'Đang xem', 'Kiểm lại']);
+  await expect(beside(page).getByRole('columnheader')).toHaveText(['Kết quả', 'Đang dùng', 'Đang xem', 'Kiểm lại']);
   // The two checks use other batches, so they are near each other and hardly ever the same.
   const [, seen, checked] = await beside(page).getByRole('row', { name: /^Trung bình/ }).first().getByRole('cell').allTextContents();
   expect(seen).not.toBe('');

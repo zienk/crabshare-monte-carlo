@@ -22,7 +22,7 @@ export function AskFirst({ scenario, flips: { rows, first } }: { scenario: Scena
         đường về mức cao. Tiền công và hao mòn thì giảm nửa, rồi tăng gấp rưỡi. Theo số đang nhập là {signedMoney(base)}.
       </p>
       <div className="mt-2 overflow-x-auto">
-        <table className="table [&_tr>*]:align-baseline! @max-[720px]:[&_tr>*:not(:last-child)]:px-1.5! @max-[720px]:[&_tr>*:first-child]:pl-0!">
+        <table className="table [&_tr>*]:align-baseline! @max-[720px]:[&_tr>*:not(:last-child)]:pr-1.5! @max-[720px]:[&_tr>*:not(:first-child)]:pl-1.5!">
           <caption className="sr-only">Kết quả khi dời từng con số</caption>
           <thead>
             <tr>

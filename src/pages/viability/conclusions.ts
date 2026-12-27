@@ -98,7 +98,7 @@ export function bothSidesSentences(r: { total: number; platform: number; current
     return [
       'Không mức trả hay phần chia nào giúp cả hai bên cùng có lời về lâu dài.',
       r.total <= 0
-        ? 'Cần giá bán cao hơn, chi phí thấp hơn hoặc cua sống nhiều hơn.'
+        ? 'Phải đổi chính các con số của lô, như giá bán, chi phí hay tỷ lệ sống.'
         : 'Cả lô vẫn dư một ít, nhưng phần dư nhỏ hơn phí CrabShare thu.',
     ];
   }

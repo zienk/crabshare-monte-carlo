@@ -45,7 +45,7 @@ export function Topic({ title, note, children }: { title: string; note?: ReactNo
   return (
     <section className="mt-10">
       <h3 className="font-semibold">{title}</h3>
-      {note && <p className="mt-0.5 max-w-[68ch] text-small text-muted">{note}</p>}
+      {note && <p className="mt-0.5 max-w-[68ch] text-small text-pretty text-muted">{note}</p>}
       <div className="mt-4">{children}</div>
     </section>
   );

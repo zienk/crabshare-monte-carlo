@@ -121,7 +121,9 @@ function SideBySide({ current, other, recheck }: { current: GridCell; other: Gri
         <caption className="sr-only">Quy tắc đang dùng bên cạnh bộ đang xem</caption>
         <thead>
           <tr>
-            <td />
+            <th scope="col">
+              <span className="sr-only">Kết quả</span>
+            </th>
             {columns.map(({ name }) => (
               <th key={name} scope="col" className="is-number">
                 {name}

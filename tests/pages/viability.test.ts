@@ -108,7 +108,7 @@ describe('can other rules help both sides', () => {
   test('no, and the whole batch loses', () => {
     expect(bothSidesSentences({ total: -2_258_000, platform: 124_000, current, cells })).toEqual([
       'Không mức trả hay phần chia nào giúp cả hai bên cùng có lời về lâu dài.',
-      'Cần giá bán cao hơn, chi phí thấp hơn hoặc cua sống nhiều hơn.',
+      'Phải đổi chính các con số của lô, như giá bán, chi phí hay tỷ lệ sống.',
     ]);
   });
   test('no, although a little is left over', () => {

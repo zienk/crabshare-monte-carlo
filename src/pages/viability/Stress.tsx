@@ -33,7 +33,7 @@ export function Stress({ scenario, stress, other }: { scenario: Scenario; stress
     <>
       <Answer sentences={stressSentences(ofRules('a'))} />
       <div className="mt-6 overflow-x-auto" role="region" aria-label="Số lô lỗ trên 100 trong từng tình huống" tabIndex={0}>
-        <table className="table [&_tbody_th]:min-w-0! @max-[720px]:[&_tr>*]:px-1! [&_tr>*:last-child]:pr-0! @max-[720px]:[&_tbody_tr>*:first-child]:pl-0!">
+        <table className="table [&_tbody_th]:min-w-0! @max-[720px]:[&_tr>*]:px-1! [&_tr>*:last-child]:pr-0! @max-[720px]:[&_tbody_tr>*:first-child]:pl-0! @max-[720px]:[&_thead_tr:first-child>*:first-child]:pl-0!">
           <caption className="pb-3 text-left text-small text-muted">Số lô bị lỗ trên 100 lô</caption>
           <thead>
             <tr>
