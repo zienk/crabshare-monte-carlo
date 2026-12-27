@@ -8,12 +8,16 @@ const main = (page: Page) => page.getByRole('main');
 
 const present = (page: Page) => open(page, '#/trinh-bay');
 
+// All results together take 4 seconds on a quiet machine, and several times that while other tests run.
+test.describe.configure({ timeout: 120_000 });
+const PATIENCE = { timeout: 45_000 };
+
 /** Every result is there once the last screens to need one have theirs. */
 async function untilWorkedOut(page: Page): Promise<void> {
   await page.keyboard.press('7');
-  await expect(main(page)).not.toContainText('Đang tính');
+  await expect(main(page)).not.toContainText('Đang tính', PATIENCE);
   await page.keyboard.press('9');
-  await expect(page.getByRole('listitem')).toHaveCount(3);
+  await expect(page.getByRole('listitem')).toHaveCount(3, PATIENCE);
 }
 
 test('the keys move forward and back, jump, and stop at both ends', async ({ page }) => {
