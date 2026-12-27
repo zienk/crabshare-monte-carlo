@@ -16,6 +16,8 @@ interface ChartBoxProps {
   /** Size of the drawing in chart units. */
   width: number;
   height: number;
+  /** There are no results in it, so there is nothing to save as a picture. */
+  empty?: boolean;
   /** The key numbers of the chart in words. */
   label: string;
   tooltip?: TooltipAt;
@@ -26,7 +28,7 @@ interface ChartBoxProps {
 }
 
 /** The focusable box around a chart: drawing, tooltip, and the spoken text for screen readers. */
-export function ChartBox({ boxRef, scale, width, height, label, tooltip, keys, onLeave, children }: ChartBoxProps) {
+export function ChartBox({ boxRef, scale, width, height, empty = false, label, tooltip, keys, onLeave, children }: ChartBoxProps) {
   return (
     <div
       ref={boxRef}
@@ -41,7 +43,7 @@ export function ChartBox({ boxRef, scale, width, height, label, tooltip, keys, o
     >
       {width > 0 && (
         <svg
-          data-chart
+          data-chart={empty ? undefined : true}
           width={width * scale}
           height={height * scale}
           viewBox={`0 0 ${width} ${height}`}

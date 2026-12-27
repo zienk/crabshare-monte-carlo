@@ -3,8 +3,8 @@ import { useLayoutEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import { formatMoney } from '../ui/format';
 import { ChartBox, type TooltipAt } from './ChartBox';
 import { onPoint, pointIn, textWidth, useCursor, useFonts, useWidth, type ChartScale } from './hooks';
-import { formatMoneyRange, formatTick, moneyUnit } from './money';
-import { BOX_GAP, layoutRack, type RackBin, type RackLayout } from './rackLayout';
+import { formatTick, moneyUnit } from './money';
+import { BOX_GAP, describeBin, layoutRack, type RackBin, type RackLayout } from './rackLayout';
 import { FOCUS, GAIN, HOVER, INK, LOSS, MUTED, TEXT } from './theme';
 
 export interface RackPlotProps extends ChartScale {
@@ -46,7 +46,11 @@ export function RackPlot({
   const unit = moneyUnit(Math.max(Math.abs(rack.min), Math.abs(rack.max)));
   const plotWidth = rack.bins.length * rack.pitch;
   const isEmpty = rack.boxes.length === 0;
-  const ticks = isEmpty ? [] : scaleLinear([rack.min, rack.max], [0, plotWidth]).ticks(Math.max(2, Math.floor(width / 56)));
+  const ticks = isEmpty ? [] : axisTicks(rack, plotWidth);
+  const fits = (tick: number) => {
+    const half = textWidth(formatTick(tick, unit)) / 2;
+    return rack.toX(tick) >= half && rack.toX(tick) <= width - half;
+  };
 
   const losses = values.filter((v) => v < 0).length;
   const summary = isEmpty
@@ -55,7 +59,7 @@ export function RackPlot({
         `ở giữa ${formatMoney(values[Math.floor(values.length / 2)])}, cao nhất ${formatMoney(values[values.length - 1])}.`;
 
   const bin = cursor.index === null ? undefined : filled[cursor.index];
-  const tooltip = bin && describeBin(rack, bin, floor);
+  const tooltip = bin && tooltipFor(rack, bin, floor);
 
   return (
     <ChartBox
@@ -63,6 +67,7 @@ export function RackPlot({
       scale={scale}
       width={width}
       height={height}
+      empty={isEmpty}
       label={summary}
       tooltip={tooltip}
       keys={cursor.keys}
@@ -80,9 +85,11 @@ export function RackPlot({
         return (
           <g key={tick}>
             <line x1={x + 0.5} x2={x + 0.5} y1={floor} y2={floor + 5} stroke={INK} strokeOpacity={0.35} />
-            <text x={x} y={floor + 20} textAnchor="middle" fontSize={TEXT} fill={MUTED}>
-              {formatTick(tick, unit)}
-            </text>
+            {fits(tick) && (
+              <text x={x} y={floor + 20} textAnchor="middle" fontSize={TEXT} fill={MUTED}>
+                {formatTick(tick, unit)}
+              </text>
+            )}
           </g>
         );
       })}
@@ -94,7 +101,7 @@ export function RackPlot({
       </text>
       {(rack.clampedLow || rack.clampedHigh) && (
         <text x={0} y={floor + 63} fontSize={TEXT} fill={MUTED}>
-          Cột ngoài cùng gộp cả các lô vượt khỏi trục.
+          Cột ở mép gồm cả những lô nằm ngoài trục.
         </text>
       )}
 
@@ -103,15 +110,7 @@ export function RackPlot({
           Chưa có kết quả
         </text>
       ) : (
-        <g fontSize={TEXT} fontWeight={500} fill={INK}>
-          <line x1={rack.zeroX} x2={rack.zeroX} y1={top - NAME_ROW + 4} y2={floor + 5} stroke={INK} strokeWidth={1.5} />
-          <text x={rack.zeroX - 7} y={top - 7} textAnchor="end">
-            Lỗ
-          </text>
-          <text x={rack.zeroX + 7} y={top - 7}>
-            Lời
-          </text>
-        </g>
+        <line x1={rack.zeroX} x2={rack.zeroX} y1={top - NAME_ROW + 4} y2={floor + 5} stroke={INK} strokeWidth={1.5} />
       )}
 
       <rect
@@ -134,29 +133,50 @@ export function RackPlot({
           floor={floor}
           label={markerLabel}
           below={values.filter((v) => v < marker).length}
+          count={values.length}
           onChange={onMarker}
           onStart={() => cursor.setIndex(null)}
         />
+      )}
+      {!isEmpty && (
+        // On top of the marker, on a white patch, so its line never runs through a name.
+        <g fontSize={TEXT} fontWeight={500} fill={INK} pointerEvents="none">
+          {(['Lỗ', 'Lời'] as const).map((name) => {
+            const nameWidth = textWidth(name, 500);
+            const x = name === 'Lỗ' ? rack.zeroX - 7 - nameWidth : rack.zeroX + 7;
+            return (
+              <g key={name}>
+                <rect x={x - 3} y={top - NAME_ROW + 4} width={nameWidth + 6} height={NAME_ROW - 6} fill="#fff" />
+                <text x={x} y={top - 7}>
+                  {name}
+                </text>
+              </g>
+            );
+          })}
+        </g>
       )}
     </ChartBox>
   );
 }
 
-function describeBin(rack: RackLayout, bin: RackBin, floor: number): TooltipAt {
-  const isLoss = bin.to <= 0;
-  const beyond = (bin === rack.bins[0] && rack.clampedLow) || (bin === rack.bins.at(-1) && rack.clampedHigh);
-  const near = isLoss ? bin.to : bin.from;
-  const far = isLoss ? bin.from : bin.to;
-  const amount = beyond
-    ? `${formatMoney(Math.abs(near))} trở lên`
-    : near === 0
-      ? `dưới ${formatMoney(Math.abs(far))}`
-      : formatMoneyRange(near, far);
-  const text = `${isLoss ? 'lỗ' : 'lời'} ${amount}`;
-  const levels = bin.count / Math.max(1, Math.floor(rack.pitch / (rack.box + BOX_GAP)));
+const TICK_ROOM = 40;
+
+/** Round amounts along the axis, as many as leave room for their numbers. */
+function axisTicks(rack: RackLayout, plotWidth: number): number[] {
+  const scale = scaleLinear([rack.min, rack.max], [0, plotWidth]);
+  for (let count = Math.floor(plotWidth / TICK_ROOM); count > 2; count--) {
+    const ticks = scale.ticks(count);
+    if (ticks.length < 2 || scale(ticks[1]) - scale(ticks[0]) >= TICK_ROOM) return ticks;
+  }
+  return scale.ticks(2);
+}
+
+function tooltipFor(rack: RackLayout, bin: RackBin, floor: number): TooltipAt {
+  const text = describeBin(rack, bin);
+  const levels = Math.max(3, Math.ceil(bin.count / rack.perRow));
   return {
-    x: bin.x + rack.pitch / 2 + rack.pitch / 4,
-    y: Math.max(0, floor - Math.max(levels, 3) * (rack.box + BOX_GAP) - 44),
+    x: bin.x + (rack.pitch * 3) / 4,
+    y: Math.max(0, floor - levels * (rack.box + BOX_GAP) - 44),
     spoken: `${bin.count} lô ${text}`,
     content: (
       <>
@@ -211,6 +231,8 @@ interface MarkerProps {
   label: string;
   /** Number of boxes below the marker. */
   below: number;
+  /** Number of all boxes. */
+  count: number;
   onChange?(value: number): void;
   onStart(): void;
 }
@@ -222,7 +244,7 @@ function keepPageStill(element: SVGGElement) {
   return () => element.removeEventListener('touchmove', stop);
 }
 
-function Marker({ rack, value, width, floor, label, below, onChange, onStart }: MarkerProps) {
+function Marker({ rack, value, width, floor, label, below, count, onChange, onStart }: MarkerProps) {
   const grab = useRef<number | null>(null);
   const step = markerStep(rack);
   const text = formatMoney(value);
@@ -263,7 +285,7 @@ function Marker({ rack, value, width, floor, label, below, onChange, onStart }: 
       aria-valuemin={rack.min}
       aria-valuemax={rack.max}
       aria-valuenow={value}
-      aria-valuetext={`${text}, ${below} trên 100 lô thấp hơn mức này`}
+      aria-valuetext={`${text}, ${below} trên ${count} lô thấp hơn mức này`}
       onKeyDown={onKeyDown}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);

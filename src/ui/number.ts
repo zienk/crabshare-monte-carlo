@@ -1,5 +1,11 @@
 import { formatNumber } from './format';
 
+export interface NumberLimits {
+  min: number;
+  max: number;
+  step: number;
+}
+
 const GROUPED = /^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/;
 const PLAIN = /^\d+(,\d+)?$/;
 const DOT_DECIMAL = /^\d+\.\d+$/;
@@ -36,7 +42,13 @@ function decimals(value: number): number {
 }
 
 /** One press of an arrow key: a step up or down, kept inside the limits. */
-export function stepNumber(value: number, direction: 1 | -1, { min, max, step }: { min: number; max: number; step: number }): number {
+export function stepNumber(value: number, direction: 1 | -1, { min, max, step }: NumberLimits): number {
   const digits = Math.min(6, Math.max(decimals(step), decimals(value)));
   return Math.min(max, Math.max(min, Number((value + direction * step).toFixed(digits))));
+}
+
+/** The message for text that is not a number, with an example that suits the field: its last good value where possible. */
+export function notANumber(value: number | null, { min, max, step }: NumberLimits): string {
+  const isUsable = value !== null && value !== 0 && value >= min && value <= max;
+  return `Nhập một số, ví dụ ${formatInput(isUsable ? value : Math.min(max, Math.max(min, 10 * step)))}`;
 }

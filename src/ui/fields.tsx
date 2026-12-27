@@ -103,14 +103,16 @@ export interface Range3FieldProps extends CommonFieldProps {
 export function Range3Field({ meta, value, onChange, path = meta.key, issues, edited, hint, disabled }: Range3FieldProps) {
   const id = useId();
   const whole = issueAt(issues, path);
-  const useLevel = (level: keyof Range3) =>
-    useNumberText({
-      value: value[level],
-      limits: meta,
-      issue: issueAt(issues, `${path}.${level}`),
-      onChange: (next) => next !== null && onChange({ ...value, [level]: next }),
-    });
-  const boxes = { low: useLevel('low'), mode: useLevel('mode'), high: useLevel('high') };
+  const optionsFor = (level: keyof Range3) => ({
+    value: value[level],
+    limits: meta,
+    issue: issueAt(issues, `${path}.${level}`),
+    onChange: (next: number | null) => next !== null && onChange({ ...value, [level]: next }),
+  });
+  const low = useNumberText(optionsFor('low'));
+  const mode = useNumberText(optionsFor('mode'));
+  const high = useNumberText(optionsFor('high'));
+  const boxes = { low, mode, high };
   return (
     <div role="group" aria-labelledby={`${id}label`}>
       <FieldHead id={`${id}label`} meta={meta} edited={edited} />
@@ -131,7 +133,7 @@ export function Range3Field({ meta, value, onChange, path = meta.key, issues, ed
         ))}
       </div>
       <RangeTrack value={value} />
-      <FieldMessages id={`${id}error`} messages={[boxes.low.message, boxes.mode.message, boxes.high.message, whole]} />
+      <FieldMessages id={`${id}error`} messages={[low.message, mode.message, high.message, whole]} />
       {hint && <div className="mt-1 text-small text-muted">{hint}</div>}
     </div>
   );

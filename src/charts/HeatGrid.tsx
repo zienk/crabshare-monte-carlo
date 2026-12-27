@@ -4,7 +4,7 @@ import { layoutLegend, Legend, TooltipRows, type LegendItem } from './axes';
 import { ChartTooltip } from './ChartBox';
 import { heatColour, inkOn, nextCell, type CellPlace } from './heat';
 import { textWidth, useFonts, useWidth, wrapText, type ChartScale } from './hooks';
-import { FOCUS, INK, MUTED, TEXT } from './theme';
+import { FOCUS, GRID, INK, MUTED, TEXT } from './theme';
 
 export interface HeatAxis {
   /** Name of the axis, e.g. "Phần người nuôi". */
@@ -30,7 +30,7 @@ export interface HeatCell extends HeatKey {
 export interface HeatGridProps extends ChartScale {
   rows: HeatAxis;
   columns: HeatAxis;
-  /** In any order. Combinations left out stay blank and are skipped by the arrow keys. */
+  /** In any order. Combinations left out show "–", which the key explains, and are skipped by the arrow keys. */
   cells: HeatCell[];
   /** What the left and the right number are, e.g. ["nhà đầu tư", "người nuôi"]. */
   numberNames: [string, string];
@@ -123,7 +123,11 @@ export function HeatGrid({
     ...(current ? [{ text: 'Đang dùng', swatch: <Outline x={3} y={1} width={16} height={10} /> }] : []),
     ...(selected ? [{ text: 'Đang xem', swatch: <Outline x={3} y={1} width={16} height={10} dashed /> }] : []),
   ];
-  const key = wrapText(`Mỗi ô có hai số: bên trái là ${numberNames[0]}, bên phải là ${numberNames[1]}.`, width);
+  const hasGaps = cells.length > 0 && byPlace.some((row) => row.includes(undefined));
+  const key = wrapText(
+    `Mỗi ô có hai số: bên trái là ${numberNames[0]}, bên phải là ${numberNames[1]}.` + (hasGaps ? ' Dấu – là mức không dùng được.' : ''),
+    width,
+  );
   const keyTitle = wrapText(`${valueName}, càng nhiều càng đậm`, width);
   const marks = layoutLegend(legend, width);
   const shadesTop = gridBottom + 12 + key.length * 20 + keyTitle.length * 20;
@@ -186,7 +190,7 @@ export function HeatGrid({
         {width > 0 && (
           <svg
             ref={grid}
-            data-chart
+            data-chart={cells.length > 0 ? true : undefined}
             role="grid"
             aria-label={
               `${valueName}, theo ${rows.name.toLocaleLowerCase('vi')} và ${columns.name.toLocaleLowerCase('vi')}.` +
@@ -203,7 +207,17 @@ export function HeatGrid({
             {byPlace.map((row, r) => (
               <g key={rows.items[r].key} role="row" aria-label={`${rows.name} ${rows.items[r].label}`}>
                 {row.map((cell, c) => {
-                  if (!cell) return null;
+                  if (!cell)
+                    return (
+                      <g key={columns.items[c].key} role="gridcell" aria-label={`${columns.items[c].label}: không dùng được`}>
+                        <rect x={cellX(c) + 0.5} y={cellY(r) + 0.5} width={cellWidth - 1} height={CELL_HEIGHT - 1} rx={3} fill="none" stroke={GRID} />
+                        {hasGaps && (
+                          <text x={cellX(c) + cellWidth / 2} y={cellY(r) + CELL_HEIGHT / 2 + 5} textAnchor="middle" fontSize={numberSize} fill={MUTED}>
+                            –
+                          </text>
+                        )}
+                      </g>
+                    );
                   const place = { row: r, column: c };
                   const fill = shade(cell.value);
                   const ink = inkOn(fill);
