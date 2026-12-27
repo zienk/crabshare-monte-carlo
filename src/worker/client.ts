@@ -11,6 +11,7 @@ import {
 } from '../engine/analysis';
 import { FUTURES_PER_CHUNK, type PlatformPlan, type PlatformResult } from '../engine/platform';
 import { BLOCK, MAX_SEED } from '../engine/simulate';
+import type { TimelineResult } from '../engine/timeline';
 import { UNCERTAIN_KEYS, type Scenario } from '../engine/types';
 import {
   assembleIncentive,
@@ -55,6 +56,7 @@ export interface Client {
   compare(a: Scenario, b: Scenario, seed: number, runs: number, signal?: AbortSignal): Promise<CompareResult>;
   sweep(s: Scenario, key: SweepKey, seed: number, signal?: AbortSignal): Promise<SweepPoint[]>;
   platform(meat: Scenario, roe: Scenario, plan: PlatformPlan, seed: number, signal?: AbortSignal): Promise<PlatformResult>;
+  timeline(s: Scenario, seed: number, signal?: AbortSignal): Promise<TimelineResult>;
   grid(s: Scenario, seed: number, signal?: AbortSignal): Promise<GridResult>;
   needs(s: Scenario, seed: number, signal?: AbortSignal): Promise<NeedsResult>;
   flips(s: Scenario, seed: number, signal?: AbortSignal): Promise<FlipsResult>;
@@ -111,6 +113,8 @@ export function createClient(pool: Pool): Client {
         );
         return run('assemblePlatform', plan, chunks);
       }),
+
+    timeline: (s, seed, signal) => pool.call(URGENT, signal, (run) => run('runTimeline', s, seed, BLOCK)),
 
     grid: (s, seed, signal) =>
       pool.call(BACKGROUND, signal, async (run) => {

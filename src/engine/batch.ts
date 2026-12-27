@@ -14,7 +14,7 @@ export interface TraceStep {
 
 const VOTE_DAYS = 3; // SurvivalPolicy.VotingHours is 72 (Settlement/SurvivalThresholds.cs)
 const SALE_DAYS = 7; // funded and paid for on top of the season; half of them count for feed
-const SURPLUS_DAYS = 14;
+export const SURPLUS_DAYS = 14;
 
 // Rounds an amount ≥ 0 that was just multiplied out, halves up. Inputs such as 238.2 g have no exact
 // double, so a true half can arrive a few units in the last place low. The nudge covers that error
@@ -47,13 +47,13 @@ function feedTenths(crabs: number, budgetG: number, pctTenThousandths: number, d
 
 // f(t) of spec 3.4 in percent: the herd alive at time t, from 0 to 1 of the season. Percent rather
 // than a fraction keeps typed numbers such as 85 exact.
-function herdPct(x: BatchInputs, t: number): number {
+export function herdPct(x: BatchInputs, t: number): number {
   const steady = rest(rest(x.survivalPct) * t);
   return x.massDeath && t >= x.massDeathAt ? steady * x.massDeathSurvival : steady;
 }
 
 // ∫₀ᵗ f, as a share of the season.
-function herdTime(x: BatchInputs, t: number): number {
+export function herdTime(x: BatchInputs, t: number): number {
   const slope = rest(x.survivalPct) / 200;
   const steady = t - slope * t * t;
   if (!x.massDeath || t <= x.massDeathAt) return steady;
@@ -71,7 +71,7 @@ function timeDownTo(x: BatchInputs, pct: number): number {
 }
 
 // What the trace shows besides the outcome.
-const emptyDetail = () => ({
+export const emptyDetail = () => ({
   seedBudget: 0,
   feedTenths: 0,
   feedBudget: 0,
@@ -128,7 +128,7 @@ export const emptyOutcome = (): BatchOutcome => ({
 });
 
 // Everything that depends on the scenario alone is worked out here, once.
-function prepare(s: Scenario) {
+export function prepare(s: Scenario) {
   const { rules, inputs, crabs } = s;
   return {
     crabs,
@@ -145,7 +145,7 @@ function prepare(s: Scenario) {
   };
 }
 
-function settleBatch(p: ReturnType<typeof prepare>, x: BatchInputs, o: BatchOutcome, d: ReturnType<typeof emptyDetail>): void {
+export function settleBatch(p: ReturnType<typeof prepare>, x: BatchInputs, o: BatchOutcome, d: ReturnType<typeof emptyDetail>): void {
   const { crabs, rules } = p;
   const { days, buyPrice, sellPrice } = x;
 
