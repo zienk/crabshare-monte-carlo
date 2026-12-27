@@ -4,15 +4,25 @@ import { defaultScenario } from '../../src/engine/defaults';
 import { BLOCK, FLAG, PARTIES, runBlock, type Party } from '../../src/engine/simulate';
 import { summarize, type PartySummary } from '../../src/engine/stats';
 import { UNCERTAIN_KEYS, type Rules, type Scenario } from '../../src/engine/types';
+import { validateScenario } from '../../src/engine/validate';
 import {
   allowancePerCrabDay,
+  assembleIncentive,
   fairestCell,
+  flipRow,
   GRID_ALLOWANCES,
   GRID_SHARES,
   gridCell,
+  INCENTIVE_LEVELS,
+  incentivePoint,
+  investorPriceCushion,
+  measureFirst,
+  neededLevel,
+  stressScenario,
   verdictOf,
   verdicts,
   withRules,
+  type FlipRow,
   type GridCell,
   type Verdict,
 } from '../../src/engine/viability';
@@ -20,6 +30,7 @@ import {
 const meat = defaultScenario('meat');
 const roe = defaultScenario('roe');
 const fixed = (value: number) => ({ low: value, mode: value, high: value });
+const inputsOf = (s: Scenario, inputs: Partial<Scenario['inputs']>): Scenario => ({ ...s, inputs: { ...s.inputs, ...inputs } });
 const rulesOf = (s: Scenario, rules: Partial<Rules>): Scenario => ({ ...s, rules: { ...s.rules, ...rules } });
 
 // The first n batches of a seed, from runBlock alone.
@@ -37,6 +48,12 @@ function summaries(s: Scenario, seed: number, n: number): Record<Party, PartySum
   const of = (party: Party) => summarize(Float64Array.from(r[party]).sort());
   return { investor: of('investor'), farmer: of('farmer'), platform: of('platform') };
 }
+
+const mean = (values: number[]) => values.reduce((sum, x) => sum + x, 0) / values.length;
+const meanTotal = (s: Scenario, seed: number, n: number) => {
+  const r = batches(s, seed, n);
+  return mean(r.investor.map((x, i) => x + r.farmer[i] + r.platform[i]));
+};
 
 describe('verdict', () => {
   const summary = (mean: number, loss: number, seMean = 1): PartySummary => ({
@@ -200,6 +217,246 @@ describe('trying other rules', () => {
     test('does not depend on the order in which workers finish', () => {
       const cells = [cell(700, 25, 0.4), cell(700, 15, 0.4)];
       expect(fairestCell(meat, cells)).toBe(fairestCell(meat, cells.toReversed()));
+    });
+  });
+});
+
+describe('does the farmer gain from keeping more crabs alive', () => {
+  test('the levels run from 55 to 95', () => {
+    expect(INCENTIVE_LEVELS).toEqual([55, 60, 65, 70, 75, 80, 85, 90, 95]);
+  });
+
+  test('a point is the mean of both parties with survival fixed and the rest random', () => {
+    const r = batches(inputsOf(roe, { survivalPct: fixed(65) }), 4, 12_000);
+    const point = incentivePoint(roe, 65, 4, 12_000);
+    expect(point.survivalPct).toBe(65);
+    expect(point.farmer).toBeCloseTo(mean(r.farmer), 4);
+    expect(point.investor).toBeCloseTo(mean(r.investor), 4);
+  });
+
+  test('on default meat crab the investor gains with survival and the farmer does not', () => {
+    const { points, gap } = assembleIncentive(INCENTIVE_LEVELS.map((level) => incentivePoint(meat, level, 1, 10_000)));
+    for (let i = 1; i < points.length; i++) expect(points[i].investor).toBeGreaterThan(points[i - 1].investor);
+    expect(gap).toBeLessThan(0);
+    expect(gap).toBe(points.at(-1)!.farmer - points[0].farmer);
+  });
+
+  test('points may arrive in any order', () => {
+    const at = (survivalPct: number, farmer: number) => ({ survivalPct, farmer, investor: 0 });
+    const points = [at(95, 7), at(55, 10), at(75, 99)];
+    expect(assembleIncentive(points)).toEqual({ points: [at(55, 10), at(75, 99), at(95, 7)], gap: -3 });
+    expect(points[0].survivalPct).toBe(95);
+  });
+});
+
+describe('the level one number must reach', () => {
+  const n = 3_000;
+
+  test('sale price', () => {
+    for (const s of [meat, roe]) {
+      const { current, needed } = neededLevel(s, 'sellPrice', 1, n);
+      expect(current).toBe(s.inputs.sellPrice.mode);
+      const at = (price: number) => meanTotal(inputsOf(s, { sellPrice: fixed(price) }), 1, n);
+      expect(Math.abs(at(needed!))).toBeLessThan(1_000);
+      expect(at(0.95 * needed!)).toBeLessThan(0);
+    }
+  });
+
+  test('purchase price, which must be low', () => {
+    const { current, needed } = neededLevel(meat, 'buyPrice', 1, n);
+    expect(current).toBe(180_000);
+    const at = (price: number) => meanTotal(inputsOf(meat, { buyPrice: fixed(price) }), 1, n);
+    expect(Math.abs(at(needed!))).toBeLessThan(1_000);
+    expect(at(1.05 * needed!)).toBeLessThan(0);
+  });
+
+  test('running cost is split over feed and utilities as their typical values are', () => {
+    const { current, needed } = neededLevel(roe, 'runningCost', 1, n);
+    expect(current).toBe(850);
+    const at = (level: number) =>
+      meanTotal(inputsOf(roe, { feedActual: fixed((level * 350) / 850), utilActual: fixed((level * 500) / 850) }), 1, n);
+    expect(Math.abs(at(needed!))).toBeLessThan(1_000);
+    expect(at(1.05 * needed!)).toBeLessThan(0);
+  });
+
+  test('running cost with typical values of 0 still has an answer', () => {
+    const free = inputsOf(roe, { feedActual: { low: 0, mode: 0, high: 10 }, utilActual: fixed(0) });
+    const { current, needed } = neededLevel(free, 'runningCost', 1, 2_000);
+    expect(current).toBe(0);
+    expect(needed).toBeGreaterThan(0);
+  });
+
+  test('survival, where whole crabs make the total jump past 0', () => {
+    const { current, needed } = neededLevel(roe, 'survivalPct', 1, n);
+    expect(current).toBe(85);
+    const at = (level: number) => meanTotal(inputsOf(roe, { survivalPct: fixed(level) }), 1, n);
+    expect(at(needed!)).toBeGreaterThanOrEqual(0);
+    expect(at(needed! - 0.01)).toBeLessThan(0);
+  });
+
+  test('CrabShare running cost is part of the total', () => {
+    const paid = { ...roe, platformCostPerBatch: 500_000 };
+    expect(neededLevel(paid, 'sellPrice', 1, 2_000).needed!).toBeGreaterThan(neededLevel(roe, 'sellPrice', 1, 2_000).needed!);
+  });
+
+  test('null when no level is enough', () => {
+    // Meat crab loses on average even when no crab dies.
+    expect(meanTotal(inputsOf(meat, { survivalPct: fixed(100) }), 1, n)).toBeLessThan(0);
+    expect(neededLevel(meat, 'survivalPct', 1, n)).toEqual({ key: 'survivalPct', current: 85, needed: null });
+    const worthless = inputsOf(meat, { sellPrice: fixed(1_000) });
+    expect(neededLevel(worthless, 'buyPrice', 1, 500).needed).toBeNull();
+    expect(neededLevel(worthless, 'runningCost', 1, 500).needed).toBeNull();
+  });
+
+  // Two crabs of 200 g, all inputs fixed. One is left from 25%, both from 75%; in between only the feed
+  // bill grows. The total is above 0 from 25 to 60% and again from 75%.
+  test('with several crossings, the one above which the total stays up', () => {
+    const two: Scenario = {
+      ...inputsOf(meat, {
+        buyPrice: fixed(100_000), sellPrice: fixed(435_000), days: fixed(25), startWeightG: fixed(200), gainPerDayG: fixed(0),
+        feedActual: fixed(1_000), utilActual: fixed(0), grade2Pct: fixed(0), sellThroughPct: fixed(100),
+      }),
+      crabs: 2, preorderPct: 0, massDeathPct: 0, buyerDefaultPct: 0, labourPerCrabDay: null, equipmentPerCrabDay: null,
+    };
+    const signs = [24, 25, 50, 74, 75, 100].map((level) => Math.sign(meanTotal(inputsOf(two, { survivalPct: fixed(level) }), 1, 1)));
+    expect(signs).toEqual([-1, 1, 1, -1, 1, 1]);
+    expect(neededLevel(two, 'survivalPct', 1, 1).needed).toBe(75);
+  });
+});
+
+describe('how far sale prices can fall', () => {
+  test('the investor breaks even after the fall', () => {
+    const fall = investorPriceCushion(roe, 1, 3_000)!;
+    const { low, mode, high } = roe.inputs.sellPrice;
+    const left = 1 - fall / 100;
+    const after = inputsOf(roe, { sellPrice: { low: low * left, mode: mode * left, high: high * left } });
+    expect(Math.abs(mean(batches(after, 1, 3_000).investor))).toBeLessThan(1_000);
+    expect(fall).toBeGreaterThan(0);
+  });
+
+  test('null when the investor already loses on average', () => {
+    expect(investorPriceCushion(meat, 1, 3_000)).toBeNull();
+  });
+});
+
+describe('which number to ask about first', () => {
+  const n = 3_000;
+
+  test('a better sale price raises the total, dearer feed lowers it', () => {
+    for (const s of [meat, roe]) {
+      const price = flipRow(s, 'sellPrice', 1, n);
+      expect(price.meanLow).toBeLessThan(price.meanBase);
+      expect(price.meanBase).toBeLessThan(price.meanHigh);
+      const feed = flipRow(s, 'feedActual', 1, n);
+      expect(feed.meanLow).toBeGreaterThan(feed.meanBase);
+      expect(feed.meanBase).toBeGreaterThan(feed.meanHigh);
+    }
+  });
+
+  // The typical value moves half way to one end; both ends stay.
+  test.each([
+    ['roe', roe, 'sellPrice', [475_000, 725_000]],
+    ['meat', meat, 'sellPrice', [280_000, 415_000]],
+    ['roe', roe, 'survivalPct', [70, 90.5]],
+  ] as const)('%s: a row holds the means of investor and farmer and the changed verdicts (%#)', (_, s, key, [lowMode, highMode]) => {
+    const variants = [s, ...[lowMode, highMode].map((mode) => inputsOf(s, { [key]: { ...s.inputs[key], mode } }))];
+    const [base, low, high] = variants.map((v) => summaries(v, 1, n));
+    const [vBase, vLow, vHigh] = [base, low, high].map((parties, i) => verdicts(variants[i], { parties }));
+    const row = flipRow(s, key, 1, n);
+    expect(row.key).toBe(key);
+    for (const [got, parties] of [[row.meanBase, base], [row.meanLow, low], [row.meanHigh, high]] as const) {
+      expect(got).toBeCloseTo(parties.investor.mean + parties.farmer.mean, 4);
+    }
+    expect(row.flips).toEqual(PARTIES.filter((party) => vLow[party] !== vBase[party] || vHigh[party] !== vBase[party]));
+  });
+
+  test('an input without a range changes nothing', () => {
+    const row = flipRow(inputsOf(roe, { days: fixed(24) }), 'days', 1, 2_000);
+    expect([row.meanLow, row.meanHigh]).toEqual([row.meanBase, row.meanBase]);
+    expect(row.flips).toEqual([]);
+  });
+
+  test('labour and equipment are halved and raised by half', () => {
+    for (const key of ['labourPerCrabDay', 'equipmentPerCrabDay'] as const) {
+      const row = flipRow(roe, key, 1, 2_000);
+      const both = (value: number) => {
+        const r = batches({ ...roe, [key]: value }, 1, 2_000);
+        return mean(r.investor) + mean(r.farmer);
+      };
+      expect(row.meanLow).toBeCloseTo(both(roe[key]! / 2), 4);
+      expect(row.meanHigh).toBeCloseTo(both(roe[key]! * 1.5), 4);
+      expect(row.meanLow).toBeGreaterThan(row.meanHigh);
+    }
+  });
+
+  test('labour that is not entered stays out, and the most the field takes is not passed', () => {
+    const empty = flipRow({ ...roe, labourPerCrabDay: null }, 'labourPerCrabDay', 1, 500);
+    expect([empty.meanLow, empty.meanHigh]).toEqual([empty.meanBase, empty.meanBase]);
+    const full = flipRow({ ...roe, labourPerCrabDay: 50_000 }, 'labourPerCrabDay', 1, 500);
+    expect(full.meanHigh).toBe(full.meanBase);
+    expect(full.meanLow).toBeGreaterThan(full.meanBase);
+  });
+
+  test('each row names the kind of source behind its number', () => {
+    const provenance = (key: FlipRow['key']) => flipRow(roe, key, 1, 10).provenance;
+    expect(['sellPrice', 'buyPrice', 'utilActual', 'labourPerCrabDay'].map((key) => provenance(key as FlipRow['key'])))
+      .toEqual(['source', 'partial', 'assumption', 'partial']);
+  });
+
+  test('ask first about the widest row without a full source', () => {
+    const row = (key: FlipRow['key'], meanLow: number, meanHigh: number, provenance: FlipRow['provenance']): FlipRow =>
+      ({ key, meanLow, meanBase: 0, meanHigh, flips: [], provenance });
+    const rows = [
+      row('sellPrice', -900, 900, 'source'),
+      row('buyPrice', -10, 20, 'partial'),
+      row('feedActual', 50, -40, 'assumption'),
+      row('labourPerCrabDay', 30, -30, 'partial'),
+    ];
+    expect(measureFirst(rows)).toBe(rows[2]);
+    expect(measureFirst(rows.slice(0, 1))).toBeNull();
+    expect(measureFirst([])).toBeNull();
+    // A number that changes nothing is not worth asking about.
+    expect(measureFirst([row('days', 5, 5, 'assumption')])).toBeNull();
+  });
+});
+
+describe('stress cases', () => {
+  test('each case changes its own numbers', () => {
+    for (const s of [meat, roe]) {
+      const before = structuredClone(s);
+      const { sellPrice, feedActual, utilActual } = s.inputs;
+      const price = stressScenario(s, 'price');
+      for (const end of ['low', 'mode', 'high'] as const) expect(price.inputs.sellPrice[end]).toBeCloseTo(sellPrice[end] * 0.8, 6);
+      expect(price).toEqual(inputsOf(s, { sellPrice: price.inputs.sellPrice }));
+
+      expect(stressScenario(s, 'disease')).toEqual({ ...s, massDeathPct: 20 });
+
+      const cost = stressScenario(s, 'cost');
+      for (const end of ['low', 'mode', 'high'] as const) {
+        expect(cost.inputs.feedActual[end]).toBeCloseTo(feedActual[end] * 1.3, 6);
+        expect(cost.inputs.utilActual[end]).toBeCloseTo(utilActual[end] * 1.3, 6);
+      }
+      expect(cost).toEqual(inputsOf(s, { feedActual: cost.inputs.feedActual, utilActual: cost.inputs.utilActual }));
+
+      expect(stressScenario(s, 'all')).toEqual({ ...cost, massDeathPct: 20, inputs: { ...cost.inputs, sellPrice: price.inputs.sellPrice } });
+      expect(s).toEqual(before);
+    }
+  });
+
+  test('a stressed scenario stays inside the limits of the fields', () => {
+    const edge = inputsOf(meat, {
+      sellPrice: { low: 1_000, mode: 1_200, high: 2_000 },
+      feedActual: { low: 0, mode: 40_000, high: 50_000 },
+      utilActual: fixed(50_000),
+    });
+    for (const s of [meat, roe, edge]) {
+      expect(validateScenario(s)).toEqual([]);
+      for (const id of ['price', 'disease', 'cost', 'all'] as const) expect(validateScenario(stressScenario(s, id))).toEqual([]);
+    }
+    expect(stressScenario(edge, 'all').inputs).toMatchObject({
+      sellPrice: { low: 1_000, mode: 1_000, high: 1_600 },
+      feedActual: { low: 0, mode: 50_000, high: 50_000 },
+      utilActual: fixed(50_000),
     });
   });
 });
