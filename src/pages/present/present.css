@@ -218,7 +218,7 @@
 
 /* 2 */
 .present__flow {
-  margin-top: calc(34 * var(--u));
+  margin-top: calc(26 * var(--u));
 }
 .present__flow .present__bar {
   height: calc(92 * var(--u));
@@ -237,7 +237,7 @@
 .present__wedge {
   display: block;
   width: 100%;
-  height: calc(72 * var(--u));
+  height: calc(60 * var(--u));
   fill: var(--color-gain);
   opacity: 0.16;
 }
@@ -311,7 +311,7 @@
   grid-template-columns: calc(420 * var(--u)) 1fr;
   gap: calc(24 * var(--u));
   align-items: center;
-  margin-top: calc(42 * var(--u));
+  margin-top: calc(34 * var(--u));
 }
 .present__party h2 {
   font-size: calc(32 * var(--u));
@@ -346,7 +346,7 @@
   line-height: 1.3;
 }
 .present__latest {
-  margin-top: calc(14 * var(--u));
+  margin-top: calc(10 * var(--u));
   font-size: calc(26 * var(--u));
   text-wrap: pretty;
 }
