@@ -36,6 +36,17 @@ Nuôi vỗ cua gạch trong bể tuần hoàn tại Cà Mau, cho ăn cá tạp 3
 | 25‰ | 95,8% | 133.675 | 0,65 |
 | 35‰ | 91,5% | 115.735 | 0,56 |
 
+Khối lượng và chi phí để tính lại, lấy từ Bảng 2, 3 và 6 của bài:
+
+| Độ mặn | Chi phí, đ/kg cua thả | Khối lượng thả, g | Khối lượng thu, g | Số ngày nuôi |
+|---|---|---|---|---|
+| 5‰ | 200.662 | 306 | 306 | 27,2 |
+| 15‰ | 203.129 | 309 | 305 | 26,4 |
+| 25‰ | 206.460 | 305 | 319 | 23,1 |
+| 35‰ | 206.526 | 325 | 337 | 24,5 |
+
+Bài không nêu giá bán. Tính ngược từ bảng thì cả bốn nhóm đều ra khoảng 339.000–340.000 đ/kg.
+
 Chi phí gần như nhau (200.662–206.526 đ/kg), nên khác biệt chủ yếu đến từ tỷ lệ sống. Phần tóm tắt của bài ghi 64,8% cho độ mặn 15‰, còn Bảng 3 ghi 66,8%. Bảng trên lấy theo Bảng 3.
 
 ## 3. Còn thiếu hoặc yếu
