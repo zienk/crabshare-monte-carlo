@@ -1,10 +1,10 @@
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
-import { evaluate, trace } from '../../src/engine/batch';
+import { emptyOutcome, evaluate, makeEvaluator, trace } from '../../src/engine/batch';
 import { defaultScenario, INPUT_META, PARAM_META, RULE_META } from '../../src/engine/defaults';
 import { DRAW, drawBatch, makeSampler, modeInputs } from '../../src/engine/draws';
 import { Rng } from '../../src/engine/rng';
-import { settle } from '../../src/engine/settlement';
+import { roundHalfAway, settle } from '../../src/engine/settlement';
 import {
   UNCERTAIN_KEYS,
   type BatchInputs,
@@ -320,6 +320,46 @@ test('liquidation at 50 after an event at 0.4: day, price, second instalment wit
   expect(value('Giá thanh lý')).toBe(346_875);
 });
 
+/*
+40% survive, sold when 70% are left: 100 − 60t = 70 at t_c = 0.5, day 12, dL = 15 of 24. The event at
+0.6 comes after the vote and before the sale.
+  alive       (100 − 60 × 0.625) × 0.5 = 31.25 → 31   (62.5 → 63 without the event)
+  price       (300,000 + 300,001 × 0.625) × 75% = 365,625.46875 → 365,625
+  revenue     31 × 0.23325 × 365,625 = 2,643,742.97 → 2,643,743   (2,643,746 if the price kept its decimals)
+*/
+test('an event between the vote and the sale still kills crabs, and the liquidation price is rounded', () => {
+  expect(
+    run({ survivalPct: 40, sellPrice: 600_001, ...event(0.6, 0.5) }, { rules: { liquidateAtPct: 70 } }),
+  ).toMatchObject({ liquidated: true, alive: 31, daysUsed: 15, revenue: 2_643_743 });
+});
+
+test('labour and equipment are rounded one by one', () => {
+  // One crab for one day at 0.5 đ each: 1 + 1, not round(1).
+  expect(run({ days: 1 }, { crabs: 1, labourPerCrabDay: 0.5, equipmentPerCrabDay: 0.5 }).extraCost).toBe(2);
+});
+
+test('percentages close to 100 keep exact halves', () => {
+  expect(run({ survivalPct: 0.85 }, { crabs: 1_000 }).alive).toBe(9); // 8.5
+  // 1,250 × 0.6% = 7.5 → 8 đ/kg for one crab of 1 kg, all of it surplus.
+  const surplus = { survivalPct: 100, grade2Pct: 0, sellThroughPct: 0, startWeightG: 1_000, gainPerDayG: 0, sellPrice: 1_250 };
+  expect(run({ ...surplus, surplusDiscountPct: 99.4 }, { crabs: 1, preorderPct: 0 }).revenue).toBe(8);
+});
+
+test('a reused outcome keeps nothing from the batch before', () => {
+  const s = roe({ rules: { liquidateAtPct: 50 } });
+  const typical = modeInputs(s);
+  const kinds: Partial<BatchInputs>[] = [{}, event(0.4, 0.5), event(0.4, 0), {}, event(0.4, 0), event(0.4, 0.5), {}];
+  const next = makeEvaluator(s);
+  const out = emptyOutcome();
+  const seen = kinds.map((kind) => {
+    const x = { ...typical, ...kind };
+    next(x, out);
+    expect(out).toEqual(evaluate(s, x));
+    return out.liquidated ? 'liquidated' : out.depleted ? 'dead' : 'harvested';
+  });
+  expect(new Set(seen).size).toBe(3);
+});
+
 test('liquidation too close to harvest is ignored', () => {
   const edit: ScenarioEdit = { rules: { liquidateAtPct: 50 } };
   // t_c = 50/55, day 21.8 → 22, + 3 = 25 of 24.
@@ -631,13 +671,16 @@ const anyBatch = anyScenario.chain((s) =>
   }),
 );
 
-const expectSound = (s: Scenario, o: BatchOutcome) => {
+const expectSound = (s: Scenario, x: BatchInputs, o: BatchOutcome) => {
   for (const [key, value] of Object.entries(o)) {
     if (typeof value === 'number' && !Number.isFinite(value)) throw new Error(`${key} is ${value}`);
   }
   const money = ['capital', 'revenue', 'fee', 'deductible', 'disbursed', 'remuneration', 'topUp', 'overage', 'investor', 'farmer', 'platform', 'feedCost', 'utilCost', 'extraCost'] as const;
   for (const key of money) if (!Number.isSafeInteger(o[key])) throw new Error(`${key} is ${o[key]}`);
   expect(o.capital + o.revenue).toBe(o.capital + o.investor + o.remuneration + o.fee + o.disbursed + o.topUp);
+  // Whatever the rules, the parties share what the crabs brought in minus what was really spent.
+  const seedPayable = roundHalfAway((s.crabs * x.startWeightG * x.buyPrice * (1 + 8 * Number.EPSILON)) / 1000);
+  expect(o.investor + o.farmer + o.fee).toBe(o.revenue - seedPayable - o.feedCost - o.utilCost - o.extraCost);
   expect(o.investor).toBeGreaterThanOrEqual(-o.capital);
   expect(Number.isInteger(o.alive) && o.alive >= 0 && o.alive <= s.crabs).toBe(true);
   expect(o.shortageCrabs).toBeGreaterThanOrEqual(0);
@@ -653,7 +696,7 @@ test('money balances and every number is sound in 5,000 random valid batches, li
     fc.property(anyBatch, ({ s, x }) => {
       expect(validateScenario(s)).toEqual([]);
       const o = evaluate(s, x);
-      expectSound(s, o);
+      expectSound(s, x, o);
       if (o.depleted) depleted++;
       if (o.liquidated) liquidated++;
     }),
@@ -686,7 +729,7 @@ test('evaluate agrees with settle() on pool, remuneration and distributable for 
   scenarios.forEach((s, k) => {
     for (const x of randomBatches(s, 100 + k, 500)) {
       const o = evaluate(s, x);
-      expectSound(s, o);
+      expectSound(s, x, o);
       const r = settle({
         actualRevenue: o.revenue,
         lockedStandardCost: o.deductible,

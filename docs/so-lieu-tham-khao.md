@@ -74,7 +74,7 @@ Các số này được chọn trước khi xem kết quả mô phỏng. Mở tr
 | Thức ăn, thấp | 40 đ | Trại Hà Tĩnh: 40.000–50.000 đ/ngày, đang nuôi 1.200 con [15]. Bài không nói thẳng số tiền này cho bao nhiêu con |
 | Thức ăn, thường gặp | 350 đ | Định mức của CrabShare: 4,5% của 225 g × 35.000 đ/kg. Nằm giữa hai số của trại |
 | Thức ăn, cao | 1.000 đ | Trại Hà Nội [10] |
-| Tiền công | 330 đ | Trại Thanh Hóa: gần 1.000 hộp, 2 người, 5 triệu đồng mỗi tháng [16]. 10.000.000 / 30 / 1.000 |
+| Tiền công | 330 đ | Trại Thanh Hóa: gần 1.000 hộp, 2 người, lương mỗi người 5 triệu đồng một tháng [16]. 10.000.000 / 30 / 1.000 |
 | Khấu hao máy móc | 200 đ | Hệ thống 560 hộp giá 150 triệu [17], tức 268.000 đ/hộp. Chia 5 năm và 75% số ngày có cua. Hai số chia này là giả định |
 
 Lô 100 con không nuôi nổi một người làm cả ngày. Mức 330 đ chỉ đúng khi trại nuôi nhiều lô cùng lúc.
