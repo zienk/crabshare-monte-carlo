@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import type { LotResult } from '../../engine/analysis';
 import type { Scenario } from '../../engine/types';
 import { formatNumber } from '../../ui';
-import { about, countInWords, Fact, FactList } from '../shared';
+import { countInWords, Fact, FactList } from '../shared';
+import { enough, shortageNote } from './words';
 
 /** The same for every party: when the investor breaks even, and what goes wrong, also for those who ordered ahead. */
 export function Facts({ scenario, lot }: { scenario: Scenario; lot: LotResult }) {
@@ -14,7 +15,7 @@ export function Facts({ scenario, lot }: { scenario: Scenario; lot: LotResult })
       <Group title="Nhà đầu tư hòa vốn khi" note="Chỉ đổi một số, các số khác ở mức thường gặp và không có sự cố.">
         <Fact
           name="Giá bán từ"
-          value={breakEven.sellPrice === null ? 'không mức nào đủ' : `${formatNumber(about(breakEven.sellPrice))} đ/kg`}
+          value={breakEven.sellPrice === null ? 'không mức nào đủ' : `${formatNumber(enough(breakEven.sellPrice))} đ/kg`}
           note={`đang nhập ${formatNumber(sellPrice.mode)} đ/kg`}
         />
         <Fact
@@ -30,7 +31,7 @@ export function Facts({ scenario, lot }: { scenario: Scenario; lot: LotResult })
         <Fact
           name="Thiếu cua cho người đặt trước"
           value={lots(per100.shortage)}
-          note={per100.shortage > 0 ? `mỗi lô thiếu trung bình ${formatNumber(meanShortageWhenShort)} con` : undefined}
+          note={per100.shortage > 0 ? shortageNote(meanShortageWhenShort) : undefined}
         />
       </Group>
     </div>

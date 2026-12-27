@@ -9,7 +9,7 @@ import { about, countInWords, lossSentence, PARTY_NAME, PRODUCT_NAME, roughly, S
 import { Drivers } from './Drivers';
 import { Facts } from './Facts';
 import { FarmingCost } from './FarmingCost';
-import { defaultMarker, markerSentence } from './words';
+import { asSentence, defaultMarker, markerSentence, ownCosts } from './words';
 
 export interface ResultsProps {
   /** What the numbers were calculated from, which may be older than what the fields show. */
@@ -39,7 +39,7 @@ export function Results({ scenario, lot, party, busy }: ResultsProps) {
           titleHidden
           fileName={`loi-lo-${scenario.product}-${party}`}
           busy={busy}
-          table={<PartyTable lot={lot} />}
+          table={<PartyTable scenario={scenario} lot={lot} />}
         >
           <RackPlot values={values} marker={marker} onMarker={(value) => setMoved({ place, value })} />
           <p className="mt-3 text-section">
@@ -85,15 +85,16 @@ function OwnStat({ scenario, lot, party }: Omit<ResultsProps, 'busy'>): ReactNod
       />
     );
   }
-  if (scenario.labourPerCrabDay === null && scenario.equipmentPerCrabDay === null)
+  const { counted, missing } = ownCosts(scenario);
+  if (!counted)
     return <Stat label="Tiền công và máy móc" value="chưa tính" note="Nhập ở nhóm Giá và chi phí" />;
   const { mean, loss } = lot.beforeExtra.farmer;
   return (
     <Stat
-      label="Nếu chưa trừ công và máy móc"
+      label={`Nếu chưa trừ ${counted}`}
       value={`trung bình ${roughly(mean)}`}
       tone={toneOf(mean)}
-      note={`${countInWords(loss)} bị lỗ`.replace(/^./, (first) => first.toLocaleUpperCase('vi'))}
+      note={asSentence(`${countInWords(loss)} bị lỗ${missing ? `. Chưa tính ${missing}` : ''}`)}
     />
   );
 }
@@ -106,11 +107,12 @@ const twoLines = (label: string, term: string) => (
   </>
 );
 
-function PartyTable({ lot }: { lot: LotResult }) {
+function PartyTable({ scenario, lot }: { scenario: Scenario; lot: LotResult }) {
+  const { counted } = ownCosts(scenario);
   const rows: ({ name: ReactNode } & PartySummary)[] = [
     { name: PARTY_NAME.investor, ...lot.parties.investor },
     { name: PARTY_NAME.farmer, ...lot.parties.farmer },
-    { name: twoLines(PARTY_NAME.farmer, 'chưa trừ công và máy móc'), ...lot.beforeExtra.farmer },
+    ...(counted ? [{ name: twoLines(PARTY_NAME.farmer, `chưa trừ ${counted}`), ...lot.beforeExtra.farmer }] : []),
     { name: PARTY_NAME.platform, ...lot.parties.platform },
   ];
   const money = (key: 'p50' | 'mean' | 'cvar5' | 'p5' | 'p95', label: ReactNode) => ({

@@ -69,7 +69,7 @@ describe('who gains and who pays', () => {
     const r = resultOf({ investor: paired(-170_704), farmer: paired(-14_902), platform: paired(185_605) });
     const { title, sentence } = compareSummary(meat, fee5, r);
     expect(title).toBe('CrabShare được lợi, nhà đầu tư và người nuôi chịu thiệt');
-    expect(sentence).toBe('Đổi sang B: CrabShare được thêm trung bình 185.605 đ mỗi lô, nhà đầu tư mất trung bình 170.704 đ, người nuôi mất trung bình 14.902 đ.');
+    expect(sentence).toBe('Đổi sang B: CrabShare được thêm trung bình 186.000 đ mỗi lô, nhà đầu tư mất trung bình 171.000 đ, người nuôi mất trung bình 14.900 đ.');
   });
 
   test('a gain for both', () => {
@@ -96,7 +96,7 @@ describe('who gains and who pays', () => {
     const one = compareSummary(meat, fee5, resultOf({ investor: paired(-90), farmer: paired(35_655) }));
     expect(one.title).toBe('Người nuôi được lợi');
     expect(one.sentence).toBe(
-      'Đổi sang B: người nuôi được thêm trung bình 35.655 đ mỗi lô, CrabShare không đổi. Chênh lệch của nhà đầu tư quá nhỏ, chưa phân biệt được với may rủi.',
+      'Đổi sang B: người nuôi được thêm trung bình 35.700 đ mỗi lô, CrabShare không đổi. Chênh lệch của nhà đầu tư quá nhỏ, chưa phân biệt được với may rủi.',
     );
   });
 
@@ -116,9 +116,9 @@ describe('who gains and who pays', () => {
   test('compares what the farmer is paid with what the farmer spends, when that rule changes', () => {
     const r = resultOf({ farmer: paired(9_000) });
     expect(compareSummary(meat, quick(meat, 'norm'), r).notes).toContain(
-      'Mỗi con mỗi ngày, hệ thống trả 704 đ tiền thức ăn và điện nước ở bộ A, 965 đ ở bộ B. Thực tế tốn trung bình 965 đ.',
+      'Mỗi con mỗi ngày, hệ thống trả 704 đ tiền thức ăn và điện nước ở bộ A, 965 đ ở bộ B. Thực tế hai khoản này tốn trung bình 965 đ.',
     );
-    expect(compareSummary(meat, fee5, r).notes.join()).not.toContain('Thực tế tốn');
+    expect(compareSummary(meat, fee5, r).notes.join()).not.toContain('Thực tế');
   });
 
   test('pre-order buyers who get fewer crabs are mentioned when that changes', () => {
@@ -137,12 +137,18 @@ describe('who gains and who pays', () => {
     test('a rule that changes what the batch earns or costs', () => {
       const r = resultOf(farmer, { meanDiff: -352_705, seDiff: 900 });
       expect(compareSummary(meat, { ...meat, preorderPct: 0 }, r).notes).toContain(
-        'Cộng cả ba bên thì mỗi lô mất trung bình 352.705 đ, vì đổi phần đặt trước làm đổi cả tiền thu và chi của lô.',
+        'Cộng cả ba bên thì mỗi lô mất trung bình 353.000 đ, vì đổi phần đặt trước làm đổi cả tiền thu và chi của lô.',
       );
       const up = resultOf(farmer, { meanDiff: 34_162, seDiff: 900 });
       expect(compareSummary(meat, withRules(meat, { liquidateAtPct: 50, platformFeePct: 5 }), up).notes).toContain(
-        'Cộng cả ba bên thì mỗi lô được thêm trung bình 34.162 đ, vì đổi mốc dừng nuôi sớm làm đổi cả tiền thu và chi của lô.',
+        'Cộng cả ba bên thì mỗi lô được thêm trung bình 34.200 đ, vì đổi mốc dừng nuôi sớm làm đổi cả tiền thu và chi của lô.',
       );
+    });
+
+    test('several rules that can change the total are not all blamed for it', () => {
+      const b = { ...withRules(meat, { depositPct: 60, liquidateAtPct: 50 }), preorderPct: 0 };
+      const r = resultOf(farmer, { meanDiff: -352_705, seDiff: 900 });
+      expect(compareSummary(meat, b, r).notes.at(-1)).toMatch(/, vì trong các thay đổi có .+ và .+, là những quy tắc có thể làm đổi cả tiền thu và chi của lô\.$/);
     });
 
     test('a total that is too small to tell from chance', () => {
@@ -238,8 +244,13 @@ describe('one number step by step', () => {
     const points = [point(0, 0.495, 10_000, -2_015_000), point(5, 0.61, 0, 0), point(10, 0.73, -615_000, -2_061_000)];
     expect(sweepText(meat, 'platformFeePct', points)).toEqual({
       fixed: false,
-      text: 'Phí nền tảng từ 0% tới 10%: số lô lỗ của nhà đầu tư đi từ 50 tới 73 trên 100. Mức giữa của nhà đầu tư đi từ +10.000 đ tới −615.000 đ, của người nuôi từ −2,02 triệu tới −2,06 triệu.',
+      text: 'Phí nền tảng từ 0% tới 10%: số lô lỗ của nhà đầu tư đi từ 50 tới 73 trên 100. Mức giữa của nhà đầu tư đi từ +10.000 đ tới −615.000 đ, của người nuôi đi từ −2,02 triệu tới −2,06 triệu.',
     });
+  });
+
+  test('a median that stays put is not said to move', () => {
+    const points = [point(0, 0.5, -112_594, -1), point(5, 0.5, -112_594, -2_000), point(10, 0.5, -112_594, -3_000)];
+    expect(sweepText(meat, 'baseSharePct', points).text).toContain('Mức giữa của nhà đầu tư giữ ở −113.000 đ, của người nuôi đi từ −1 đ tới −3.000 đ.');
   });
 
   test('a fixed input is explained instead of drawn', () => {

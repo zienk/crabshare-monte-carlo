@@ -2,7 +2,7 @@
 import type { DriverLabel } from '../../charts';
 import { INPUT_META } from '../../engine/defaults';
 import type { Party } from '../../engine/simulate';
-import { UNCERTAIN_KEYS, type ProductId } from '../../engine/types';
+import { UNCERTAIN_KEYS, type ProductId, type Scenario } from '../../engine/types';
 import type { Verdict } from '../../engine/viability';
 import { formatMoney, formatPer100 } from '../../ui';
 
@@ -42,6 +42,18 @@ export const about = (amount: number): number => Number(amount.toPrecision(3));
 export const roughly = (amount: number): string => amountInWords(about(amount));
 
 export const toneOf = (amount: number): 'loss' | 'gain' | undefined => (amount < 0 ? 'loss' : amount > 0 ? 'gain' : undefined);
+
+/** "a, b và c" */
+export const inList = (items: string[]): string => (items.length < 2 ? items.join() : `${items.slice(0, -1).join(', ')} và ${items.at(-1)}`);
+
+/** Costs that are left blank make a party look better than it is, so every page of results names them. Null when all are counted. */
+export function uncountedNote(s: Pick<Scenario, 'platformCostPerBatch' | 'labourPerCrabDay' | 'equipmentPerCrabDay'>): string | null {
+  const blank = [];
+  if (s.platformCostPerBatch === null) blank.push('chi phí vận hành của CrabShare');
+  if (s.labourPerCrabDay === null) blank.push('tiền công của người nuôi');
+  if (s.equipmentPerCrabDay === null) blank.push('tiền máy móc của người nuôi');
+  return blank.length > 0 ? `Chưa trừ ${inList(blank)}.` : null;
+}
 
 /** Names for DriverChart. */
 export function driverLabels(product: ProductId): Record<string, DriverLabel> {

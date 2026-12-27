@@ -282,8 +282,8 @@ function Marker({ rack, value, width, floor, label, below, count, onChange, onSt
       tabIndex={0}
       aria-label={label}
       aria-orientation="horizontal"
-      aria-valuemin={rack.min}
-      aria-valuemax={rack.max}
+      aria-valuemin={Math.min(rack.min, value)}
+      aria-valuemax={Math.max(rack.max, value)}
       aria-valuenow={value}
       aria-valuetext={`${text}, ${below} trên ${count} lô thấp hơn mức này`}
       onKeyDown={onKeyDown}

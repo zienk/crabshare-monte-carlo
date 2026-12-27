@@ -1,7 +1,30 @@
 // The sentences of this page, and the rules for when they may stand.
 import type { Driver } from '../../engine/analysis';
-import { formatMoney } from '../../ui';
-import { countInWords } from '../shared';
+import type { Scenario } from '../../engine/types';
+import { formatMoney, formatNumber } from '../../ui';
+import { about, countInWords } from '../shared';
+
+export const asSentence = (text: string): string => text.replace(/^./, (first) => first.toLocaleUpperCase('vi'));
+
+/** Three digits, rounded up: a break-even amount that is shown must itself be enough. */
+export function enough(amount: number): number {
+  if (amount <= 0) return 0;
+  const step = 10 ** (Math.floor(Math.log10(amount)) - 2);
+  return about(Math.ceil(amount / step - 1e-9) * step);
+}
+
+/** Which of the farmer's own two costs are in the result and which are not filled in yet, by name. */
+export function ownCosts({ labourPerCrabDay, equipmentPerCrabDay }: Pick<Scenario, 'labourPerCrabDay' | 'equipmentPerCrabDay'>) {
+  const names = (counted: boolean): string | null => {
+    const parts = [];
+    if ((labourPerCrabDay !== null) === counted) parts.push('công');
+    if ((equipmentPerCrabDay !== null) === counted) parts.push('máy móc');
+    return parts.length > 0 ? `tiền ${parts.join(' và ')}` : null;
+  };
+  return { counted: names(true), missing: names(false) };
+}
+
+export const shortageNote = (crabs: number): string => `khi thiếu, trung bình thiếu ${formatNumber(crabs)} con`;
 
 const USUAL_MARKER = -2_000_000;
 
@@ -19,11 +42,12 @@ export function markerSentence(marker: number): string {
 const RARE_PCT = 10;
 const NEARLY_ALWAYS = 0.95;
 
-/** Why a rare event can stand low in the ranking although it ruins a batch. Null when this run does not show that. */
+/** Why a rare event can stand low among the `drivers` of a chart although it ruins a batch. Null when this run does not show that. */
 export function driverNote(drivers: Driver[], massDeathPct: number): string | null {
   const place = drivers.findIndex(({ key }) => key === 'massDeath');
+  if (place <= 0) return null;
   const { constant, lossLow, lossHigh } = drivers[place];
-  if (constant || place === 0 || massDeathPct > RARE_PCT || lossHigh < NEARLY_ALWAYS || lossLow >= NEARLY_ALWAYS) return null;
+  if (constant || massDeathPct > RARE_PCT || lossHigh < NEARLY_ALWAYS || lossLow >= NEARLY_ALWAYS) return null;
   return 'Chết hàng loạt hiếm khi xảy ra nên có thể đứng thấp, nhưng đã xảy ra thì gần như chắc chắn lỗ.';
 }
 

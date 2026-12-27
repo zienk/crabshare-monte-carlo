@@ -3,10 +3,10 @@ import type { CompareResult, PairedParty } from '../../engine/analysis';
 import type { Party } from '../../engine/simulate';
 import type { PartySummary } from '../../engine/stats';
 import { formatMoney, formatPer100 } from '../../ui';
-import { PARTY_NAME } from '../shared';
+import { about, PARTY_NAME } from '../shared';
 import { changeOf, countInText } from './summary';
 
-const money = (value: number) => formatMoney(value, { sign: true });
+const money = (value: number) => formatMoney(about(value), { sign: true });
 
 const MEASURES: { label: string; term?: string; of(summary: PartySummary): string }[] = [
   { label: 'Mức giữa', term: 'nửa số lô cao hơn', of: (s) => money(s.p50) },
@@ -17,7 +17,8 @@ const MEASURES: { label: string; term?: string; of(summary: PartySummary): strin
 /** The mean difference, with gain or loss in words. */
 function Difference({ party }: { party: PairedParty }) {
   const change = changeOf(party);
-  const text = `${party.meanDiff < 0 ? 'mất' : 'được thêm'} ${formatMoney(Math.abs(party.meanDiff))}`;
+  const amount = Math.abs(party.meanDiff);
+  const text = amount < 1 ? 'gần như bằng 0' : `${party.meanDiff < 0 ? 'mất' : 'được thêm'} ${formatMoney(about(amount))}`;
   if (change === 'same') return <span className="text-section font-semibold">không đổi</span>;
   if (change === 'unclear') {
     return (

@@ -13,7 +13,7 @@ Công cụ này **kiểm tra mô hình**, không phải để chứng minh dự 
 | Điều tìm được | Việc CrabShare có thể làm |
 |---|---|
 | Cua thịt lỗ ngay từ trước khi chia tiền: cả lô trung bình lỗ 2,26 triệu | Chưa nên mở lô cua thịt với giá và chi phí hiện tại. Giá bán phải khoảng 466.000 đ/kg mới hòa vốn, trong khi giá thường gặp là 330.000 đ/kg |
-| Cua gạch gần hòa vốn: cả lô trung bình lời 0,14 triệu | Nên bắt đầu từ cua gạch, và phải giảm chi phí hoặc bán giá tốt hơn |
+| Cua gạch gần hòa vốn: cả lô trung bình lời 0,14 triệu, nhưng đổi cách rải số thì thành lỗ 0,62 triệu | Nếu thử thật thì bắt đầu từ cua gạch, lô nhỏ, và phải giảm chi phí hoặc bán giá tốt hơn |
 | Người nuôi lỗ gần như mọi lô. Hệ thống trả khoảng 704 đ mỗi con mỗi ngày, còn chi phí trung bình khoảng 1.495 đ, gồm 965 đ thức ăn, điện nước và 530 đ công, máy móc | Xem lại định mức chi phí trước khi ký với trại |
 | Tiền thức ăn trả theo số cua lúc thả, nên với cua thịt, cua sống nhiều hơn thì người nuôi lại lỗ nhiều hơn | Cân nhắc trả theo số cua còn sống |
 | Tiền thức ăn là số ảnh hưởng nhiều nhất trong các số chưa có nguồn chắc | Hỏi trại thật con số này trước |
@@ -64,25 +64,40 @@ Chưa. Phép tính đã được kiểm, còn dự báo thì chưa, vì chưa c�
 Nói thêm nếu bị hỏi sâu: nghiên cứu Cà Mau không ghi giá bán, giá 340.000 đ/kg là nhóm tính ngược từ bảng của họ. Vì vậy phép so này kiểm công thức, không kiểm dự báo giá.
 
 **6. Kết quả lỗ vậy thì dự án thất bại à?**
-Không. Cua thịt không ổn với giá hiện tại, cua gạch thì gần hòa vốn. Công cụ còn chỉ ra cần đạt mức nào: với cua gạch, chi phí thức ăn và điện nước phải dưới khoảng 1.016 đ mỗi con mỗi ngày, hiện trung bình là 965 đ.
+Không hẳn. Cua thịt không ổn với giá hiện tại. Cua gạch thì quanh mức hòa vốn, chưa đủ chắc để nói là có lời. Công cụ còn chỉ ra cần đạt mức nào: với cua gạch, chi phí thức ăn và điện nước phải dưới khoảng 1.016 đ mỗi con mỗi ngày, hiện trung bình là 965 đ.
 
-**7. Sao không chỉnh số cho có lời?**
+**7. Giá hòa vốn của cua thịt khoảng 324.000 đ/kg, giá thường gặp 330.000 đ/kg, sao vẫn 54 trên 100 lô lỗ?**
+Giá hòa vốn tính khi mọi số khác ở mức thường gặp và không có sự cố. Trong mô phỏng, cua có thể chết nhiều hơn, nuôi lâu hơn, hoặc bán giá thấp hơn. Mức thường gặp chỉ cao hơn mức hòa vốn một chút, nên lệch nhẹ là lỗ.
+*Mở:* phần "Yếu tố nào quyết định lời lỗ?" ở trang "Một lô cua".
+
+**8. Sao CrabShare không lỗ lô nào?**
+Vì chưa trừ chi phí vận hành của CrabShare, và trang có ghi rõ điều này. Muốn biết CrabShare có sống được không thì xem trang "Cả nền tảng".
+
+**9. Sao không chỉnh số cho có lời?**
 Vì khi đó kết quả không còn dùng để quyết định được. Nhóm chọn số từ nguồn trước, rồi chạy.
 
-**8. Vì sao không dùng Excel?**
+**10. Vì sao không dùng Excel?**
 Excel làm được bản đơn giản. Bản này chạy đúng quy tắc của CrabShare, thử 100.000 lô mỗi khi đổi một số, và có bài kiểm tra tự động. Làm vậy trong Excel khó kiểm lỗi hơn nhiều.
 
-**9. Vì sao là 100.000 lô?**
+**11. Vì sao là 100.000 lô?**
 Để sai số do may rủi nhỏ, khoảng 0,2 lô trên 100 lô ở số lô lỗ. Chạy nhiều hơn không làm giả định đúng hơn.
 *Mở:* biểu đồ "Kết quả ổn định dần" ở trang "Độ tin cậy".
 
-**10. Vì sao chọn cách rải số này?**
-Chỉ có ba mức: thấp, thường gặp, cao. PERT là cách quen dùng khi chỉ có ba mức, vì nó dồn nhiều lô quanh mức thường gặp. Nhóm cũng thử cách rải khác (tam giác), kết quả có xấu hơn một chút nhưng kết luận về cua thịt không đổi.
+**12. Vì sao chọn cách rải số này?**
+Chỉ có ba mức: thấp, thường gặp, cao. PERT là cách quen dùng khi chỉ có ba mức, vì nó dồn nhiều lô quanh mức thường gặp. Nhóm cũng thử cách rải rộng hơn (tam giác) và kết quả xấu hơn:
 
-**11. Các yếu tố có ảnh hưởng nhau không?**
+| Cả lô, trung bình | PERT, đang dùng | Tam giác |
+|---|---|---|
+| Cua thịt | lỗ 2,26 triệu | lỗ 3,00 triệu |
+| Cua gạch | lời 0,14 triệu | lỗ 0,62 triệu |
+
+Kết luận về cua thịt và người nuôi không đổi. Riêng "cua gạch gần hòa vốn" thì **chưa chắc**: nó tùy cách rải số, nên cần số thật từ trại mới biết.
+*Mở:* bảng "Kết luận có đổi không?" ở trang "Độ tin cậy".
+
+**13. Các yếu tố có ảnh hưởng nhau không?**
 Có hai cặp: giá mua đi theo giá bán, và bán càng chậm thì giảm giá càng nhiều. Mức liên hệ là giả định và chỉnh được. Các số khác được xem là độc lập.
 
-**12. Nó khác gì với phần đã có trong hệ thống?**
+**14. Nó khác gì với phần đã có trong hệ thống?**
 Hệ thống CrabShare không hiện lợi nhuận dự kiến cho nhà đầu tư, vì quy tắc nghiệp vụ cấm (BR-219). Công cụ này nằm ngoài, chỉ nhóm dùng để thiết kế quy tắc.
 
 ## 5. Đừng nói

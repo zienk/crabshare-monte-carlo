@@ -18,6 +18,8 @@ test('equal sets say so and show the rules in force', async ({ page }) => {
   await expect(row(page, 'Chênh lệch trung bình').getByText('không đổi')).toHaveCount(3);
   await expect(row(page, 'Số lô lỗ trên 100').getByRole('cell')).toHaveText(['54', '54', '>99', '>99', '0', '0']);
   await expect(page.getByText('Hai bộ chạy trên cùng 100.000 lô cua thịt ngẫu nhiên.')).toBeVisible();
+  // Without this, "0" for CrabShare would read as if it could never lose.
+  await expect(page.getByText(words('Chưa trừ chi phí vận hành của CrabShare.'))).toBeVisible();
   await expect(page.getByText('Kết quả đúng theo giả định đã nhập, không phải dự báo.')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -39,6 +41,7 @@ test('a larger share for the farmer is paid by the investor', async ({ page }) =
   await expect(quick(page, 'Người nuôi 30%')).toHaveAttribute('aria-pressed', 'true');
 
   await quick(page, 'Đưa B về giống A').click();
+  await expect(quick(page, 'Đưa B về giống A')).toBeFocused();
   await expect(title(page)).toHaveText(SAME);
   await expect(numberField(page, 'Phần lời của người nuôi')).toHaveValue('20');
   expect(errors).toEqual([]);

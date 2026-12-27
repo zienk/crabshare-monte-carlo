@@ -4,7 +4,7 @@ import type { Scenario } from '../../engine/types';
 import { useApp } from '../../state/store';
 import { useSimulation } from '../../state/useSimulation';
 import { Disclaimer, formatNumber, PageHeader } from '../../ui';
-import { PRODUCT_NAME, ProductSwitch, RulesPanel, TwoZone } from '../shared';
+import { PRODUCT_NAME, ProductSwitch, RulesPanel, TwoZone, uncountedNote } from '../shared';
 import { CompareTable } from './CompareTable';
 import { QuickButtons } from './QuickButtons';
 import { withRuleSet } from './quickSets';
@@ -73,9 +73,7 @@ function Comparison({ a, b, result, busy }: { a: Scenario; b: Scenario; result: 
         ))}
       </div>
       <div className="mt-4 max-w-[100ch] space-y-1 text-pretty">
-        {notes.map((note) => (
-          <p key={note}>{unbroken(note)}</p>
-        ))}
+        {[uncountedNote(a), ...notes].map((note) => note && <p key={note}>{unbroken(note)}</p>)}
         <Disclaimer />
       </div>
     </div>

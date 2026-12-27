@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Driver } from '../../engine/analysis';
-import { defaultMarker, direction, driverNote, markerSentence, sameForAll } from './words';
+import { defaultMarker, direction, driverNote, enough, markerSentence, ownCosts, sameForAll, shortageNote } from './words';
 
 const hundred = (from: number, to: number) => Array.from({ length: 100 }, (_, i) => from + ((to - from) * i) / 99);
 
@@ -10,6 +10,30 @@ test.each([
   [90_000, 'Khả năng nhận dưới 90.000 đ'],
 ])('the marker at %d reads "%s"', (marker, words) => {
   expect(markerSentence(marker)).toBe(words);
+});
+
+test.each([
+  [323_422, 324_000],
+  [323_000, 323_000],
+  [466_198, 467_000],
+  [999_500, 1_000_000],
+  [0, 0],
+])('a break-even price of %d is shown as %d, which is enough', (price, shown) => {
+  expect(enough(price)).toBe(shown);
+});
+
+test.each([
+  [330, 200, 'tiền công và máy móc', null],
+  [330, null, 'tiền công', 'tiền máy móc'],
+  [null, 200, 'tiền máy móc', 'tiền công'],
+  [0, 0, 'tiền công và máy móc', null],
+  [null, null, null, 'tiền công và máy móc'],
+])('labour %s and equipment %s: counted %s, missing %s', (labourPerCrabDay, equipmentPerCrabDay, counted, missing) => {
+  expect(ownCosts({ labourPerCrabDay, equipmentPerCrabDay })).toEqual({ counted, missing });
+});
+
+test('the shortage is that of the batches that are short, not of every batch', () => {
+  expect(shortageNote(15.2)).toBe('khi thiếu, trung bình thiếu 15 con');
 });
 
 describe('the marker starts', () => {
@@ -35,6 +59,7 @@ describe('the note on mass death', () => {
     ['it is common', [price, event], 40],
     ['many batches with it still gain', [price, driver('massDeath', 0.1, 0.7)], 5],
     ['nearly every batch loses without it too', [price, driver('massDeath', 0.99, 1)], 5],
+    ['it is not among those shown', [price], 5],
     ['it never happens', [price, driver('massDeath', 0.96, 0.96, true)], 0],
   ])('is left out when %s', (_, drivers, percent) => {
     expect(driverNote(drivers, percent)).toBeNull();

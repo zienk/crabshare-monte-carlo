@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { INPUT_META } from '../../src/engine/defaults';
 import { UNCERTAIN_KEYS } from '../../src/engine/types';
-import { about, amountInWords, countInWords, driverLabels, lossSentence } from '../../src/pages/shared/words';
+import { about, amountInWords, countInWords, driverLabels, lossSentence, uncountedNote } from '../../src/pages/shared/words';
 
 test.each([
   [0.543, '54 trên 100 lô bị lỗ'],
@@ -40,6 +40,14 @@ test.each([
   [0, '0 trên 100 lô'],
 ])('a share of %d reads "%s" inside a sentence', (share, words) => {
   expect(countInWords(share)).toBe(words);
+});
+
+test.each([
+  [null, 330, 200, 'Chưa trừ chi phí vận hành của CrabShare.'],
+  [null, null, null, 'Chưa trừ chi phí vận hành của CrabShare, tiền công của người nuôi và tiền máy móc của người nuôi.'],
+  [0, 330, 200, null],
+])('costs left blank are named (%s, %s, %s)', (platformCostPerBatch, labourPerCrabDay, equipmentPerCrabDay, note) => {
+  expect(uncountedNote({ platformCostPerBatch, labourPerCrabDay, equipmentPerCrabDay })).toBe(note);
 });
 
 describe('driver labels', () => {

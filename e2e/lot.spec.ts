@@ -40,11 +40,12 @@ test('each party has a result and a number of its own', async ({ page }) => {
   await choose(page, 'Người nuôi');
   await expect(headline(page)).not.toHaveText(first);
   await expect(headline(page)).toHaveText(LOSS);
-  await expect(page.getByText('Nếu chưa trừ công và máy móc')).toBeVisible();
+  await expect(page.getByText('Nếu chưa trừ tiền công và máy móc')).toBeVisible();
   // 4,5% of 225 g at 35.000 đ/kg plus 350 đ, against the averages of the two ranges.
-  await expect(page.getByRole('heading', { name: 'Hệ thống trả không đủ tiền thức ăn và điện nước' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mỗi con mỗi ngày, hệ thống trả ít hơn tiền thức ăn và điện nước' })).toBeVisible();
   await expect(page.getByText('704 đ', { exact: true })).toBeVisible();
   await expect(page.getByText('965 đ', { exact: true })).toBeVisible();
+  await expect(page.getByText('Mức thường gặp là 850 đ')).toBeVisible();
 
   await choose(page, 'CrabShare');
   await expect(page.getByText('Hệ thống trả', { exact: true })).toHaveCount(0);
@@ -55,7 +56,10 @@ test('each party has a result and a number of its own', async ({ page }) => {
 
 test('the marker moves with the arrow keys and starts anew for another party', async ({ page }) => {
   await openLot(page);
-  await expect(page.getByText('Khả năng mất hơn 2 triệu')).toBeVisible();
+  // The sentence and the marker, which counts the boxes, agree.
+  const said = Number((await page.getByText(/^Khả năng mất hơn 2 triệu: \d+ trên 100 lô$/).innerText()).match(/(\d+) trên/)![1]);
+  const boxes = Number((await marker(page).getAttribute('aria-valuetext'))!.match(/(\d+) trên 100 lô/)![1]);
+  expect(Math.abs(said - boxes)).toBeLessThanOrEqual(1);
   await marker(page).focus();
   await page.keyboard.press('ArrowRight');
   await expect(marker(page)).not.toHaveAttribute('aria-valuenow', '-2000000');
@@ -208,6 +212,23 @@ test.describe('odd scenarios', () => {
     await choose(page, 'Người nuôi');
     await expect(page.getByText('Tiền công và máy móc')).toHaveCount(2);
     await expect(page.getByText('chưa tính', { exact: true })).toHaveCount(2);
+  });
+
+  test('equipment counted, labour not yet', async ({ page }) => {
+    await load(page, (s) => {
+      s.labourPerCrabDay = null;
+    });
+    await choose(page, 'Người nuôi');
+    await expect(page.getByText('Tiền công và máy móc')).toHaveCount(0);
+    await expect(page.getByText('Nếu chưa trừ tiền máy móc')).toBeVisible();
+    await expect(page.getByText(/Chưa tính tiền công$/)).toHaveCount(2);
+  });
+
+  test('mass death in every batch', async ({ page }) => {
+    await load(page, (s) => {
+      s.massDeathPct = 100;
+    });
+    await expect(page.getByText('100 lô', { exact: true }).first()).toBeVisible();
   });
 });
 
