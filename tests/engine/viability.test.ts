@@ -357,6 +357,7 @@ describe('which number to ask about first', () => {
   test.each([
     ['roe', roe, 'sellPrice', [475_000, 725_000]],
     ['meat', meat, 'sellPrice', [280_000, 415_000]],
+    ['meat', meat, 'buyPrice', [155_000, 205_000]],
     ['roe', roe, 'survivalPct', [70, 90.5]],
   ] as const)('%s: a row holds the means of investor and farmer and the changed verdicts (%#)', (_, s, key, [lowMode, highMode]) => {
     const variants = [s, ...[lowMode, highMode].map((mode) => inputsOf(s, { [key]: { ...s.inputs[key], mode } }))];
@@ -413,6 +414,7 @@ describe('which number to ask about first', () => {
       row('labourPerCrabDay', 30, -30, 'partial'),
     ];
     expect(measureFirst(rows)).toBe(rows[2]);
+    expect(measureFirst([rows[1], rows[3]])).toBe(rows[3]);
     expect(measureFirst(rows.slice(0, 1))).toBeNull();
     expect(measureFirst([])).toBeNull();
     // A number that changes nothing is not worth asking about.
