@@ -12,9 +12,9 @@ import { defaultScenario } from '../../src/engine/defaults';
 import type { PlatformPlan } from '../../src/engine/platform';
 import { BLOCK, runBlock } from '../../src/engine/simulate';
 import type { Scenario } from '../../src/engine/types';
-import { createClient, poolSize } from '../../src/worker/client';
+import { createClient, poolSize, type Client } from '../../src/worker/client';
 import { Pool, type WorkerPort } from '../../src/worker/pool';
-import { buffersOf } from '../../src/worker/protocol';
+import { buffersOf, type jobs } from '../../src/worker/protocol';
 import { FakeWorkers } from './fakeWorker';
 
 const meat = defaultScenario('meat');
@@ -159,6 +159,34 @@ describe('failures', () => {
     expect((await client.lot(roe, 7, BLOCK)).runs).toBe(BLOCK);
     expect(workers.names().filter((name) => name === 'sweepPoint').length).toBeLessThanOrEqual(3);
     expect(workers.terminated).toBe(0);
+  });
+
+  // The failing job is the last one of its call here, so no other job can carry the error out.
+  const broken = () => {
+    throw new RangeError('broken on purpose');
+  };
+  test.each<[string, Partial<typeof jobs>, (client: Client) => Promise<unknown>]>([
+    ['joining a lot', { assembleLot: broken }, (client) => client.lot(roe, 7, BLOCK)],
+    ['joining a comparison', { assembleCompare: broken }, (client) => client.compare(roe, dearer, 7, BLOCK)],
+    ['the only block of a comparison', { compareBlock: broken }, (client) => client.compare(roe, dearer, 7, BLOCK)],
+    ['joining a platform year', { assemblePlatform: broken }, (client) => client.platform(meat, roe, plan, 7)],
+  ])('an error in %s rejects too, and the pool goes on', async (_, table, ask) => {
+    const { client } = setUp(2, new FakeWorkers(table));
+    expect((await failure(ask(client))).message).toBe('broken on purpose');
+    expect(await client.sweep(roe, 'platformFeePct', 7)).toHaveLength(11);
+  });
+
+  test('a call of a single job rejects when the browser refuses to create a worker', async () => {
+    const client = createClient(new Pool(() => { throw new DOMException('blocked', 'SecurityError'); }, 2));
+    expect((await failure(client.compare(roe, dearer, 7, BLOCK))).message).toMatch(/Không khởi động được/);
+  });
+
+  test('a request that cannot be sent rejects and does not cost a worker', async () => {
+    const { client, workers } = setUp(1);
+    const odd = { ...roe, extra: () => 0 } as Scenario;
+    expect((await failure(client.compare(odd, roe, 7, BLOCK))).message).toMatch(/clone/i);
+    expect((await client.lot(roe, 7, BLOCK)).runs).toBe(BLOCK);
+    expect(workers.started).toBe(1);
   });
 
   test('a platform plan outside its limits rejects with the message of the engine', async () => {
