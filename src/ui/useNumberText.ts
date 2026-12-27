@@ -46,17 +46,9 @@ export function useNumberText({ value, onChange, limits, optional = false, issue
     if (seen.revision !== revision || !isReadable(text) || read(text).value !== value) setText(formatInput(value));
   }
 
-  const report = useContext(UnreadableFields);
-  const unreadable = !isReadable(text);
-  useEffect(() => {
-    if (!unreadable) return;
-    report(1);
-    return () => report(-1);
-  }, [unreadable, report]);
-
   const [focused, setFocused] = useState(false);
   const [settled, setSettled] = useState(true);
-  const problem = unreadable ? NOT_A_NUMBER : issue;
+  const problem = isReadable(text) ? issue : NOT_A_NUMBER;
   useEffect(() => {
     if (!problem) setSettled(false);
     else if (!focused) setSettled(true);
@@ -66,6 +58,14 @@ export function useNumberText({ value, onChange, limits, optional = false, issue
     }
   }, [problem, focused, text]);
   const message = settled ? problem : undefined;
+
+  const report = useContext(UnreadableFields);
+  const unreadable = !isReadable(text);
+  useEffect(() => {
+    if (!unreadable) return;
+    report(1);
+    return () => report(-1);
+  }, [unreadable, report]);
 
   const accept = (raw: string) => {
     setText(raw);

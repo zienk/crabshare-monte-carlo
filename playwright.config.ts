@@ -10,6 +10,10 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   reporter: 'list',
+  // Several worktrees may test at the same time, so each takes few browsers and gives them time.
+  workers: 3,
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   use: {
     baseURL: url,
     channel: 'msedge',
@@ -22,6 +26,6 @@ export default defineConfig({
     url,
     // A server that is already there may belong to another worktree.
     reuseExistingServer: false,
-    timeout: 120_000,
+    timeout: 240_000,
   },
 });
