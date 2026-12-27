@@ -155,7 +155,7 @@ test('the batch is tried at the prices of every quarter that was found', async (
   const quarters = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: /^Quý \d\/20\d\d$/ }) });
   await expect(quarters).toHaveCount(8);
   await expect(quarters.filter({ hasText: 'Quý 4/2025' })).toContainText(/450\.000 \(280–550 nghìn\).*−9\d\d\.000\sđ.*7\d trên 100 lô/);
-  await expect(page.getByText(/^Cả lô có lời trung bình ở 7 trên 8 quý có giá\. Cao nhất là quý 1\/2025/)).toBeVisible();
+  await expect(page.getByText(/^Cả lô có lời trung bình ở 7\strên 8 quý có giá\. Cao nhất là quý 1\/2025/)).toBeVisible();
 });
 
 test('the bad cases explain why more deaths can help the farmer', async ({ page }) => {
