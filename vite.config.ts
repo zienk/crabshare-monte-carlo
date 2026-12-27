@@ -6,6 +6,6 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   test: {
-    exclude: [...configDefaults.exclude, '**/.worktrees/**', '**/.superpowers/**'],
+    exclude: [...configDefaults.exclude, 'e2e/**', '**/.worktrees/**', '**/.superpowers/**'],
   },
 });

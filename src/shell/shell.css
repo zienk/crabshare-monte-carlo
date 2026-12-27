@@ -1,0 +1,244 @@
+/* The top bar with its menu and message, and the two zones of a page. */
+
+@layer base {
+  html {
+    /* Height of the top bar where it stays in place, from 900 px. */
+    --bar: 96px;
+  }
+  @media (width >= 1200px) {
+    html {
+      --bar: 56px;
+    }
+  }
+}
+
+@layer components {
+  /* One row; the tabs move to a second row when they do not fit beside the name. */
+  .bar {
+    display: grid;
+    grid-template: 'name tools' 52px 'tabs tabs' 44px / 1fr auto;
+    align-items: center;
+    column-gap: 24px;
+    padding-inline: 16px;
+    background: var(--color-forest);
+    color: var(--color-forest-ink);
+  }
+  .bar__name {
+    grid-area: name;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .bar__tabs {
+    grid-area: tabs;
+    position: relative;
+    display: flex;
+    align-self: stretch;
+    margin-inline: -16px;
+    padding-inline: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .bar__tab {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding-inline: 12px;
+    white-space: nowrap;
+    color: rgba(243, 239, 231, 0.78);
+  }
+  .bar__tab:hover,
+  .bar__tab[aria-current] {
+    color: var(--color-forest-ink);
+  }
+  .bar__tab[aria-current]::after {
+    content: '';
+    position: absolute;
+    inset: auto 12px 0;
+    height: 3px;
+    background: var(--color-tab);
+  }
+  .bar__tab:focus-visible {
+    outline-offset: -4px;
+  }
+  .bar__tools {
+    grid-area: tools;
+    display: flex;
+    gap: 8px;
+    margin-right: -8px;
+  }
+  .bar-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 4px 8px;
+    border-radius: var(--radius-control);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .bar-button:hover {
+    background: rgba(243, 239, 231, 0.12);
+  }
+  @media (width >= 900px) {
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+  }
+  @media (width >= 1200px) {
+    .bar {
+      grid-template: 'name tabs tools' 56px / auto 1fr auto;
+    }
+    .bar__tabs {
+      margin-inline: 0;
+    }
+  }
+
+  .popover.menu {
+    inset: 50px 8px auto auto;
+    width: 328px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 58px);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  .menu__item {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    padding: 8px;
+    border-radius: var(--radius-control);
+    text-align: left;
+  }
+  .menu__item:hover {
+    background: var(--color-paper);
+  }
+
+  /* One message of the shell, over the page. */
+  .message {
+    position: fixed;
+    top: calc(var(--bar) + 8px);
+    right: 16px;
+    left: 16px;
+    z-index: 6;
+    max-width: 480px;
+    margin-left: auto;
+    pointer-events: none;
+  }
+  .message > * {
+    pointer-events: auto;
+    box-shadow: var(--shadow-popover);
+  }
+  .message__close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-control);
+  }
+  .message__close:hover {
+    background: rgba(21, 19, 15, 0.08);
+  }
+
+  /* Paper = what you type, white = what was computed. Below 900 px paper lies on top, closed. */
+  .zones__paper {
+    background: var(--color-paper);
+  }
+  .zones__toggle {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 52px;
+    padding-inline: 16px;
+    background: var(--color-paper);
+    border-bottom: 1px solid var(--color-hairline);
+    font-weight: 600;
+    text-align: left;
+  }
+  .zones__toggle:focus-visible {
+    outline-offset: -4px;
+  }
+  .zones__toggle svg {
+    transition: rotate 120ms ease-out;
+  }
+  .zones__toggle[aria-expanded='true'] svg {
+    rotate: 90deg;
+  }
+  .zones__fields {
+    padding: 16px;
+  }
+  /* For the keyboard: from the first field straight to the results. */
+  .zones__skip {
+    position: absolute;
+    z-index: 3;
+    margin: 8px;
+  }
+  .zones__skip:not(:focus-visible) {
+    clip-path: inset(50%);
+  }
+  .zones__white {
+    position: relative;
+    min-width: 0;
+    outline: none;
+  }
+  .zones__content {
+    max-width: 1104px;
+    padding: 24px 16px 80px;
+  }
+  /* Takes no room, so results do not jump when it comes and goes. */
+  .zones__notice {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    height: 0;
+  }
+  .zones__notice > * {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    max-width: 600px;
+    box-shadow: var(--shadow-popover);
+  }
+  @media (width < 900px) {
+    .zones__fields[data-open='false'],
+    .zones__skip {
+      display: none;
+    }
+  }
+  @media (width >= 560px) {
+    .zones__content {
+      padding-inline: 32px;
+    }
+    .zones__notice > * {
+      left: 32px;
+    }
+  }
+  @media (width >= 900px) {
+    .zones {
+      display: grid;
+      grid-template-columns: 344px minmax(0, 1fr);
+    }
+    .zones__paper {
+      position: sticky;
+      top: var(--bar);
+      height: calc(100dvh - var(--bar));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(21, 19, 15, 0.3) transparent;
+    }
+    .zones__toggle {
+      display: none;
+    }
+    .zones__white {
+      min-height: calc(100dvh - var(--bar));
+    }
+  }
+}

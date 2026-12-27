@@ -13,6 +13,9 @@ const SETTLE_MS = 400;
  */
 export const FieldRevision = createContext<string | number>(0);
 
+/** Called with 1 when a field starts to hold text that is not a number, and with -1 when that ends. */
+export const UnreadableFields = createContext<(change: 1 | -1) => void>(() => {});
+
 interface NumberTextOptions {
   value: number | null;
   onChange(value: number | null): void;
@@ -43,9 +46,17 @@ export function useNumberText({ value, onChange, limits, optional = false, issue
     if (seen.revision !== revision || !isReadable(text) || read(text).value !== value) setText(formatInput(value));
   }
 
+  const report = useContext(UnreadableFields);
+  const unreadable = !isReadable(text);
+  useEffect(() => {
+    if (!unreadable) return;
+    report(1);
+    return () => report(-1);
+  }, [unreadable, report]);
+
   const [focused, setFocused] = useState(false);
   const [settled, setSettled] = useState(true);
-  const problem = isReadable(text) ? issue : NOT_A_NUMBER;
+  const problem = unreadable ? NOT_A_NUMBER : issue;
   useEffect(() => {
     if (!problem) setSettled(false);
     else if (!focused) setSettled(true);
@@ -65,7 +76,8 @@ export function useNumberText({ value, onChange, limits, optional = false, issue
     message,
     inputProps: {
       type: 'text',
-      inputMode: 'decimal',
+      // The number keys of an iPhone have no minus sign.
+      inputMode: limits.min < 0 ? 'text' : 'decimal',
       autoComplete: 'off',
       spellCheck: false,
       value: text,
