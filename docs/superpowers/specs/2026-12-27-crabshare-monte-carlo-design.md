@@ -9,6 +9,10 @@ Thầy hướng dẫn yêu cầu mô phỏng nhiều trường hợp lời lỗ 
 1. Một lô cua có khả năng lỗ bao nhiêu, và ai chịu phần lỗ đó?
 2. Yếu tố nào quyết định lời lỗ?
 3. Nếu đổi một quy tắc của nền tảng thì bên nào lợi, bên nào thiệt?
+4. Có bộ quy tắc nào mà nhà đầu tư và người nuôi cùng chịu được không? Loại cua nào chưa nên mở?
+5. Nhóm nên đi hỏi con số nào trước?
+
+Câu 4 và 5 là phần giúp CrabShare ra quyết định, và là mạch chính khi trình bày trước hội đồng (mục 10 và 11).
 
 Người dùng là nhóm làm đồ án, lúc viết báo cáo và lúc bảo vệ. Họ không rành thống kê, nên chữ trên màn hình phải dễ hiểu, thuật ngữ chỉ là chú thích nhỏ.
 
@@ -171,9 +175,9 @@ Giá trị mặc định đọc từ code tại commit `2a0dd2bf`.
 - Yếu tố ảnh hưởng tính trên một lượt chạy riêng 20.000 lô với **hai hệ số liên hệ đặt bằng 0**. Nếu giữ liên hệ, lô mua cua đắt thường cũng bán đắt, bảng sẽ khiến người xem tưởng mua đắt thì bớt lỗ. Mỗi yếu tố có hệ số Spearman xếp hạng theo giá trị trước làm tròn, kèm tỷ lệ lỗ trong 10% lô có giá trị thấp nhất và 10% cao nhất. Chết hàng loạt và bỏ cọc so "không xảy ra" với "có xảy ra".
 - Nhiều lô cùng tháng chịu chung cú sốc: một phần phương sai của z giá bán (mặc định 50%) và của z chết hàng loạt (mặc định 30%) là chung trong tháng, chung cho cả hai loại cua. Tỷ lệ chết hàng loạt của từng lô vẫn đúng 5%. Các tháng độc lập nhau, ghi rõ là đơn giản hóa.
 
-## 5. Năm trang
+## 5. Các trang
 
-Menu trên cùng, địa chỉ dạng `#/lo`, `#/quy-tac`, `#/nen-tang`, `#/gia-dinh`, `#/tin-cay`. Kịch bản dùng chung cho mọi trang, tự lưu trong trình duyệt, có nút "Đặt lại mặc định".
+Menu trên cùng, địa chỉ dạng `#/lo`, `#/quy-tac`, `#/can-bang`, `#/nen-tang`, `#/gia-dinh`, `#/tin-cay`. Trang "Cân bằng" ở mục 10. Chế độ trình bày `#/trinh-bay` ở mục 11. Kịch bản dùng chung cho mọi trang, tự lưu trong trình duyệt, có nút "Đặt lại mặc định".
 
 ### 5.1 Một lô cua
 ```
@@ -240,3 +244,35 @@ Bảng mọi số đang dùng: tên, ba mức hoặc giá trị, loại nguồn,
 ## 9. Để người dựng tự quyết
 
 Cách chia file, thư viện vẽ (gợi ý tự vẽ SVG với d3-scale), cách chia việc cho worker, cách nội suy hàm ngược của PERT, tên test.
+
+## 10. Trang "Cân bằng" (`#/can-bang`)
+
+Câu hỏi trên đầu trang: "Quy tắc nào giữ được cả nhà đầu tư lẫn người nuôi?"
+
+### 10.1 Tiền làm ra trước khi chia
+
+- `total = investor + farmer + platform` của từng lô, tính trên cùng các lô ngẫu nhiên. Đây là tiền bán cua trừ chi phí thật.
+- Hiện số lô có `total < 0` trên 100 lô và mức giữa, kèm câu "Đổi phí, phần chia, mốc sống hay định mức không làm số này đổi. Quy tắc chỉ quyết định ai nhận bao nhiêu."
+- Test: khi không thanh lý, đổi `platformFeePct`, `baseSharePct`, `survivalThresholdPct`, `lowTierPct`, `midTierFactorPct`, `feedPctPerDay`, `feedPricePerKg`, `utilPerCrabDay` thì `total` của từng lô đổi không quá 0 đồng. Riêng lô mà lỗ vượt vốn vẫn phải giữ đúng tổng.
+
+### 10.2 Tìm vùng cân bằng
+
+- Hai quy tắc được thử: **mức hệ thống trả người nuôi mỗi con mỗi ngày** từ 500 đến 1.700 đ, cách 100 đ; và **phần người nuôi** 10, 15, 20, 25, 30%. Tổng 65 bộ, mỗi bộ 10.000 lô, dùng chung các lô ngẫu nhiên.
+- Mức trả mỗi con mỗi ngày là `budgetG/1000 × feedPctPerDay × feedPricePerKg + utilPerCrabDay`. Khi thử, chỉ đổi `utilPerCrabDay`, phần thức ăn giữ nguyên. Mức nào làm `utilPerCrabDay` âm thì bỏ qua.
+- Lưới màu theo số lô lỗ trên 100 của **bên thiệt hơn** (số lớn hơn trong hai bên nhà đầu tư và người nuôi). Mỗi ô ghi cả hai số. Bộ quy tắc đang dùng có viền đậm.
+- Người xem đặt giới hạn: "Mỗi bên chịu được tối đa bao nhiêu lô lỗ trên 100" (mặc định 40, ghi là giả định). Ô đạt giới hạn cả hai bên được đánh dấu.
+- **Bộ cân bằng** là bộ có bên thiệt hơn lỗ ít lô nhất. Bằng nhau thì chọn bộ gần quy tắc đang dùng hơn. Bộ này không phụ thuộc vào giới hạn ở trên.
+- Kiểm lại bộ cân bằng bằng 100.000 lô với seed khác, và ghi cả hai kết quả. Tránh việc chọn trúng nhờ may mắn.
+- Một câu kết luận tự sinh, ba trường hợp: có bộ đạt giới hạn; không bộ nào đạt nhưng tổng tiền thường dương; tổng tiền thường âm, tức đổi quy tắc không cứu được, phải đổi giá, chi phí hoặc tỷ lệ sống.
+- Nút "Đưa vào bộ B" chuyển bộ cân bằng sang trang So sánh quy tắc.
+
+### 10.3 Thử tình huống xấu
+
+Bốn tình huống có tên, chạy cho quy tắc đang dùng và cho bộ cân bằng, cùng các lô ngẫu nhiên: giá bán giảm 20%, chết hàng loạt ở 20 trên 100 lô, chi phí thức ăn và điện nước tăng 30%, và cả ba cùng lúc. Bảng ghi số lô lỗ trên 100 của từng bên và số lô có tổng tiền âm.
+
+## 11. Chế độ trình bày (`#/trinh-bay`)
+
+- Toàn màn hình, chữ lớn, mỗi màn một ý. Chuyển bằng phím mũi tên, dấu cách, bút trình chiếu (PageUp, PageDown) hoặc nút. Esc để thoát. Có số màn và đồng hồ nhỏ, ẩn được.
+- Mọi số lấy từ bộ tính đang chạy, không gõ tay. Kết quả được tính sẵn khi mở để chuyển màn không phải chờ.
+- Nếu bộ tính lỗi thì dùng kết quả đã lưu trong `fixtures/`, và màn hình ghi rõ "Kết quả đã lưu".
+- Chế độ này luôn dùng kịch bản mặc định, không dùng số người dùng đang sửa dở, để buổi bảo vệ luôn ra cùng một kết quả.
