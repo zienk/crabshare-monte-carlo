@@ -85,7 +85,9 @@ export function ranks(values: ArrayLike<number>): Float64Array {
   const sorted = Float64Array.from(values).sort();
   const out = new Float64Array(values.length);
   for (let i = 0; i < out.length; i++) {
-    out[i] = (countBelow(sorted, values[i]) + 1 + countBelow(sorted, values[i], true)) / 2;
+    const below = countBelow(sorted, values[i]);
+    const tied = sorted[below + 1] === values[i];
+    out[i] = tied ? (below + 1 + countBelow(sorted, values[i], true)) / 2 : below + 1;
   }
   return out;
 }
