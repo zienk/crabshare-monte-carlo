@@ -282,6 +282,7 @@ export function Gallery() {
                 cells={RULE_GRID}
                 numberNames={['nhà đầu tư', 'người nuôi']}
                 valueName="Số lô lỗ trên 100 lô của bên thiệt hơn"
+                domain={[0, 1]}
                 current={{ row: '20', column: '700' }}
                 selected={rule}
                 onSelect={setRule}
@@ -309,6 +310,7 @@ export function Gallery() {
                 cells={RULE_GRID}
                 numberNames={['nhà đầu tư', 'người nuôi']}
                 valueName="Số lô lỗ trên 100 lô của bên thiệt hơn"
+                domain={[0, 1]}
                 current={{ row: '20', column: '700' }}
               />
             </div>

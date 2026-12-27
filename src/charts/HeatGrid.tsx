@@ -38,7 +38,10 @@ export interface HeatGridProps extends ChartScale {
   valueName: string;
   /** Numbers at the ends of the shade key. Default: a share as a count out of 100. */
   formatValue?(value: number): string;
-  /** Values for the palest and the darkest shade. Default: the smallest and largest value present. */
+  /**
+   * Values for the palest and the darkest shade. Give [0, 1] for loss shares: the default, the
+   * smallest and largest value present, would paint the least bad cell as pale as a safe one.
+   */
   domain?: [number, number];
   /** The cell in force: solid outline and "đang dùng". */
   current?: HeatKey;
