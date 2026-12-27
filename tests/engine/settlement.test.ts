@@ -160,3 +160,14 @@ test('roundHalfAway rounds halves away from zero and never returns negative zero
   ];
   for (const [x, rounded] of known) expect(roundHalfAway(x)).toBe(rounded);
 });
+
+test('settle rejects money that is not a whole number it can hold exactly', () => {
+  const good = input(1_000, 500, 7, 5, 300, 200);
+  expect(() => settle(good)).not.toThrow();
+  for (const bad of [10.5, NaN, Infinity, 2 ** 53]) {
+    expect(() => settle({ ...good, actualRevenue: bad }), `revenue ${bad}`).toThrow(RangeError);
+    expect(() => settle({ ...good, lockedStandardCost: bad }), `cost ${bad}`).toThrow(RangeError);
+    expect(() => settle({ ...good, platformFee: bad }), `fee ${bad}`).toThrow(RangeError);
+    expect(() => settle(input(1_000, 500, 7, 5, 300, bad)), `capital ${bad}`).toThrow(RangeError);
+  }
+});

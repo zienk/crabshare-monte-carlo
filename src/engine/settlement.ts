@@ -51,6 +51,10 @@ export function settle(input: SettlementInput): SettlementResult {
   }
   if (!isPct(operatorSharePct) || !isPct(taxWithholdingPct)) throw new RangeError('Rates must be from 0 to 100%.');
   if (!(platformFee >= 0)) throw new RangeError('The platform fee cannot be negative.');
+  const amounts = [input.actualRevenue, input.lockedStandardCost, platformFee];
+  if (!amounts.every(Number.isSafeInteger) || !shares.every((s) => Number.isSafeInteger(s.capital))) {
+    throw new RangeError('Money must be in whole đồng.');
+  }
 
   const revenuePool = input.actualRevenue - platformFee - input.lockedStandardCost;
   const operatorRemuneration = revenuePool > 0 ? floorPct(revenuePool, operatorSharePct) : 0;
