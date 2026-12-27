@@ -58,7 +58,7 @@ export const PORTFOLIO_SIZES = [1, 2, 3, 5, 10, 20, 50] as const;
 const MONTHS = 12;
 const MAX_BATCHES = 100;
 const SUMS = MAX_BATCHES + 1;
-const ENOUGH = 0.9; // of all futures
+export const ENOUGH = 0.9; // of all futures
 
 // Seeds from 0 to 2^31 − 1 become negative here, so no single-lot run has the same stream.
 const SEED_OFFSET = 0x80000000;

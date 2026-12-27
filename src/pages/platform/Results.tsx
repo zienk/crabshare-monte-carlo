@@ -3,7 +3,7 @@ import type { PlatformPlan, PlatformResult } from '../../engine/platform';
 import type { ProductId } from '../../engine/types';
 import { DataTable, formatMoney, formatNumber, formatPer100, Section, Stat } from '../../ui';
 import { about, roughly, StatRow, toneOf } from '../shared';
-import { bandNote, costNote, isExampleCost, mixSentence, planSentence, spreadReasons, spreadSentence } from './words';
+import { bandNote, costNote, isExampleCost, isExampleCount, mixSentence, planSentence, spreadReasons, spreadSentence } from './words';
 
 export interface ResultsProps {
   /** What the numbers were calculated from, which may be older than what the fields show. */
@@ -20,7 +20,7 @@ export function Results({ plan, result, missing }: ResultsProps) {
     <div className="@container">
       <StatRow className="mt-8">
         <Stat
-          label="CrabShare giữ lại từ mỗi lô"
+          label="Mỗi lô để lại cho CrabShare"
           value={meanPerBatch < 0 ? roughly(meanPerBatch) : formatMoney(about(meanPerBatch))}
           tone={meanPerBatch < 0 ? 'loss' : undefined}
           note={costNote(missing)}
@@ -34,7 +34,7 @@ export function Results({ plan, result, missing }: ResultsProps) {
           label={`Sau 12 tháng, mở ${plan.batchesPerMonth} lô mỗi tháng`}
           value={roughly(yearEnd)}
           tone={toneOf(yearEnd)}
-          note={`Mức giữa của ${formatNumber(futures)} kịch bản`}
+          note={`Mức giữa của ${formatNumber(futures)} kịch bản${isExampleCount(plan.batchesPerMonth) ? `, ${plan.batchesPerMonth} lô là số ví dụ` : ''}`}
         />
       </StatRow>
 

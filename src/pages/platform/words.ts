@@ -1,5 +1,5 @@
 // The sentences of this page. Each follows from the numbers of the run, good or bad.
-import type { PlatformResult } from '../../engine/platform';
+import { ENOUGH, type PlatformResult } from '../../engine/platform';
 import type { ProductId } from '../../engine/types';
 import { defaultState } from '../../state/state';
 import { toPercent } from '../../state/plan';
@@ -9,22 +9,26 @@ import { countInWords, PRODUCT_NAME } from '../shared';
 type Needed = Pick<PlatformResult, 'neededBatches' | 'meanPerBatch'>;
 export type Spread = Pick<PlatformResult['portfolio'][number], 'batches' | 'loss' | 'p5'>;
 
-const EXAMPLE_COST = defaultState().plan.fixedCostPerMonth;
-export const isExampleCost = (cost: number): boolean => cost === EXAMPLE_COST;
+const EXAMPLE = defaultState().plan;
+export const isExampleCost = (cost: number): boolean => cost === EXAMPLE.fixedCostPerMonth;
+export const isExampleCount = (batches: number): boolean => batches === EXAMPLE.batchesPerMonth;
 
-/** A batch that does not pay for itself: more of them never help. */
+/** On average a batch does not pay for itself, though many a batch may: more of them never help. */
 const neverEnough = ({ neededBatches, meanPerBatch }: Needed) => neededBatches === null && meanPerBatch <= 0;
 
 export function neededSentence(result: Needed): string {
-  if (neverEnough(result) && result.meanPerBatch === 0) return 'Mỗi lô không để lại đồng nào cho CrabShare, nên thêm lô cũng không giúp được';
-  if (neverEnough(result)) return 'Mỗi lô thu không đủ bù chi phí của chính lô đó, nên thêm lô cũng không giúp được';
+  if (neverEnough(result) && result.meanPerBatch === 0) return 'Mỗi lô không để lại đồng nào cho CrabShare, nên mở thêm lô cũng không giúp được';
+  if (neverEnough(result)) return 'Tính trung bình, mỗi lô thu không đủ bù chi phí, nên mở thêm lô cũng không giúp được';
   const count = result.neededBatches === null ? 'hơn 100' : `ít nhất ${result.neededBatches}`;
   return `Với số đã nhập, cần ${count} lô mỗi tháng`;
 }
 
 /** `missing`: the crab types whose cost per batch is not entered. */
 export function neededLead(result: Needed, fixedCost: number, missing: readonly ProductId[]): string {
-  if (neverEnough(result)) return 'Phải giảm chi phí mỗi lô hoặc tăng phí nền tảng thì mở thêm lô mới có ích.';
+  if (neverEnough(result)) {
+    const ways = result.meanPerBatch < 0 ? ': giảm chi phí mỗi lô, tăng phí nền tảng, hoặc mở nhiều hơn loại cua để lại nhiều tiền hơn' : '';
+    return `Muốn mở thêm lô có ích thì trung bình mỗi lô phải để lại tiền cho CrabShare${ways}.`;
+  }
   const cost = isExampleCost(fixedCost)
     ? `Chi phí cố định ${formatMoney(fixedCost)} mỗi tháng chỉ là số ví dụ, chưa phải chi phí thật.`
     : `Chi phí cố định đang nhập là ${formatMoney(fixedCost)} mỗi tháng.`;
@@ -37,7 +41,9 @@ export function planSentence(batches: number, endsPositive: number): string {
   const plan = `Mở ${batches} lô mỗi tháng`;
   if (endsPositive === 0) return `${plan}: không kịch bản nào đủ bù chi phí`;
   if (endsPositive === 1) return `${plan}: kịch bản nào cũng đủ bù chi phí`;
-  return `${plan}: ${per100(endsPositive)} trên 100 kịch bản đủ bù chi phí`;
+  // Just short of enough must not be rounded up to the number that means enough.
+  const share = endsPositive < ENOUGH ? Math.min(endsPositive, ENOUGH - 0.01) : endsPositive;
+  return `${plan}: ${per100(share)} trên 100 kịch bản đủ bù chi phí`;
 }
 
 const VISIBLE = 0.06;
@@ -48,7 +54,7 @@ export function bandNote(fan: Pick<PlatformResult['fan'][number], 'p5' | 'p50' |
   const band = last.p95 - last.p5;
   const height = Math.max(0, ...fan.map(({ p95 }) => p95)) - Math.min(0, ...fan.map(({ p5 }) => p5));
   if (band > VISIBLE * height) return 'Dải đậm là nơi 50 trên 100 kịch bản rơi vào, dải nhạt là 90 trên 100.';
-  return 'Hai dải màu gần như trùng với đường giữa, vì số dư của các kịch bản chênh nhau rất ít.';
+  return 'Hai dải màu gần như trùng với đường giữa, vì các kịch bản chênh nhau ít so với số tiền trên hình.';
 }
 
 /** The crab types that are opened but whose cost per batch is not entered. */
@@ -94,12 +100,11 @@ export function spreadReasons(portfolio: Spread[], marketShare: number): string[
   if (worse && mostLose) reasons.push('Phần lớn lô bị lỗ, nên góp vào càng nhiều lô thì càng chắc lỗ.');
   else if (worse) reasons.push('Lô lỗ ít hơn lô lời nhưng lỗ nặng hơn, nên góp vào nhiều lô lại dễ lỗ hơn.');
   else if (mostLose && change > -NOTICEABLE) reasons.push('Phần lớn lô bị lỗ, nên chia ra cũng không tránh được.');
-  if (most.p5 - one.p5 >= NOTICEABLE) reasons.push(worse ? 'Đổi lại, những lần lỗ nặng thì mất ít hơn.' : 'Những lần lỗ nặng cũng mất ít hơn.');
-  reasons.push(
-    marketShare > 0
-      ? 'Khi giá cả tháng cùng giảm thì lô nào cũng bị, nên chia bao nhiêu lô cũng không tránh hết được.'
-      : 'Ô “Giá bán lên xuống cùng nhau” đang là 0%, nên hình này chưa tính lúc giá cả tháng cùng giảm.',
-  );
+  if (one.p5 < 0 && most.p5 - one.p5 >= NOTICEABLE) reasons.push(worse ? 'Đổi lại, những lần lỗ nặng thì mất ít hơn.' : 'Những lần lỗ nặng cũng mất ít hơn.');
+  if (marketShare === 0) reasons.push('Ô “Giá bán lên xuống cùng nhau” đang là 0%, nên hình này chưa tính lúc giá cả tháng cùng giảm.');
+  else if (most.loss >= NOTICEABLE) {
+    reasons.push('Khi giá cả tháng cùng giảm thì các lô thường cùng bị ảnh hưởng, nên chia bao nhiêu lô cũng không tránh hết được.');
+  }
   return reasons;
 }
 

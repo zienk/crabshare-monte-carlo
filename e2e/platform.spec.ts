@@ -38,7 +38,7 @@ test('the first result is tied to the example cost and tells how the chosen plan
   await expect(page.getByRole('group', { name: /^Số dư của CrabShare .* Đến tháng 12: mức giữa −/ })).toBeVisible();
   await expect(page.getByText(/tính vào tháng sau khi mở lô, nên các lô mở ở tháng 12 chưa có trong hình/)).toBeVisible();
   await expect(section(page, /^Chia vốn ra nhiều lô: khả năng lỗ giảm từ \d+ xuống \d+ trên 100$/)).toBeVisible();
-  await expect(page.getByText(/giá cả tháng cùng giảm thì lô nào cũng bị/)).toBeVisible();
+  await expect(page.getByText(/giá cả tháng cùng giảm thì các lô thường cùng bị ảnh hưởng/)).toBeVisible();
   await expect(page.getByText('Kết quả đúng theo giả định đã nhập, không phải dự báo.')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -58,15 +58,18 @@ test('a higher fixed cost needs more batches, and a huge one more than 100', asy
 
 test('as many batches as needed pay the costs in 90 of 100 futures', async ({ page }) => {
   await openPlatform(page);
-  await enter(page, { 'Số lô mỗi tháng': String(await needed(page)) });
+  const count = await needed(page);
+  await enter(page, { 'Số lô mỗi tháng': String(count) });
   await expect(section(page, /: 9\d trên 100 kịch bản đủ bù chi phí$/)).toBeVisible();
+  await enter(page, { 'Số lô mỗi tháng': String(count - 1) });
+  await expect(section(page, /: [1-8]\d trên 100 kịch bản đủ bù chi phí$/)).toBeVisible();
 });
 
 test('a batch that costs more than it brings in: more batches do not help', async ({ page }) => {
   const errors = await openPlatform(page);
   await enter(page, { 'Chi phí mỗi lô cua thịt': '400000', 'Chi phí mỗi lô cua gạch': '400000' });
-  await expect(headline(page)).toHaveText('Mỗi lô thu không đủ bù chi phí của chính lô đó, nên thêm lô cũng không giúp được');
-  await expect(page.getByText('Phải giảm chi phí mỗi lô hoặc tăng phí nền tảng')).toBeVisible();
+  await expect(headline(page)).toHaveText('Tính trung bình, mỗi lô thu không đủ bù chi phí, nên mở thêm lô cũng không giúp được');
+  await expect(page.getByText(': giảm chi phí mỗi lô, tăng phí nền tảng')).toBeVisible();
   expect((await savedState(page)).scenarios.roe.platformCostPerBatch).toBe(400_000);
 
   await page.getByRole('button', { name: 'Đặt lại mặc định' }).click();

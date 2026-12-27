@@ -22,8 +22,8 @@ describe('the headline', () => {
   });
 
   test.each([
-    [-41_493, 'Mỗi lô thu không đủ bù chi phí của chính lô đó, nên thêm lô cũng không giúp được'],
-    [0, 'Mỗi lô không để lại đồng nào cho CrabShare, nên thêm lô cũng không giúp được'],
+    [-41_493, 'Tính trung bình, mỗi lô thu không đủ bù chi phí, nên mở thêm lô cũng không giúp được'],
+    [0, 'Mỗi lô không để lại đồng nào cho CrabShare, nên mở thêm lô cũng không giúp được'],
   ])('a batch that leaves CrabShare %d đ: more batches never help', (meanPerBatch, sentence) => {
     expect(neededSentence({ neededBatches: null, meanPerBatch })).toBe(sentence);
   });
@@ -57,7 +57,11 @@ describe('the lines under the headline', () => {
 
   test('when more batches never help, they say what would', () => {
     expect(neededLead({ neededBatches: null, meanPerBatch: -41_493 }, 10_000_000, ['roe'])).toBe(
-      'Phải giảm chi phí mỗi lô hoặc tăng phí nền tảng thì mở thêm lô mới có ích.',
+      'Muốn mở thêm lô có ích thì trung bình mỗi lô phải để lại tiền cho CrabShare: ' +
+        'giảm chi phí mỗi lô, tăng phí nền tảng, hoặc mở nhiều hơn loại cua để lại nhiều tiền hơn.',
+    );
+    expect(neededLead({ neededBatches: null, meanPerBatch: 0 }, 10_000_000, [])).toBe(
+      'Muốn mở thêm lô có ích thì trung bình mỗi lô phải để lại tiền cho CrabShare.',
     );
   });
 });
@@ -65,6 +69,8 @@ describe('the lines under the headline', () => {
 test.each([
   [10, 0, 'Mở 10 lô mỗi tháng: không kịch bản nào đủ bù chi phí'],
   [60, 0.0005, 'Mở 60 lô mỗi tháng: chưa tới 1 trên 100 kịch bản đủ bù chi phí'],
+  [67, 0.8995, 'Mở 67 lô mỗi tháng: 89 trên 100 kịch bản đủ bù chi phí'], // 90 would mean enough
+  [68, 0.9, 'Mở 68 lô mỗi tháng: 90 trên 100 kịch bản đủ bù chi phí'],
   [68, 0.9215, 'Mở 68 lô mỗi tháng: 92 trên 100 kịch bản đủ bù chi phí'],
   [75, 0.9995, 'Mở 75 lô mỗi tháng: hơn 99 trên 100 kịch bản đủ bù chi phí'],
   [100, 1, 'Mở 100 lô mỗi tháng: kịch bản nào cũng đủ bù chi phí'],
@@ -73,7 +79,7 @@ test.each([
 });
 
 describe('the note about the bands of the fan', () => {
-  const HIDDEN = 'Hai dải màu gần như trùng với đường giữa, vì số dư của các kịch bản chênh nhau rất ít.';
+  const HIDDEN = 'Hai dải màu gần như trùng với đường giữa, vì các kịch bản chênh nhau ít so với số tiền trên hình.';
   // Month 1 has only the fixed cost, so every future is the same there.
   const fan = (p5: number, p50: number, p95: number) => [
     { p5: -10e6, p50: -10e6, p95: -10e6 },
@@ -122,7 +128,7 @@ describe('spreading money', () => {
     { batches: 5, loss: 0.99, p5: -0.9 },
     { batches: 50, loss: fifty, p5: p5[1] },
   ];
-  const LIMIT = 'Khi giá cả tháng cùng giảm thì lô nào cũng bị, nên chia bao nhiêu lô cũng không tránh hết được.';
+  const LIMIT = 'Khi giá cả tháng cùng giảm thì các lô thường cùng bị ảnh hưởng, nên chia bao nhiêu lô cũng không tránh hết được.';
 
   test('helps', () => {
     expect(spreadSentence(spread(0.352, 0.262))).toBe('Chia vốn ra nhiều lô: khả năng lỗ giảm từ 35 xuống 26 trên 100');
@@ -161,6 +167,11 @@ describe('spreading money', () => {
 
   test('does not claim smaller heavy losses when they stay the same', () => {
     expect(spreadReasons(spread(0.352, 0.262, [-0.37, -0.365]), 0.5)).toEqual([LIMIT]);
+  });
+
+  test('speaks of no losses where there are none', () => {
+    expect(spreadReasons(spread(0, 0, [0.02, 0.1]), 0.5)).toEqual([]);
+    expect(spreadReasons(spread(0.03, 0.004, [0.02, 0.1]), 0.5)).toEqual([]);
   });
 
   test('with prices of their own for all batches, says what the picture leaves out', () => {
