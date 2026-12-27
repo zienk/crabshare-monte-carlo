@@ -141,7 +141,7 @@ const ALL = GRID_ALLOWANCES.length * GRID_SHARES.length;
 function triedText(count = ALL): string {
   if (count === 0) return '';
   const skipped = count < ALL ? ` Bỏ qua ${ALL - count} bộ có mức trả không đủ tiền thức ăn.` : '';
-  return `Đã thử ${count} bộ trên cùng các lô ngẫu nhiên. Mỗi bộ chạy 10.000 lô, nên số có thể lệch một chút so với phần trên.${skipped}`;
+  return `Phần này thử ${count} bộ trên cùng các lô ngẫu nhiên. Mỗi bộ chạy 10.000 lô, nên số có thể lệch một chút so với phần trên.${skipped}`;
 }
 
 /** Two answers that are only shown together. While one is ahead of the other, the last pair about the same scenario stays. */
