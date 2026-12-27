@@ -13,7 +13,7 @@ import type { PlatformPlan } from '../../src/engine/platform';
 import { BLOCK, runBlock } from '../../src/engine/simulate';
 import type { Scenario } from '../../src/engine/types';
 import { createClient, poolSize, type Client } from '../../src/worker/client';
-import { Pool, type WorkerPort } from '../../src/worker/pool';
+import { Pool, WorkerFailure, type WorkerPort } from '../../src/worker/pool';
 import { buffersOf, type jobs } from '../../src/worker/protocol';
 import { FakeWorkers } from './fakeWorker';
 
@@ -179,6 +179,22 @@ describe('failures', () => {
   test('a call of a single job rejects when the browser refuses to create a worker', async () => {
     const client = createClient(new Pool(() => { throw new DOMException('blocked', 'SecurityError'); }, 2));
     expect((await failure(client.compare(roe, dearer, 7, BLOCK))).message).toMatch(/Không khởi động được/);
+  });
+
+  test('a worker that fails while it is handed a job rejects the call', async () => {
+    const workers = new FakeWorkers();
+    let failing = true;
+    const spawn = (): WorkerPort => {
+      const worker = workers.spawn();
+      const send = worker.postMessage;
+      worker.postMessage = (...message) =>
+        failing ? worker.onerror?.({ preventDefault() {} } as ErrorEvent) : send(...message);
+      return worker;
+    };
+    const client = createClient(new Pool(spawn, 2));
+    expect(await failure(client.lot(roe, 7, BLOCK))).toBeInstanceOf(WorkerFailure);
+    failing = false;
+    expect((await client.lot(roe, 7, BLOCK)).runs).toBe(BLOCK);
   });
 
   test('a request that cannot be sent rejects and does not cost a worker', async () => {
