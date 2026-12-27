@@ -160,9 +160,9 @@ export function TooltipRows({ title, rows }: { title: ReactNode; rows: { key: st
       <div className="text-muted">{title}</div>
       {rows.map((row) => (
         <div key={row.key}>
-          <div className="flex items-center gap-2 whitespace-nowrap">
+          <div className="flex flex-wrap items-center gap-x-2">
             {row.mark}
-            <span className="font-semibold">{row.value}</span>
+            <span className="font-semibold whitespace-nowrap">{row.value}</span>
             <span className="text-muted">{row.name}</span>
           </div>
           {row.detail && <div className="text-muted">{row.detail}</div>}

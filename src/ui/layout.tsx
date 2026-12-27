@@ -47,10 +47,10 @@ export function Section({ title, note, action, children }: SectionProps) {
 }
 
 export interface StatProps {
-  /** The everyday phrase, e.g. "5% lô xấu nhất". */
+  /** The everyday phrase, e.g. "5 lô xấu nhất trong 100". */
   label: ReactNode;
   value: ReactNode;
-  /** Small text under the value; the place for terms like "P5". */
+  /** Small text under the value; the place for terms like "CVaR 5%". */
   note?: ReactNode;
   /** Adds a small box in the loss or gain colour. Say loss or gain in words too. */
   tone?: 'loss' | 'gain';
@@ -60,8 +60,9 @@ export function Stat({ label, value, note, tone }: StatProps) {
   return (
     <div>
       <div className="text-muted">{label}</div>
-      <div className="flex items-center gap-2 text-section font-semibold">
-        {tone && <span aria-hidden className={`size-3 flex-none rounded-box ${tone === 'loss' ? 'bg-loss' : 'bg-gain'}`} />}
+      <div className="flex gap-2 text-section font-semibold">
+        {/* On the first line, also when a long value wraps. */}
+        {tone && <span aria-hidden className={`mt-[calc((1lh-12px)/2)] size-3 flex-none rounded-box ${tone === 'loss' ? 'bg-loss' : 'bg-gain'}`} />}
         <span>{value}</span>
       </div>
       {note && <div className="text-small text-muted">{note}</div>}

@@ -3,7 +3,7 @@ import { formatMoney } from '../ui/format';
 import { HaloText, layoutLegend, Legend, TooltipRows, XAxis, YAxis, type LegendItem, type Plot } from './axes';
 import { ChartBox } from './ChartBox';
 import { onPoint, textWidth, useCursor, useFonts, useWidth, type ChartScale } from './hooks';
-import { formatTick, moneyUnit } from './money';
+import { formatSpan, formatTick, moneyUnit } from './money';
 import { FAN_INNER, FAN_OUTER, INK } from './theme';
 
 export interface FanPoint {
@@ -80,16 +80,14 @@ export function FanChart({ points, xLabel = 'Tháng', yLabel = 'Số dư', zeroL
         at && {
           x: x(at.month),
           y: plot.top,
-          spoken: `${xLabel} ${at.month}: mức giữa ${formatMoney(at.p50)}, 90 trên 100 kịch bản từ ${formatMoney(at.p5)} đến ${formatMoney(at.p95)}`,
+          spoken: `${xLabel} ${at.month}: mức giữa ${formatMoney(at.p50)}, 90 trên 100 kịch bản từ ${formatSpan(at.p5, at.p95, unit)}`,
           content: (
             <TooltipRows
               title={`${xLabel} ${at.month}`}
               rows={[
-                { key: 'p95', value: formatMoney(at.p95), name: '5% tốt nhất' },
-                { key: 'p75', value: formatMoney(at.p75), name: '25% tốt nhất' },
                 { key: 'p50', value: formatMoney(at.p50), name: 'mức giữa' },
-                { key: 'p25', value: formatMoney(at.p25), name: '25% xấu nhất' },
-                { key: 'p5', value: formatMoney(at.p5), name: '5% xấu nhất' },
+                { key: 'half', value: formatSpan(at.p25, at.p75, unit), name: '50 trên 100 kịch bản' },
+                { key: 'most', value: formatSpan(at.p5, at.p95, unit), name: '90 trên 100 kịch bản' },
               ]}
             />
           ),

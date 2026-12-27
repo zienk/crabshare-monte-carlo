@@ -443,7 +443,8 @@
     left: 0;
     z-index: 2;
     width: max-content;
-    max-width: min(260px, 100%);
+    /* In em, so it grows with the scale of the chart. */
+    max-width: min(24em, 100%);
     padding: 8px 12px;
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-control);

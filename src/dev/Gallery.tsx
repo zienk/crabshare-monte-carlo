@@ -32,7 +32,13 @@ const PARTIES: Record<Party, { name: string; values: number[] }> = {
   platform: { name: 'CrabShare', values: PLATFORM },
 };
 
-const median = (values: number[]) => (values[49] + values[50]) / 2;
+const mean = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
+/** Of 100 sorted values, with a straight line between neighbours. */
+function level(values: number[], percent: number): number {
+  const at = (percent / 100) * (values.length - 1);
+  const [from, to] = [values[Math.floor(at)], values[Math.ceil(at)]];
+  return from + (to - from) * (at % 1);
+}
 const losses = (values: number[]) => values.filter((v) => v < 0).length;
 
 const DEFAULTS = {
@@ -60,6 +66,7 @@ export function Gallery() {
   const [fee, setFee] = useState(2);
   const values = PARTIES[party].values;
   const below = values.filter((v) => v < marker).length;
+  const worst = mean(values.slice(0, 5));
 
   const issues = (Object.keys(inputs) as (keyof typeof DEFAULTS)[]).flatMap((key) => orderIssues(`inputs.${key}`, inputs[key]));
   const range = (key: keyof typeof DEFAULTS) => (
@@ -136,7 +143,7 @@ export function Gallery() {
             options={(Object.keys(PARTIES) as Party[]).map((key) => ({
               value: key,
               label: PARTIES[key].name,
-              figure: formatMoney(median(PARTIES[key].values), { sign: true }),
+              figure: formatMoney(level(PARTIES[key].values, 50), { sign: true }),
               note: 'mức giữa',
             }))}
           />
@@ -155,12 +162,17 @@ export function Gallery() {
               busy={busy}
               table={
                 <DataTable
-                  caption="Mười mức của 100 lô, từ kém nhất tới tốt nhất"
+                  caption="Các mức của 100 lô, từ thấp nhất tới cao nhất"
                   columns={[
-                    { key: 'rank', label: 'Lô thứ' },
+                    { key: 'level', label: 'Mức' },
+                    { key: 'below', label: 'Số lô thấp hơn', numeric: true },
                     { key: 'value', label: 'Lời lỗ', numeric: true, render: (row) => formatMoney(row.value, { sign: true }) },
                   ]}
-                  rows={values.filter((_, i) => i % 10 === 4).map((value, i) => ({ rank: i * 10 + 5, value }))}
+                  rows={[
+                    { level: 'Thấp nhất', below: 0, value: values[0] },
+                    ...[5, 25, 50, 75, 95].map((p) => ({ level: `P${p}`, below: p, value: level(values, p) })),
+                    { level: 'Cao nhất', below: 99, value: values[99] },
+                  ]}
                 />
               }
             >
@@ -170,10 +182,15 @@ export function Gallery() {
           <p className="mt-4 text-section">
             Khả năng {marker < 0 ? 'mất hơn' : 'nhận dưới'} {formatMoney(Math.abs(marker))}: <span className="font-semibold">{below} trên 100 lô</span>
           </p>
-          <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-            <Stat label="Mức giữa" value={formatMoney(median(values), { sign: true })} tone={median(values) < 0 ? 'loss' : 'gain'} note="P50" />
-            <Stat label="5% lô xấu nhất" value={formatMoney(values[4], { sign: true })} tone={values[4] < 0 ? 'loss' : 'gain'} note="P5" />
-            <Stat label="5% lô tốt nhất" value={formatMoney(values[95], { sign: true })} tone={values[95] < 0 ? 'loss' : 'gain'} note="P95" />
+          <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-[1fr_1fr_auto_1fr]">
+            <Stat label="Mức giữa" value={formatMoney(level(values, 50), { sign: true })} tone={level(values, 50) < 0 ? 'loss' : 'gain'} note="P50" />
+            <Stat label="Trung bình" value={formatMoney(mean(values), { sign: true })} tone={mean(values) < 0 ? 'loss' : 'gain'} />
+            <Stat
+              label="5 lô xấu nhất trong 100"
+              value={`trung bình ${worst < 0 ? 'lỗ' : 'lời'} ${formatMoney(Math.abs(worst))}`}
+              tone={worst < 0 ? 'loss' : 'gain'}
+              note="CVaR 5%"
+            />
             <Stat label="Số lô lỗ" value={`${formatPer100(losses(values) / 100)} trên 100`} note="sai số ±0,2" />
           </div>
           <div className="mt-4 flex gap-2">

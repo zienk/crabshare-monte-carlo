@@ -98,7 +98,7 @@ export function HeatGrid({
   // The first column holds the row labels. Its heading may take a few lines, so it does not widen the column.
   const labelWidth = Math.ceil(Math.max(64, ...rows.items.map((row) => textWidth(row.label)))) + 14;
   const heading = wrapText(rows.name, labelWidth - 10);
-  const columnHeading = wrapText(columns.name, width - labelWidth);
+  const columnHeading = wrapText(columns.name, width - labelWidth - 4);
   const room = (width - labelWidth - GAP / 2) / Math.max(1, columns.items.length) - GAP;
   const numberSize = room < 76 ? 14 : 15;
   const numberWidths = (cell: HeatCell) => cell.numbers.map((text, i) => textWidth(text, cell.lead === i ? 600 : 400, numberSize));
