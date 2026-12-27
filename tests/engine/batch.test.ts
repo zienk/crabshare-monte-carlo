@@ -634,7 +634,7 @@ const anyScenario: fc.Arbitrary<Scenario> = fc.record({
     feedPricePerKg: within(RULE_META.feedPricePerKg),
     utilPerCrabDay: within(RULE_META.utilPerCrabDay),
     liquidateAtPct: fc.constantFrom(0 as const, 30 as const, 50 as const, 70 as const),
-  }),
+  }).map((rules) => ({ ...rules, lowTierPct: Math.min(rules.lowTierPct, rules.survivalThresholdPct) })),
   crabs: fc.oneof(fc.constantFrom(1, 2, 3), fc.integer({ min: 1, max: 10_000 })),
   preorderPct: within(PARAM_META.preorderPct),
   massDeathPct: within(PARAM_META.massDeathPct),

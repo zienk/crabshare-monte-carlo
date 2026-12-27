@@ -37,6 +37,11 @@ export function validateScenario(s: Scenario): Issue[] {
   }
 
   for (const key of keysOf(RULE_META)) check(`rules.${key}`, s.rules[key], RULE_META[key]);
+  // CrabShare never puts the lower mark above the upper one (BatchService.cs), and then the share between
+  // the two would never apply.
+  if (s.rules.lowTierPct > s.rules.survivalThresholdPct) {
+    issues.push({ path: 'rules.lowTierPct', message: 'Mốc này không được cao hơn mốc sống để nhận đủ.' });
+  }
   if (!LIQUIDATION_MARKS.includes(s.rules.liquidateAtPct)) {
     issues.push({ path: 'rules.liquidateAtPct', message: 'Hãy chọn không thanh lý, hoặc thanh lý khi còn 70%, 50% hay 30%.' });
   }

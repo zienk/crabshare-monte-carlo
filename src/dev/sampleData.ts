@@ -77,7 +77,7 @@ export const DRIVER_LABELS: Record<string, DriverLabel> = {
   buyPrice: { name: 'Giá mua cua' },
   sellThroughPct: { name: 'Bán hết trong 14 ngày' },
   surplusDiscountPct: { name: 'Mức giảm khi bán xả' },
-  days: { name: 'Số ngày nuôi' },
+  days: { name: 'Thời gian nuôi' },
   buyerDefault: event('Người đặt trước bỏ cọc'),
   gainPerDayG: { name: 'Tăng trọng' },
   grade2Pct: { name: 'Cua loại 2' },

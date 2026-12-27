@@ -16,14 +16,21 @@ interface CommonFieldProps {
   disabled?: boolean;
 }
 
-function FieldHead({ id, htmlFor, meta, edited }: { id: string; htmlFor?: string; meta: FieldSpec; edited?: boolean }) {
-  const Label = htmlFor ? 'label' : 'span';
+function FieldName({ meta }: { meta: FieldSpec }) {
+  return (
+    <>
+      {meta.label}
+      {meta.unit && <span className="ml-1.5 whitespace-nowrap text-small font-normal text-muted">{meta.unit}</span>}
+    </>
+  );
+}
+
+function FieldHead({ id, meta, edited }: { id: string; meta: FieldSpec; edited?: boolean }) {
   return (
     <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <Label id={id} htmlFor={htmlFor} className="font-medium">
-        {meta.label}
-        {meta.unit && <span className="ml-1.5 whitespace-nowrap text-small font-normal text-muted">{meta.unit}</span>}
-      </Label>
+      <span id={id} className="font-medium">
+        <FieldName meta={meta} />
+      </span>
       <SourceNote meta={meta} edited={edited} />
     </div>
   );
@@ -71,7 +78,9 @@ export function NumberField(props: NumberFieldProps) {
   });
   return (
     <div>
-      <FieldHead id={`${id}label`} htmlFor={id} meta={meta} edited={edited} />
+      <label htmlFor={id} className="mb-1.5 block font-medium">
+        <FieldName meta={meta} />
+      </label>
       <div className="field-boxes items-center">
         <input
           id={id}
@@ -81,7 +90,10 @@ export function NumberField(props: NumberFieldProps) {
           aria-describedby={message ? `${id}error` : undefined}
           {...inputProps}
         />
-        {hint && <div className="col-span-2 text-small text-muted">{hint}</div>}
+        <div className="col-span-2 flex items-center justify-between gap-2">
+          <div className="min-w-0 text-small text-muted">{hint}</div>
+          <SourceNote meta={meta} edited={edited} />
+        </div>
       </div>
       <FieldMessages id={`${id}error`} messages={[message]} />
     </div>

@@ -21,4 +21,4 @@ export {
 export { Segmented, type SegmentedOption, type SegmentedProps } from './Segmented';
 export { SourceNote, type SourceNoteProps } from './SourceNote';
 export { Tooltip, type TooltipProps } from './Tooltip';
-export { FieldRevision } from './useNumberText';
+export { FieldRevision, UnreadableFields, useNumberText } from './useNumberText';
