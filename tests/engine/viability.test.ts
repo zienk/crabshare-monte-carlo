@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import check from '../../fixtures/python-check.json';
 import { defaultScenario } from '../../src/engine/defaults';
+import { makeQuantile, normalQuantile } from '../../src/engine/dist';
 import { BLOCK, FLAG, PARTIES, runBlock, type Party } from '../../src/engine/simulate';
 import { summarize, type PartySummary } from '../../src/engine/stats';
-import { UNCERTAIN_KEYS, type Rules, type Scenario } from '../../src/engine/types';
+import type { Rules, Scenario, UncertainKey } from '../../src/engine/types';
 import { validateScenario } from '../../src/engine/validate';
 import {
   allowancePerCrabDay,
@@ -15,6 +16,7 @@ import {
   gridCell,
   INCENTIVE_LEVELS,
   incentivePoint,
+  incentiveVerdict,
   investorPriceCushion,
   measureFirst,
   neededLevel,
@@ -24,6 +26,7 @@ import {
   withRules,
   type FlipRow,
   type GridCell,
+  type NeedKey,
   type Verdict,
 } from '../../src/engine/viability';
 
@@ -214,6 +217,13 @@ describe('trying other rules', () => {
       expect(fairestCell(meat, cells.toReversed())).toBe(cells[expected]);
     });
 
+    test('null when no cell exists', () => {
+      expect(fairestCell(meat, [])).toBeNull();
+      // Feed alone costs more than the highest allowance tried.
+      const dear = rulesOf(meat, { feedPricePerKg: 200_000 });
+      expect(GRID_ALLOWANCES.map((allowance) => gridCell(dear, allowance, 20, 1, 10))).toEqual(GRID_ALLOWANCES.map(() => null));
+    });
+
     test('does not depend on the order in which workers finish', () => {
       const cells = [cell(700, 25, 0.4), cell(700, 15, 0.4)];
       expect(fairestCell(meat, cells)).toBe(fairestCell(meat, cells.toReversed()));
@@ -241,8 +251,32 @@ describe('does the farmer gain from keeping more crabs alive', () => {
     expect(gap).toBe(points.at(-1)!.farmer - points[0].farmer);
   });
 
+  const at = (survivalPct: number, farmer: number) => ({ survivalPct, farmer, investor: 0 });
+
+  // The farmer's means at 55, 65, 75, 85 and 95%.
+  test.each<[string, number[], ReturnType<typeof incentiveVerdict>]>([
+    ['less at the end', [10, 20, 20, 20, 9], { kind: 'no' }],
+    ['the same at the end', [10, 20, 20, 20, 10], { kind: 'no' }],
+    ['more at the end after a dip', [10, 8, 9, 11, 12], { kind: 'partly', fromPct: 85 }],
+    ['only the last level is higher', [10, 9, 9, 9, 11], { kind: 'partly', fromPct: 95 }],
+    ['a rise before the dip does not count', [10, 12, 9, 11, 12], { kind: 'partly', fromPct: 85 }],
+    ['the same as at the start is not more', [10, 9, 10, 11, 12], { kind: 'partly', fromPct: 85 }],
+    ['negative means work the same way', [-10, -11, -12, -9, -8], { kind: 'partly', fromPct: 85 }],
+    ['more at every level', [10, 11, 12, 13, 14], { kind: 'yes' }],
+    ['never less, though not always rising', [10, 10, 15, 11, 12], { kind: 'yes' }],
+  ])('verdict: %s', (_, means, expected) => {
+    const points = means.map((farmer, i) => at(55 + 10 * i, farmer));
+    expect(incentiveVerdict(points)).toEqual(expected);
+    expect(incentiveVerdict(points.toReversed())).toEqual(expected);
+  });
+
+  test('verdict on the rules in force', () => {
+    const verdict = (s: Scenario) => incentiveVerdict(INCENTIVE_LEVELS.map((level) => incentivePoint(s, level, 1, 10_000)));
+    expect(verdict(meat)).toEqual({ kind: 'no' });
+    expect(verdict(roe)).toEqual({ kind: 'partly', fromPct: 85 });
+  });
+
   test('points may arrive in any order', () => {
-    const at = (survivalPct: number, farmer: number) => ({ survivalPct, farmer, investor: 0 });
     const points = [at(95, 7), at(55, 10), at(75, 99)];
     expect(assembleIncentive(points)).toEqual({ points: [at(55, 10), at(75, 99), at(95, 7)], gap: -3 });
     expect(points[0].survivalPct).toBe(95);
@@ -299,10 +333,33 @@ describe('the level one number must reach', () => {
     expect(neededLevel(paid, 'sellPrice', 1, 2_000).needed!).toBeGreaterThan(neededLevel(roe, 'sellPrice', 1, 2_000).needed!);
   });
 
+  // The mean over evenly spread probabilities of the distribution the batches are drawn from.
+  test.each(['pert', 'triangular'] as const)('the average in use beside the typical value: %s', (shape) => {
+    const steps = 20_000;
+    const normals = Array.from({ length: steps }, (_, i) => normalQuantile((i + 0.5) / steps));
+    const drawn = (s: Scenario, key: UncertainKey) => {
+      const { low, mode, high } = s.inputs[key];
+      return mean(normals.map(makeQuantile(low, mode, high, shape)));
+    };
+    for (const product of [meat, roe]) {
+      const s: Scenario = { ...product, shape };
+      const average = (key: NeedKey) => neededLevel(s, key, 1, 10).average;
+      for (const key of ['sellPrice', 'buyPrice', 'survivalPct'] as const) {
+        expect(Math.abs(average(key) / drawn(s, key) - 1)).toBeLessThan(1e-4);
+      }
+      expect(Math.abs(average('runningCost') / (drawn(s, 'feedActual') + drawn(s, 'utilActual')) - 1)).toBeLessThan(1e-4);
+    }
+  });
+
+  test('a number without a range has its own value as average', () => {
+    const { current, average } = neededLevel(inputsOf(roe, { sellPrice: fixed(600_000) }), 'sellPrice', 1, 10);
+    expect([current, average]).toEqual([600_000, 600_000]);
+  });
+
   test('null when no level is enough', () => {
     // Meat crab loses on average even when no crab dies.
     expect(meanTotal(inputsOf(meat, { survivalPct: fixed(100) }), 1, n)).toBeLessThan(0);
-    expect(neededLevel(meat, 'survivalPct', 1, n)).toEqual({ key: 'survivalPct', current: 85, needed: null });
+    expect(neededLevel(meat, 'survivalPct', 1, n)).toEqual({ key: 'survivalPct', current: 85, average: 491 / 6, needed: null });
     const worthless = inputsOf(meat, { sellPrice: fixed(1_000) });
     expect(neededLevel(worthless, 'buyPrice', 1, 500).needed).toBeNull();
     expect(neededLevel(worthless, 'runningCost', 1, 500).needed).toBeNull();

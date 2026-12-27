@@ -2,6 +2,7 @@
 // the spec and never adjusted to a result.
 import { trace } from './batch';
 import { INPUT_META, PARAM_META, type FieldMeta, type Provenance } from './defaults';
+import type { Shape } from './dist';
 import { modeInputs } from './draws';
 import { BLOCK, PARTIES, runBlock, type Party } from './simulate';
 import { summarize, type PartySummary } from './stats';
@@ -99,8 +100,9 @@ export function gridCell(s: Scenario, allowance: number, sharePct: number, seed:
 
 // The cell whose worse-off party loses least often; ties go to the rules nearest the current ones. The
 // last two keys only settle cells that are equally near, so that the order of `cells`, which depends on
-// the workers, never matters. Needs at least one cell.
-export function fairestCell(s: Scenario, cells: GridCell[]): GridCell {
+// the workers, never matters. Null when no cell exists, which happens when feed alone costs more than
+// every allowance tried.
+export function fairestCell(s: Scenario, cells: GridCell[]): GridCell | null {
   const current = allowancePerCrabDay(s);
   const allowanceGap = (c: GridCell) => Math.abs(c.allowance - current);
   const shareGap = (c: GridCell) => Math.abs(c.sharePct - s.rules.baseSharePct);
@@ -111,7 +113,7 @@ export function fairestCell(s: Scenario, cells: GridCell[]): GridCell {
       shareGap(a) - shareGap(b) ||
       a.allowance - b.allowance ||
       a.sharePct - b.sharePct,
-  )[0];
+  )[0] ?? null;
 }
 
 export const INCENTIVE_LEVELS: number[] = Array.from({ length: 9 }, (_, i) => 55 + 5 * i);
@@ -132,13 +134,31 @@ export function assembleIncentive(points: Incentive['points']): Incentive {
   return { points: sorted, gap: sorted[sorted.length - 1].farmer - sorted[0].farmer };
 }
 
+export type IncentiveVerdict = { kind: 'no' | 'yes' } | { kind: 'partly'; fromPct: number };
+
+// Whether the farmer gains from keeping more crabs alive, judged on the whole line (spec 10.2). `fromPct`
+// is the lowest level from which the farmer's mean stays above that at the first level.
+export function incentiveVerdict(points: Incentive['points']): IncentiveVerdict {
+  const [first, ...rest] = points.toSorted((a, b) => a.survivalPct - b.survivalPct);
+  const last = rest.at(-1);
+  if (!last || last.farmer <= first.farmer) return { kind: 'no' };
+  if (rest.every((point) => point.farmer >= first.farmer)) return { kind: 'yes' };
+  const lastNotAbove = rest.findLastIndex((point) => point.farmer <= first.farmer);
+  return { kind: 'partly', fromPct: rest[lastNotAbove + 1].survivalPct };
+}
+
 export type NeedKey = 'sellPrice' | 'buyPrice' | 'survivalPct' | 'runningCost';
 
 export interface Need {
   key: NeedKey;
   current: number; // typical value
+  average: number; // mean of the values the batches draw; on a skewed range it is not the typical value
   needed: number | null;
 }
+
+// The mean of a PERT or triangular distribution.
+const averageOf = ({ low, mode, high }: Range3, shape: Shape) =>
+  shape === 'pert' ? (low + 4 * mode + high) / 6 : (low + mode + high) / 3;
 
 // Bisects whole numbers between `good`, which passes, and `bad`, which does not. Returns a number that
 // passes while its neighbour towards `bad` does not.
@@ -162,11 +182,11 @@ function lastThatPasses(good: number, bad: number, passes: (k: number) => boolea
 // so a dip that fits between two of them can be missed.
 export function neededLevel(s: Scenario, key: NeedKey, seed: number, n: number): Need {
   const meta = INPUT_META[s.product];
-  const { feedActual, utilActual } = s.inputs;
-  const running = feedActual.mode + utilActual.mode;
-  const feedPart = running > 0 ? feedActual.mode / running : 0.5;
+  const parts = key === 'runningCost' ? [s.inputs.feedActual, s.inputs.utilActual] : [s.inputs[key]];
+  const current = parts.reduce((sum, range) => sum + range.mode, 0);
+  const average = parts.reduce((sum, range) => sum + averageOf(range, s.shape), 0);
+  const feedPart = current > 0 ? s.inputs.feedActual.mode / current : 0.5; // of the running cost
 
-  const current = key === 'runningCost' ? running : s.inputs[key].mode;
   const min = key === 'runningCost' ? 0 : meta[key].min;
   const max = key === 'runningCost' ? meta.feedActual.max + meta.utilActual.max : meta[key].max;
   const perUnit = key === 'survivalPct' || key === 'runningCost' ? 100 : 1;
@@ -183,12 +203,12 @@ export function neededLevel(s: Scenario, key: NeedKey, seed: number, n: number):
   const highIsGood = key === 'sellPrice' || key === 'survivalPct';
   let good = (highIsGood ? max : min) * perUnit;
   let bad = (highIsGood ? min : max) * perUnit;
-  if (!passes(good) || passes(bad)) return { key, current, needed: null };
+  if (!passes(good) || passes(bad)) return { key, current, average, needed: null };
   if (key === 'survivalPct') {
     while (passes(good - perUnit)) good -= perUnit;
     bad = good - perUnit;
   }
-  return { key, current, needed: lastThatPasses(good, bad, passes) / perUnit };
+  return { key, current, average, needed: lastThatPasses(good, bad, passes) / perUnit };
 }
 
 // By how many percent all three sale prices can fall before the investor's mean reaches 0, to a
