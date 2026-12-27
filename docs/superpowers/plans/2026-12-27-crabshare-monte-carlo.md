@@ -19,7 +19,7 @@
 - No network calls at runtime. No analytics. Fonts are bundled from npm packages.
 - Same scenario and seed give the same result for any worker count.
 - Every random number of a batch is drawn in the fixed order of `DRAW`, used or not.
-- UI copy is plain Vietnamese, sentence case, short. The everyday phrase is the label ("5% lô xấu nhất"), the technical term is small secondary text ("P5"). Never use the words "ROI", "lợi suất", "cam kết lợi nhuận".
+- UI copy is plain Vietnamese, sentence case, short. The everyday phrase is the label ("5 lô xấu nhất trong 100"), the technical term is small secondary text ("CVaR 5%"). P5 and P95 appear only in tables, because P5 sits on the edge of the 5% mass-death event. Never use the words "ROI", "lợi suất", "cam kết lợi nhuận".
 - Every results page shows: "Kết quả đúng theo giả định đã nhập, không phải dự báo."
 - Look and wording follow `docs/ui-direction.md`; every UI task reads it first. Loss `#dc4a1c`, gain `#1d8a5a`. Loss and gain are always named in words too. Parties are told apart by label and position, not colour. Flat: hairline borders, no gradients, no large shadows. Light theme only.
 - Font: Be Vietnam Pro. Icons: `@phosphor-icons/react`. No emoji.
@@ -281,7 +281,7 @@ export function assemblePlatform(plan: PlatformPlan, chunks: PlatformChunk[]): P
 - Test: `tests/worker/pool.test.ts`, `tests/engine/python-check.test.ts`
 
 **Interfaces:**
-- Consumes: Task 4, `fixtures/python-check.json`.
+- Consumes: Tasks 4 and 12, `fixtures/python-check.json`.
 - Produces:
 ```ts
 export interface Client {
@@ -289,7 +289,12 @@ export interface Client {
   compare(a: Scenario, b: Scenario, seed: number, runs: number, signal?: AbortSignal): Promise<CompareResult>;
   sweep(s: Scenario, key: SweepKey, seed: number, signal?: AbortSignal): Promise<SweepPoint[]>; // 11 points × 20,000
   platform(meat: Scenario, roe: Scenario, plan: PlatformPlan, seed: number, signal?: AbortSignal): Promise<PlatformResult>; // 2,000 futures
+  grid(s: Scenario, seed: number, signal?: AbortSignal): Promise<GridCell[]>;            // every allowed cell, 10,000 batches each
+  needs(s: Scenario, seed: number, signal?: AbortSignal): Promise<{ needs: Need[]; priceCushion: number | null }>; // 20,000 batches
+  flips(s: Scenario, seed: number, signal?: AbortSignal): Promise<FlipRow[]>;            // 13 rows, 20,000 batches per run, widest first
+  stress(a: Scenario, b: Scenario, seed: number, signal?: AbortSignal): Promise<Record<StressId | 'base', { a: StressCell; b: StressCell }>>; // 20,000 batches
 }
+export interface StressCell { loss: Record<Party, number>; totalLoss: number }
 export function getClient(): Client; // one pool per page, size = min(hardwareConcurrency − 1, 12), at least 1
 export type Async<T> = { data: T | null; status: 'idle' | 'running' | 'done' | 'error'; error: string | null; retry(): void };
 export function useSimulation<T>(run: ((c: Client, signal: AbortSignal) => Promise<T>) | null, deps: readonly unknown[]): Async<T>;
@@ -301,7 +306,7 @@ export function studyCheck(pricePerKg?: number): StudyRow[]; // price defaults t
 - Final assembly (merging and sorting) runs inside a worker, not on the main thread. Arrays move by transfer.
 
 - [ ] **Step 1: Failing tests** with a fake in-process worker factory: results equal `assembleLot` called directly; pool sizes 1, 4 and 9 give identical results; aborting rejects with `AbortError` and later tasks still run; a worker error rejects with its message and the pool recovers; starting run B after run A never delivers A's result to the hook (test the hook's ordering logic as a plain function).
-- [ ] **Step 2: Python comparison test:** for all four scenarios and three parties, TypeScript at 200,000 runs agrees with the Python values within 4 combined standard errors (√2 × the fixture's standard error, plus 1 đ for rounding) for loss, mean, p5, p50, p95 and cvar5, and for the mass-death, liquidation and shortage shares. When a fixture standard error is 0 the values must be equal. If one fails, do not widen the limit: report which metric and by how much.
+- [ ] **Step 2: Python comparison test:** for all four scenarios and three parties, TypeScript at 200,000 runs agrees with the Python values within 4 combined standard errors (√2 × the fixture's standard error, plus 1 đ for rounding) for loss, mean and cvar5, and for the mass-death, liquidation and shortage shares. For p5, p50 and p95 compare in probability, not in money: the share of TypeScript batches below the Python quantile q is within 4·√(2·p(1−p)/200,000) of p, because the 5% mass-death event puts a gap at P5 where a money error is meaningless. A farmer or platform quantile that sits on a tied value passes when the shares below and at-or-below q enclose p. When a fixture standard error is 0 the values must be equal. If one fails, do not widen the limit: report which metric and by how much.
 - [ ] **Step 3: Study check test:** stocked-crab cost 200,662 / 203,129 / 206,460 / 206,526 đ/kg, survival 54.3 / 66.8 / 95.8 / 91.5%, start weight 306 / 309 / 305 / 325 g, harvest weight 306 / 305 / 319 / 337 g, reported profit −16,376 / 20,116 / 133,675 / 115,735 đ/kg; predicted = survival × harvest/start × price − cost; each is within 1,500 of the reported value.
 - [ ] **Step 4:** Implement, `npm test`, `npm run build`. Commit `feat: run simulations on all CPU cores and check them against Python`.
 
@@ -410,6 +415,10 @@ export function fairestCell(s: Scenario, cells: GridCell[]): GridCell;     // lo
 export type NeedKey = 'sellPrice' | 'buyPrice' | 'survivalPct' | 'runningCost';
 export interface Need { key: NeedKey; current: number /* typical value */; needed: number | null; }
 export function neededLevel(s: Scenario, key: NeedKey, seed: number, n: number): Need; // mean total = 0, bisection on common random numbers
+export function investorPriceCushion(s: Scenario, seed: number, n: number): number | null; // % fall of all three sale prices that brings the investor's mean to 0; null when it is not positive now
+export interface FlipRow { key: UncertainKey | 'labourPerCrabDay' | 'equipmentPerCrabDay'; meanLow: number; meanBase: number; meanHigh: number /* mean of investor + farmer */; flips: Party[] /* parties whose verdict changes in either direction */; provenance: Provenance }
+export function flipRow(s: Scenario, key: FlipRow['key'], seed: number, n: number): FlipRow; // spec 10.5: typical value halfway to low, then halfway to high; labour and equipment × 0.5 and × 1.5
+export function measureFirst(rows: FlipRow[]): FlipRow | null; // widest |meanHigh − meanLow| among provenance 'assumption' or 'partial'
 export type StressId = 'price' | 'disease' | 'cost' | 'all';
 export function stressScenario(s: Scenario, id: StressId): Scenario;
 ```
@@ -417,7 +426,7 @@ export function stressScenario(s: Scenario, id: StressId): Scenario;
 - [ ] **Step 1: Failing tests, verdict:** table of hand-made summaries for each row of spec 10.1, including exactly 0.5 loss, and mean 1,000 with seMean 600 → 'unclear'. Default scenarios with 100k runs: roe investor 'ok' and meat investor 'bad' (the independent Python model gives means of +1.5 and −0.29 million and losses of 16% and 54%); the farmer's verdict must agree with the rule of spec 10.1 applied to `fixtures/python-check.json`.
 - [ ] **Step 2: Failing tests, conservation:** for fee, share, threshold, low tier, middle factor, feed percent, feed price and utility norm, each changed alone with no liquidation, `investor + farmer + platform` of every harvested batch among 5,000 common draws is unchanged to the đồng. Include batches whose loss passes the capital (sell price 1,000 đ/kg).
 - [ ] **Step 3: Failing tests, grid:** `allowancePerCrabDay` of both default scenarios is 704.375; `withRules(s, 300, 20)` is null; the investor's loss never falls and the farmer's never rises as the allowance goes up; `fairestCell` picks by the stated ties; the cell for the current rules equals a plain run of the same batches.
-- [ ] **Step 4: Failing tests, needs and stress:** at the needed sell price the mean total is within 1,000 đ of 0, and 5% below it is negative; an unreachable need is null; `runningCost` splits the level over feed and utilities in the ratio of their typical values; stress scales all three price values by 0.8, sets mass death to 20, scales both running costs by 1.3, and 'all' does all three; results stay inside `validateScenario`.
+- [ ] **Step 4: Failing tests, needs and stress:** at the needed sell price the mean total is within 1,000 đ of 0, and 5% below it is negative; an unreachable need is null; `runningCost` splits the level over feed and utilities in the ratio of their typical values; stress scales all three price values by 0.8, sets mass death to 20, scales both running costs by 1.3, and 'all' does all three; results stay inside `validateScenario`. `flipRow` for `sellPrice` has meanLow < meanBase < meanHigh; for `feedActual` the reverse; an input with low = mode = high has equal means and no flips; `investorPriceCushion` applied to the prices gives an investor mean within 1,000 đ of 0.
 - [ ] **Step 5:** Implement. A level fixes low = mode = high. `npm test`, `npm run build`. Commit `feat: judge viability and search for fairer rules`.
 
 ### Task 13: Page "Có ổn không" (spec 10)
@@ -427,7 +436,7 @@ export function stressScenario(s: Scenario, id: StressId): Scenario;
 **Interfaces:** Consumes the client calls of Task 5 for viability, `ChartFrame`, `DataTable`, controls of Task 6.
 
 - [ ] **Step 1: Failing browser tests:** the page shows the verdict for the rules in force before any suggestion; the farmer's verdict equals the one the engine gives for the default roe scenario; CrabShare shows "Chưa đủ số để kết luận"; changing the farmer share leaves the total-money figure unchanged; the grid marks the rules in force; the recheck with another seed is shown beside the first figure; "So sánh với quy tắc đang dùng" opens the comparison page with that rule set as B.
-- [ ] **Step 2:** Build the three parts in order: "Hiện tại có ổn không", "Vì sao", "Cải thiện được gì", then "Thử tình huống xấu". The grid is a heat map with one hue, both loss numbers in each cell, keyboard focus per cell and a table view. The current numbers stay in view while a suggestion is open.
+- [ ] **Step 2:** Build the three parts in order: "Hiện tại có ổn không", "Vì sao", "Cải thiện được gì", then "Thử tình huống xấu", then "Nên đi hỏi con số nào trước". The grid is a heat map with one hue, both loss numbers in each cell, keyboard focus per cell and a table view. The current numbers stay in view while a suggestion is open.
 - [ ] **Step 3:** Screenshots at 1366, 1920 and 390 wide, look, fix. `npm test`, `npm run build`, `npm run e2e`. Commit `feat: add viability page`.
 
 ### Task 14: Presenter mode (spec 11) and defence guide

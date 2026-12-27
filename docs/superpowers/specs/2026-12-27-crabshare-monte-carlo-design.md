@@ -173,7 +173,8 @@ Giá trị mặc định đọc từ code tại commit `2a0dd2bf`.
 - Mặc định 100.000 lô, chọn được 10.000 hoặc 1.000.000. Lấy mẫu ngẫu nhiên thường.
 - Bộ sinh số xoshiro128++. Chia khối 10.000 lô, khối thứ k dùng luồng nhảy k lần `jump()`. Kết quả không phụ thuộc số luồng.
 - Mỗi lô luôn rút đủ số ngẫu nhiên theo thứ tự cố định, kể cả số không dùng. Nhờ vậy hai bộ quy tắc được so trên cùng những lô ngẫu nhiên.
-- Mỗi bên báo: số lô lỗ trên 100, mức giữa, 5% xấu nhất (P5), 5% tốt nhất (P95), trung bình của 5% lô xấu nhất (CVaR), trung bình.
+- Mỗi bên báo: số lô lỗ trên 100, mức giữa, trung bình của 5 lô xấu nhất trong 100 (CVaR), trung bình, và trong bảng số có thêm P5, P95.
+- **Số chính cho trường hợp xấu là trung bình của 5 lô xấu nhất trong 100 (CVaR), không phải P5.** Chết hàng loạt xảy ra ở đúng 5% số lô, nên P5 rơi vào chỗ gãy giữa lô có sự cố và lô không có, nhảy từ −2,2 đến −2,8 triệu tùy seed (đo trên cua gạch). P5 chỉ nằm trong bảng số.
 - Lỗ nghĩa là kết quả nhỏ hơn 0 đồng.
 - Sai số của tỷ lệ lỗ: ±1,96 × √(p(1−p)/n).
 - Phân vị nội suy tuyến tính (kiểu 7). CVaR là trung bình của `ceil(0,05n)` lô thấp nhất.
@@ -201,7 +202,7 @@ Menu trên cùng, địa chỉ dạng `#/lo`, `#/quy-tac`, `#/on-khong`, `#/nen-
 
 ### 5.2 So sánh quy tắc
 - Cột trái: các quy tắc ở mục 3.2 và phần đặt trước. Bộ A là quy tắc đang dùng, bộ B là bộ đang sửa.
-- Bảng cho từng bên: số lô lỗ trên 100, mức giữa, 5% xấu nhất ở A và B, chênh lệch trung bình, và "B tốt hơn ở X trên 100 lô, kém hơn ở Y".
+- Bảng cho từng bên: số lô lỗ trên 100, mức giữa, trung bình 5 lô xấu nhất trong 100 ở A và B, chênh lệch trung bình, và "B tốt hơn ở X trên 100 lô, kém hơn ở Y".
 - Một câu tóm tắt tự sinh: ai lợi, ai thiệt khi chuyển từ A sang B.
 - "Thử từng mức": chọn một số (giá bán, giá mua, tỷ lệ sống, phần đặt trước, phí, phần người nuôi, mốc sống), chạy 11 mức cách đều, mỗi mức 20.000 lô. Số đang thử được cố định ở mức đó, các số khác giữ nguyên số ngẫu nhiên. Số đầu vào chạy từ mức thấp đến mức cao, quy tắc chạy trong khoảng hệ thống cho phép (phí 0–10%, đặt trước 0–50%, phần người nuôi 10–30%, mốc sống 75–95%). Hai hình: số lô lỗ trên 100 của nhà đầu tư, và mức giữa mỗi lô của nhà đầu tư và người nuôi.
 - Với người nuôi, mức giữa và chênh lệch trung bình là số chính, vì tỷ lệ lỗ đã gần kịch trần.
@@ -222,13 +223,18 @@ Bảng mọi số đang dùng: tên, ba mức hoặc giá trị, loại nguồn,
 - So với bản tính độc lập bằng Python: từng chỉ số, hai kết quả, chênh lệch và ngưỡng cho phép.
 - Đối chiếu nghiên cứu Cà Mau (Nguyễn Việt Bắc và cộng sự, 2024): dùng một giá bán 340.000 đ/kg suy ra từ bảng của bài, công thức `tỷ lệ sống × khối lượng thu / khối lượng thả × giá − chi phí` ra lời lỗ của bốn độ mặn lệch dưới 1.500 đ/kg. Ghi rõ giá này do nhóm suy ra, bài không nêu.
 - "Giải một lô từng bước": chọn lô mức thường gặp hoặc lô ngẫu nhiên số k, hiện từng phép tính từ vốn tới tiền mỗi bên, kèm chia cho ba nhà đầu tư mẫu góp 50%, 30%, 20%.
+- Bảng "Đã kiểm gì, chưa kiểm được gì":
+  - Đã kiểm: phép tính so với C#, mô hình so với bản Python, chạy lại nhiều seed, trường hợp cực đoan (giá bán bằng 0, không con nào sống, sống hết, phí 0), mọi số cố định thì ra đúng ca tính tay, một nghiên cứu đã công bố. Các ca cực đoan chạy ngay trên trang.
+  - Cần người: hỏi 2–3 chủ trại xem kết quả có hợp lý không.
+  - Chưa thể kiểm: so với lô thật. Ghi rõ kế hoạch: khi có lô thật đầu tiên, đối chiếu với khoảng P5–P95.
+  - Câu chốt: "Phép tính đã được kiểm chứng. Dự đoán thì chưa, vì chưa có lô thật."
 - Danh sách đơn giản hóa ở mục 3.8.
 
 ## 6. Giao diện
 
 - Chi tiết ở `docs/ui-direction.md`. Theo màu CrabShare: chữ Be Vietnam Pro, vùng nhập liệu nền giấy `#f4f1ea`, vùng kết quả nền trắng, thanh trên xanh rừng, nhấn cam `#ec5a1f`. Phẳng, viền mảnh, không gradient, không bóng lớn.
 - Màu có nghĩa: lỗ là cam đỏ `#dc4a1c`, lời là xanh `#1d8a5a`, luôn đi kèm chữ. Ba bên phân biệt bằng nhãn và vị trí, không bằng màu.
-- Chữ ngắn, đời thường: "5% lô xấu nhất" là chữ chính, "P5" là chú thích nhỏ. Tiền hiện "1,25 triệu" hoặc "12.300 đ".
+- Chữ ngắn, đời thường: "5 lô xấu nhất trong 100" là chữ chính, "CVaR 5%" là chú thích nhỏ. Tiền hiện "1,25 triệu" hoặc "12.300 đ".
 - Biểu đồ có chú thích khi rê chuột, dùng được bằng bàn phím ở phần điều khiển, có nút tải PNG.
 - Dùng tốt ở màn hình 1366 px trở lên và máy chiếu. Ở 390 px không vỡ khung.
 - Kéo số: kết quả 100.000 lô hiện trong 0,5 giây trên máy này. Kết quả cũ mờ nhẹ trong lúc tính, không nhảy khung.
@@ -242,7 +248,7 @@ Bảng mọi số đang dùng: tên, ba mức hoặc giá trị, loại nguồn,
 ## 8. Chứng minh đúng
 
 1. **So khớp C#:** chương trình nhỏ trong `tools/parity` biên dịch trực tiếp mã nguồn `CrabShare.SettlementEngine`, sinh tối thiểu 2.000 ca, gồm ca lỗ, ca chạm trần, ca lẻ đồng. TypeScript phải khớp từng đồng. Các quy tắc nằm ngoài thư viện đó được kiểm bằng ca tính tay có ghi dòng code C# tương ứng. File kết quả nằm trong repo để chạy test không cần C#.
-2. **Bản Python độc lập:** viết từ mục 3 và 4 của tài liệu này bằng thư viện chuẩn, không đọc mã TypeScript. So trên bốn kịch bản: hai loại cua mặc định, cua gạch dừng nuôi khi còn 50%, cua thịt với phân phối tam giác. Mỗi bên so tỷ lệ lỗ, trung bình, P5, P50, P95, CVaR; thêm tỷ lệ chết hàng loạt, thanh lý, thiếu hàng. Sai số chuẩn tính từ 100 nhóm, mỗi nhóm 2.000 lô. Sai lệch phải nằm trong 4 lần sai số chuẩn gộp.
+2. **Bản Python độc lập:** viết từ mục 3 và 4 của tài liệu này bằng thư viện chuẩn, không đọc mã TypeScript. So trên bốn kịch bản: hai loại cua mặc định, cua gạch dừng nuôi khi còn 50%, cua thịt với phân phối tam giác. Mỗi bên so tỷ lệ lỗ, trung bình, P5, P50, P95, CVaR; thêm tỷ lệ chết hàng loạt, thanh lý, thiếu hàng. Sai số chuẩn tính từ 100 nhóm, mỗi nhóm 2.000 lô. Sai lệch phải nằm trong 4 lần sai số chuẩn gộp. Riêng P5, P50, P95 so theo xác suất: tỷ lệ lô TypeScript thấp hơn phân vị của Python phải bằng 5%, 50%, 95% trong 4 lần `√(2p(1−p)/n)`, vì sai số tính bằng tiền không đáng tin ở chỗ phân phối bị gãy.
 3. **Tính chất:** bảo toàn tiền trong mọi lô; nhà đầu tư không lỗ quá vốn; tỷ lệ sống 0 thì doanh thu bán cua bằng 0; PERT có trung bình (a+4b+c)/6; hệ số liên hệ đạt giá trị đã nhập; kết quả không đổi khi đổi số luồng.
 4. **Giao diện:** test trình duyệt cho năm trang, nhập sai, tải lên sai, và chiều rộng 390 px.
 
@@ -282,13 +288,23 @@ Kết luận cho từng bên bằng thước đo cố định, không cần ai c
 - Mức trả mỗi con mỗi ngày là `budgetG/1000 × feedPctPerDay × feedPricePerKg + utilPerCrabDay`. Khi thử chỉ đổi `utilPerCrabDay`. Mức làm số này âm thì bỏ qua.
 - Lưới màu theo số lô lỗ trên 100 của **bên thiệt hơn** giữa nhà đầu tư và người nuôi. Mỗi ô ghi cả hai số. Quy tắc đang dùng luôn được đánh dấu. Không đặt sẵn giới hạn "đạt".
 - **Bộ chia đều rủi ro nhất** là bộ có bên thiệt hơn lỗ ít lô nhất. Bằng nhau thì chọn bộ gần quy tắc đang dùng hơn. Kiểm lại bằng 100.000 lô với seed khác, hiện cả hai kết quả, và xét lại bằng đúng bảng ở 10.1. Bộ này vẫn có thể "Không ổn", khi đó nói thẳng.
-- Câu kết luận tự sinh nói ai được, ai mất khi đổi. Nếu `total` trung bình âm thì ghi "Đổi quy tắc không giải quyết được. Cần giá bán cao hơn, chi phí thấp hơn hoặc cua sống nhiều hơn".
+- Câu kết luận tự sinh nói ai được, ai mất khi đổi. Nếu trung bình của `investor + farmer` không dương thì ghi "Không quy tắc nào giúp cả hai bên cùng có lời về lâu dài. Cần giá bán cao hơn, chi phí thấp hơn hoặc cua sống nhiều hơn", vì đổi quy tắc chỉ chuyển tiền giữa hai bên. Trang ghi số bộ đã thử.
 - **Cần đạt bao nhiêu.** Với từng yếu tố giá bán, giá mua, tỷ lệ sống, chi phí nuôi mỗi ngày: mức phải đạt để `total` trung bình bằng 0 khi các số khác giữ nguyên, tìm trong khoảng cho phép của ô nhập. Không có mức nào thì ghi "không đủ nếu chỉ đổi số này".
 - Nút "So sánh với quy tắc đang dùng" chuyển bộ đang xem sang trang So sánh quy tắc.
 
 ### 10.4 Thử tình huống xấu
 
-Bốn tình huống có tên, chạy cho quy tắc đang dùng và cho bộ chia đều rủi ro nhất, cùng các lô ngẫu nhiên: giá bán giảm 20%, chết hàng loạt ở 20 trên 100 lô, chi phí thức ăn và điện nước tăng 30%, và cả ba cùng lúc. Bảng ghi số lô lỗ trên 100 của từng bên và số lô có `total` âm.
+Bốn tình huống có tên, chạy cho quy tắc đang dùng và cho bộ chia đều rủi ro nhất, cùng các lô ngẫu nhiên: giá bán giảm 20%, chết hàng loạt ở 20 trên 100 lô, chi phí thức ăn và điện nước tăng 30%, và cả ba cùng lúc. Bảng ghi số lô lỗ trên 100 của từng bên và số lô có `total` âm. Các mức này là ví dụ đặt sẵn, không phải dự báo.
+
+Thêm một phép thử ngược: giá bán giảm bao nhiêu phần trăm thì trung bình mỗi lô của nhà đầu tư về 0.
+
+### 10.5 Nên đi hỏi con số nào trước
+
+- Với từng số trong 11 số ngẫu nhiên, cộng thêm tiền công và khấu hao: dời mức thường gặp nửa đường về mức thấp, rồi nửa đường về mức cao (giữ nguyên hai đầu; với công và khấu hao là giảm nửa và tăng gấp rưỡi). Mỗi lần chạy 20.000 lô dùng chung các lô ngẫu nhiên.
+- Mỗi hàng ghi: trung bình của `investor + farmer` khi dời xuống và dời lên, kết luận của từng bên ở 10.1 có đổi không, và loại nguồn hiện có. Xếp theo độ rộng thay đổi. Độ rộng và loại nguồn để cạnh nhau, không trộn thành một điểm.
+- Câu gợi ý tự sinh: trong các số chưa có nguồn hoặc có nguồn một phần, số nào làm đổi kết quả nhiều nhất thì nên hỏi trước.
+
+Đã cân nhắc và không làm: giá trị thông tin EVPPI và hệ số ngại rủi ro. Cả hai cần thêm số tự đặt mà không trả lời rõ hơn bảng này.
 
 ## 11. Chế độ trình bày (`#/trinh-bay`)
 

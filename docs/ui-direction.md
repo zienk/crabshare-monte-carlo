@@ -52,7 +52,7 @@ No cards around results, no shadows except popovers, no gradients, no all-caps l
 
 ## Words
 
-- Speak to a student who has never had a statistics class. "5% lô xấu nhất: lỗ từ 2,5 triệu", with "P5" as a 13 px muted note where the report needs the term.
+- Speak to a student who has never had a statistics class. "5 lô xấu nhất trong 100: trung bình lỗ 5,9 triệu", with "CVaR 5%" as a 13 px muted note where the report needs the term. P5 appears only in tables.
 - Name the party and the amount: "Nhà đầu tư mất trung bình 1,1 triệu mỗi lô".
 - Buttons say what happens: "Tải số liệu", "Mở kịch bản", "Đặt lại mặc định".
 - Errors say what to do: "Mức thường gặp phải nằm giữa mức thấp và mức cao."
