@@ -293,16 +293,16 @@ Kết luận cho từng bên bằng thước đo cố định, không cần ai c
 ### 10.3 Cải thiện được gì
 
 - **Thử đổi quy tắc.** Hai quy tắc: mức hệ thống trả người nuôi mỗi con mỗi ngày, từ 500 đến 1.700 đ, cách 100 đ; và phần người nuôi 10, 15, 20, 25, 30%. Tổng 65 bộ, mỗi bộ 10.000 lô, dùng chung các lô ngẫu nhiên.
-- Mức trả mỗi con mỗi ngày là `budgetG/1000 × feedPctPerDay × feedPricePerKg + utilPerCrabDay`. Khi thử chỉ đổi `utilPerCrabDay`. Mức làm số này âm thì bỏ qua.
+- Mức trả mỗi con mỗi ngày là `budgetG/1000 × feedPctPerDay × feedPricePerKg + utilPerCrabDay`. Khi thử chỉ đổi `utilPerCrabDay`. Mức làm số này âm thì bỏ qua. Quy tắc đang dùng cũng được chạy như một bộ thử, để bộ được gợi ý không bao giờ tệ hơn nó.
 - Lưới màu theo số lô lỗ trên 100 của **bên thiệt hơn** giữa nhà đầu tư và người nuôi. Mỗi ô ghi cả hai số. Quy tắc đang dùng luôn được đánh dấu. Không đặt sẵn giới hạn "đạt".
-- **Bộ chia đều rủi ro nhất** là bộ có bên thiệt hơn lỗ ít lô nhất. Bằng nhau thì chọn bộ gần quy tắc đang dùng hơn. Kiểm lại bằng 100.000 lô với seed khác, hiện cả hai kết quả, và xét lại bằng đúng bảng ở 10.1. Bộ này vẫn có thể "Không ổn", khi đó nói thẳng.
+- **Bộ chia đều rủi ro nhất** là bộ có bên thiệt hơn lỗ ít lô nhất. Bằng nhau thì chọn bộ gần quy tắc đang dùng hơn. Kiểm lại bằng 100.000 lô với seed khác, hiện cả hai kết quả, và xét lại bằng đúng bảng ở 10.1. Bộ này vẫn có thể "Không ổn", khi đó nói thẳng. Nếu đó chính là quy tắc đang dùng thì ghi "Không bộ nào trong số đã thử chia rủi ro đều hơn quy tắc đang dùng".
 - Câu kết luận tự sinh nói ai được, ai mất khi đổi. Nếu trung bình của `investor + farmer` không dương thì ghi "Không mức trả hay phần chia nào giúp cả hai bên cùng có lời về lâu dài", vì hai quy tắc này chỉ chuyển tiền giữa hai bên. Câu tiếp theo tùy trung bình của `total`: không dương thì "Cần giá bán cao hơn, chi phí thấp hơn hoặc cua sống nhiều hơn"; dương thì "Cả lô vẫn dư một ít, nhưng phần dư nhỏ hơn phí CrabShare thu". Trang ghi số bộ đã thử.
 - **Cần đạt bao nhiêu.** Với từng yếu tố giá bán, giá mua, tỷ lệ sống, chi phí nuôi mỗi ngày: mức phải đạt để `total` trung bình bằng 0 khi các số khác giữ nguyên, tìm trong khoảng cho phép của ô nhập. Bên cạnh ghi cả mức thường gặp và mức trung bình đang dùng, vì khoảng thấp đến cao lệch nên hai mức này khác nhau và chỉ nhìn mức thường gặp thì tưởng còn dư nhiều hơn thực tế. Không có mức nào thì ghi "không đủ nếu chỉ đổi số này".
 - Nút "So sánh với quy tắc đang dùng" chuyển bộ đang xem sang trang So sánh quy tắc.
 
 ### 10.4 Thử tình huống xấu
 
-Bốn tình huống có tên, chạy cho quy tắc đang dùng và cho bộ chia đều rủi ro nhất, cùng các lô ngẫu nhiên: giá bán giảm 20%, chết hàng loạt ở 20 trên 100 lô, chi phí thức ăn và điện nước tăng 30%, và cả ba cùng lúc. Bảng ghi số lô lỗ trên 100 của từng bên và số lô có `total` âm. Các mức này là ví dụ đặt sẵn, không phải dự báo. Khi chết hàng loạt nhiều hơn mà trung bình của người nuôi lại tăng thì ghi lý do ngay cạnh: cua chết không ăn, trong khi tiền thức ăn vẫn được trả theo số cua lúc thả.
+Bốn tình huống có tên, chạy cho quy tắc đang dùng và cho bộ chia đều rủi ro nhất, cùng các lô ngẫu nhiên: giá bán giảm 20%, chết hàng loạt ở 20 trên 100 lô (nếu đang nhập cao hơn thì giữ số đang nhập), chi phí thức ăn và điện nước tăng 30%, và cả ba cùng lúc. Bảng ghi số lô lỗ trên 100 của từng bên và số lô có `total` âm. Các mức này là ví dụ đặt sẵn, không phải dự báo. Khi chết hàng loạt nhiều hơn mà trung bình của người nuôi lại tăng thì ghi lý do ngay cạnh: cua chết không ăn, trong khi tiền thức ăn vẫn được trả theo số cua lúc thả.
 
 Thêm một phép thử ngược: giá bán giảm bao nhiêu phần trăm thì trung bình mỗi lô của nhà đầu tư về 0.
 

@@ -56,20 +56,34 @@ export function allowancePerCrabDay(s: Scenario): number {
 // The same scenario with another allowance and farmer's share, or null when the feed norm alone is
 // already more than the allowance.
 export function withRules(s: Scenario, allowance: number, sharePct: number): Scenario | null {
-  const utilPerCrabDay = allowance - feedAllowance(s);
+  // Subtracting could leave the current norm a hair off, so it is kept as it is.
+  const utilPerCrabDay = allowance === allowancePerCrabDay(s) ? s.rules.utilPerCrabDay : allowance - feedAllowance(s);
   return utilPerCrabDay < 0 ? null : { ...s, rules: { ...s.rules, utilPerCrabDay, baseSharePct: sharePct } };
 }
 
 export const GRID_ALLOWANCES: number[] = Array.from({ length: 13 }, (_, i) => 500 + 100 * i);
 export const GRID_SHARES: number[] = [10, 15, 20, 25, 30];
 
-export interface GridCell {
+export interface GridRules {
   allowance: number;
   sharePct: number;
+}
+
+// Every set of rules to try. The ones in force come first: they are usually not on the grid, and
+// without them the fairest cell could be a step backwards.
+export function gridRules(s: Scenario): GridRules[] {
+  return [
+    { allowance: allowancePerCrabDay(s), sharePct: s.rules.baseSharePct },
+    ...GRID_ALLOWANCES.flatMap((allowance) => GRID_SHARES.map((sharePct) => ({ allowance, sharePct }))),
+  ];
+}
+
+export interface GridCell extends GridRules {
   loss: Record<Party, number>;
   median: Record<Party, number>;
   mean: Record<Party, number>;
   worst: number; // the larger loss share of investor and farmer
+  verdict: Record<Party, Verdict>;
 }
 
 export function gridCell(s: Scenario, allowance: number, sharePct: number, seed: number, n: number): GridCell | null {
@@ -83,6 +97,7 @@ export function gridCell(s: Scenario, allowance: number, sharePct: number, seed:
     median: perParty((party) => parties[party].p50),
     mean: perParty((party) => parties[party].mean),
     worst: Math.max(parties.investor.loss, parties.farmer.loss),
+    verdict: verdicts(changed, { parties }),
   };
 }
 
@@ -161,7 +176,8 @@ function lastThatPasses(good: number, bad: number, passes: (k: number) => boolea
 
 // The level at which the mean of investor + farmer + platform reaches 0 with every other number as it
 // is (spec 10.3), on the side where it is not below 0. Prices are searched in whole đồng, the rest in
-// hundredths. Null when even the best level of the field is not enough.
+// hundredths. Null when even the best level of the field is not enough (or, with absurd inputs, when
+// even the worst one is).
 //
 // The total rises with the sale price and falls with the purchase price and the running cost, so these
 // cross 0 once. Survival can cross several times: the number of crabs alive is whole, and between two
@@ -269,7 +285,7 @@ export function measureFirst(rows: FlipRow[]): FlipRow | null {
 
 export type StressId = 'price' | 'disease' | 'cost' | 'all';
 
-// Spec 10.4. Preset examples, not forecasts.
+// Spec 10.4. Preset examples, not forecasts, and never milder than what the user entered.
 export function stressScenario(s: Scenario, id: StressId): Scenario {
   const meta = INPUT_META[s.product];
   const has = (one: StressId) => id === one || id === 'all';
@@ -282,5 +298,5 @@ export function stressScenario(s: Scenario, id: StressId): Scenario {
     ...(has('price') && scaled('sellPrice', 80)),
     ...(has('cost') && { ...scaled('feedActual', 130), ...scaled('utilActual', 130) }),
   });
-  return has('disease') ? { ...stressed, massDeathPct: 20 } : stressed;
+  return has('disease') ? { ...stressed, massDeathPct: Math.max(20, s.massDeathPct) } : stressed;
 }

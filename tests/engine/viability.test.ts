@@ -14,6 +14,7 @@ import {
   GRID_ALLOWANCES,
   GRID_SHARES,
   gridCell,
+  gridRules,
   INCENTIVE_LEVELS,
   incentivePoint,
   incentiveVerdict,
@@ -183,6 +184,7 @@ describe('trying other rules', () => {
       median: each((p) => p.p50),
       mean: each((p) => p.mean),
       worst: Math.max(plain.investor.loss, plain.farmer.loss),
+      verdict: verdicts(meat, { parties: plain }),
     });
   });
 
@@ -201,10 +203,42 @@ describe('trying other rules', () => {
     }
   });
 
+  test('the rules in force are tried beside the 65 of the grid, unchanged to the đồng', () => {
+    const tried = gridRules(meat);
+    expect(tried).toHaveLength(66);
+    expect(tried[0]).toEqual({ allowance: allowancePerCrabDay(meat), sharePct: meat.rules.baseSharePct });
+    for (const utilPerCrabDay of [350, 0, 33.3, 2_200]) {
+      const s = rulesOf(roe, { utilPerCrabDay });
+      expect(withRules(s, allowancePerCrabDay(s), s.rules.baseSharePct)).toEqual(s);
+    }
+  });
+
+  test('a suggestion is never worse than the rules in force', () => {
+    // The farmer's costs are far above every allowance of the grid, and the rules already pay for them.
+    const s = { ...rulesOf(roe, { utilPerCrabDay: 2_200 }), labourPerCrabDay: 1_500 };
+    const current = gridCell(s, allowancePerCrabDay(s), s.rules.baseSharePct, 1, 5_000)!;
+    const cells = gridRules(s).map(({ allowance, sharePct }) => gridCell(s, allowance, sharePct, 1, 5_000)!);
+    expect(Math.min(...cells.slice(1).map((cell) => cell.worst))).toBeGreaterThan(current.worst);
+    expect(fairestCell(s, cells)).toEqual(current);
+  });
+
+  test('the worse-off party is the investor or the farmer, never CrabShare', () => {
+    const cell = gridCell({ ...roe, platformCostPerBatch: 5_000_000 }, 1_300, 20, 1, 5_000)!;
+    expect(cell.loss.platform).toBe(1);
+    expect(cell.worst).toBe(Math.max(cell.loss.investor, cell.loss.farmer));
+    expect(cell.worst).toBeLessThan(1);
+  });
+
+  test('a cell carries the verdict of each party', () => {
+    const s = withRules(roe, 1_300, 20)!;
+    expect(gridCell(roe, 1_300, 20, 2, 20_000)!.verdict).toEqual(verdicts(s, { parties: summaries(s, 2, 20_000) }));
+  });
+
   describe('the fairest cell', () => {
     const cell = (allowance: number, sharePct: number, worst: number): GridCell => {
       const loss = { investor: worst, farmer: worst / 2, platform: 1 };
-      return { allowance, sharePct, worst, loss, median: loss, mean: loss };
+      const verdict = { investor: 'bad', farmer: 'bad', platform: 'missing' } as const;
+      return { allowance, sharePct, worst, loss, median: loss, mean: loss, verdict };
     };
     // The rules in force are 704.375 đ and 20%.
     test.each([
@@ -489,6 +523,8 @@ describe('stress cases', () => {
       expect(price).toEqual(inputsOf(s, { sellPrice: price.inputs.sellPrice }));
 
       expect(stressScenario(s, 'disease')).toEqual({ ...s, massDeathPct: 20 });
+      // Never milder than what the user entered.
+      expect(stressScenario({ ...s, massDeathPct: 40 }, 'disease').massDeathPct).toBe(40);
 
       const cost = stressScenario(s, 'cost');
       for (const end of ['low', 'mode', 'high'] as const) {
