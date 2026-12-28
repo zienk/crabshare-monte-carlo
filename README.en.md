@@ -10,6 +10,7 @@
   <img src="https://img.shields.io/badge/TypeScript-7-092924?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 7">
   <img src="https://img.shields.io/badge/React-19-092924?style=flat-square&logo=react&logoColor=white" alt="React 19">
   <img src="https://img.shields.io/badge/Vite-8-092924?style=flat-square&logo=vite&logoColor=white" alt="Vite 8">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-092924?style=flat-square" alt="MIT licence"></a>
   <img src="https://img.shields.io/badge/server-not%20needed-dc4a1c?style=flat-square" alt="No server needed">
 </p>
 
@@ -171,3 +172,7 @@ The documents are in Vietnamese.
 | [Design](docs/superpowers/specs/2026-12-27-crabshare-monte-carlo-design.md) | Formulas and rules |
 | [Defence guide](docs/bao-ve.md) | A five-minute script and likely questions |
 | [C# check](tools/parity/README.md), [Python check](tools/python-check/README.md) | How to rebuild the test data (English) |
+
+## Licence
+
+The code is under the [MIT licence](LICENSE): use it, change it and share it, as long as the copyright notice stays. The articles and studies cited belong to their publishers. The Be Vietnam Pro font is under the OFL.

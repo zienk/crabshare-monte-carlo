@@ -10,6 +10,7 @@
   <img src="https://img.shields.io/badge/TypeScript-7-092924?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 7">
   <img src="https://img.shields.io/badge/React-19-092924?style=flat-square&logo=react&logoColor=white" alt="React 19">
   <img src="https://img.shields.io/badge/Vite-8-092924?style=flat-square&logo=vite&logoColor=white" alt="Vite 8">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-092924?style=flat-square" alt="Giấy phép MIT"></a>
   <img src="https://img.shields.io/badge/m%C3%A1y%20ch%E1%BB%A7-kh%C3%B4ng%20c%E1%BA%A7n-dc4a1c?style=flat-square" alt="Không cần máy chủ">
 </p>
 
@@ -168,3 +169,7 @@ npm run preview
 | [Bản thiết kế](docs/superpowers/specs/2026-12-27-crabshare-monte-carlo-design.md) | Công thức và quy tắc |
 | [Chuẩn bị bảo vệ](docs/bao-ve.md) | Kịch bản 5 phút và các câu hội đồng dễ hỏi |
 | [Đối chiếu C#](tools/parity/README.md), [Python](tools/python-check/README.md) | Cách tạo lại dữ liệu kiểm tra |
+
+## Giấy phép
+
+Mã nguồn theo [giấy phép MIT](LICENSE): được dùng lại, sửa và chia sẻ, miễn giữ dòng tên tác giả. Bài báo và nghiên cứu được dẫn nguồn vẫn thuộc về nơi đăng. Phông chữ Be Vietnam Pro theo giấy phép OFL.
