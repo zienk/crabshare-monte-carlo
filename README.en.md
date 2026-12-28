@@ -6,6 +6,8 @@
 
 <h3>Does a batch of box-farmed crabs make money, and who pays when it doesn't?</h3>
 
+[**Open it on the web: zienk.github.io/crabshare-monte-carlo**](https://zienk.github.io/crabshare-monte-carlo/)
+
 <p>
   <img src="https://img.shields.io/badge/TypeScript-7-092924?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 7">
   <img src="https://img.shields.io/badge/React-19-092924?style=flat-square&logo=react&logoColor=white" alt="React 19">
@@ -123,7 +125,9 @@ Of the 18 inputs, 4 are well sourced, 5 partly sourced and 9 are still assumptio
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 22.12 or later.
+Use it on the web, with nothing to install: <https://zienk.github.io/crabshare-monte-carlo/>
+
+To run it on your own machine you need [Node.js](https://nodejs.org) 22.12 or later.
 
 ```sh
 git clone https://github.com/zienk/crabshare-monte-carlo.git

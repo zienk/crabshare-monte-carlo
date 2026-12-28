@@ -6,6 +6,8 @@
 
 <h3>Một lô cua nuôi hộp có lời không, và ai chịu khi lỗ?</h3>
 
+[**Mở trên web: zienk.github.io/crabshare-monte-carlo**](https://zienk.github.io/crabshare-monte-carlo/)
+
 <p>
   <img src="https://img.shields.io/badge/TypeScript-7-092924?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 7">
   <img src="https://img.shields.io/badge/React-19-092924?style=flat-square&logo=react&logoColor=white" alt="React 19">
@@ -122,7 +124,9 @@ Trong 18 số đầu vào có 4 số đủ nguồn, 5 số có nguồn một ph�
 
 ## Chạy thử
 
-Cần [Node.js](https://nodejs.org) 22.12 trở lên.
+Dùng ngay trên web, không cần cài gì: <https://zienk.github.io/crabshare-monte-carlo/>
+
+Muốn chạy trên máy mình thì cần [Node.js](https://nodejs.org) 22.12 trở lên.
 
 ```sh
 git clone https://github.com/zienk/crabshare-monte-carlo.git
