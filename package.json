@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "e2e": "playwright test",
     "shots": "node tools/shots.mjs",
-    "demo-fixture": "node tools/demo-fixture.mjs"
+    "demo-fixture": "node tools/demo-fixture.mjs",
+    "readme-images": "node tools/readme-images.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "6.0.1",
