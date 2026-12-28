@@ -93,15 +93,10 @@ Two more: **Day by day**, at the top of this README, and **How far to trust it**
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A["Inputs from<br>news, studies<br>and assumptions"] --> B
-    subgraph L["Repeated 100,000 times"]
-        direction LR
-        B["Draw prices,<br>survival and costs<br>at random"] --> C["Raise and sell<br>one batch"] --> D["Share the money<br>by CrabShare's rules"]
-    end
-    D --> E["Count the losing<br>batches of each party"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/steps-dark-en.png">
+  <img src="docs/images/steps-light-en.png" alt="Five steps: take the inputs from news, studies and assumptions; then, 100,000 times, draw prices, survival and costs at random, raise and sell one batch, and share the money by CrabShare's rules; last, count each party's losing batches" width="100%">
+</picture>
 
 - **Draws stay realistic.** Every number has a low, a usual and a high level. Draws land near the usual level most of the time, and at a bad one now and then.
 - **Things go wrong.** Mass deaths, buyers who walk away from a deposit, crabs that have to be cleared at a discount.

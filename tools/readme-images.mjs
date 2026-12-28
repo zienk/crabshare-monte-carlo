@@ -22,6 +22,8 @@ const TEXT = {
     parties: { investor: 'Nhà đầu tư', farmer: 'Người nuôi', total: 'Cả ba bên cộng lại' },
     count: (share) => `${share > 0.99 ? 'Hơn 99' : Math.round(share * 100)} trên 100 lô lỗ`,
     mean: (v) => `Trung bình ${v < 0 ? 'lỗ' : 'lời'} ${millions(v).replace('.', ',')} triệu mỗi lô`,
+    steps: ['Số đầu vào từ<br>báo, nghiên cứu<br>và giả định', 'Bốc ngẫu nhiên<br>giá, tỷ lệ sống,<br>chi phí', 'Nuôi và bán<br>một lô cua', 'Chia tiền<br>theo quy tắc<br>CrabShare', 'Đếm số lô lỗ<br>của từng bên'],
+    loop: 'Lặp lại 100.000 lần',
   },
   en: {
     title: 'CrabShare simulator',
@@ -33,6 +35,8 @@ const TEXT = {
     parties: { investor: 'Investor', farmer: 'Farmer', total: 'All three parties together' },
     count: (share) => `${share > 0.99 ? 'More than 99' : Math.round(share * 100)} in 100 batches lose`,
     mean: (v) => `Average ${v < 0 ? 'loss' : 'gain'} ${millions(v)} million đ per batch`,
+    steps: ['Inputs from news, studies and assumptions', 'Draw prices, survival and costs at random', 'Raise and sell<br>one batch', 'Share the money by CrabShare’s rules', 'Count each party’s losing batches'],
+    loop: 'Repeated 100,000 times',
   },
 };
 const millions = (v) => (Math.abs(v) / 1e6).toFixed(2);
@@ -89,6 +93,20 @@ function results(t, lots, dark) {
   );
 }
 
+function steps(t, dark) {
+  const ink = dark ? '#f0f3f6' : '#15130f';
+  const line = dark ? '#7d8792' : '#8a8478';
+  const arrow = `<svg width="38" height="14"><path d="M0 7H34M27 1.5L35 7L27 12.5" fill="none" stroke="${line}" stroke-width="2"/></svg>`;
+  const [first, draw, raise, share, last] = t.steps.map((text) => `<div class="step">${text}</div>`);
+  return html(
+    `body{background:transparent}#shot{width:1160px;padding:18px 2px 4px;display:flex;align-items:center;justify-content:space-between;color:${ink}}
+     .step{width:174px;height:112px;border:1.5px solid ${line};border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;line-height:1.4;padding:0 8px;text-wrap:balance}
+     .loop{position:relative;display:flex;align-items:center;gap:7px;border:2px dashed ${line};border-radius:12px;padding:28px 16px}
+     .loop b{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:${dark ? '#0d1117' : '#ffffff'};padding:0 12px;font-size:19px;font-weight:600;white-space:nowrap}`,
+    `<div id="shot">${first}${arrow}<div class="loop"><b>${t.loop}</b>${draw}${arrow}${raise}${arrow}${share}</div>${arrow}${last}</div>`,
+  );
+}
+
 await mkdir(OUT, { recursive: true });
 await rm(FRAMES, { recursive: true, force: true });
 await mkdir(FRAMES, { recursive: true });
@@ -130,6 +148,8 @@ async function drawn() {
     await draw(`banner${end}`, banner(t, lots.roe, layoutRack));
     await draw(`results-light${end}`, results(t, lots, false));
     await draw(`results-dark${end}`, results(t, lots, true));
+    await draw(`steps-light${end}`, steps(t, false));
+    await draw(`steps-dark${end}`, steps(t, true));
   }
 }
 

@@ -92,15 +92,10 @@ Còn hai trang nữa: **Từng ngày** ở đầu README này, và **Độ tin c
 
 ## Cách hoạt động
 
-```mermaid
-flowchart LR
-    A["Số đầu vào<br>từ báo, nghiên cứu<br>và giả định"] --> B
-    subgraph L["Lặp lại 100.000 lần"]
-        direction LR
-        B["Bốc ngẫu nhiên<br>giá, tỷ lệ sống,<br>chi phí"] --> C["Nuôi và bán<br>một lô cua"] --> D["Chia tiền theo<br>quy tắc CrabShare"]
-    end
-    D --> E["Đếm số lô lỗ<br>của từng bên"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/steps-dark.png">
+  <img src="docs/images/steps-light.png" alt="Năm bước: lấy số đầu vào từ báo, nghiên cứu và giả định; rồi lặp lại 100.000 lần việc bốc ngẫu nhiên giá, tỷ lệ sống và chi phí, nuôi và bán một lô cua, chia tiền theo quy tắc CrabShare; cuối cùng đếm số lô lỗ của từng bên" width="100%">
+</picture>
 
 - **Bốc số có chừng mực.** Mỗi số có mức thấp, thường gặp và cao. Máy hay bốc gần mức thường gặp, lâu lâu mới ra mức xấu.
 - **Có tính sự cố.** Lô chết hàng loạt, người đặt trước bỏ cọc, cua bán không hết phải bán xả.
