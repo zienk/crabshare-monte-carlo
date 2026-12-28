@@ -25,8 +25,7 @@
 
 Công cụ này bốc ngẫu nhiên giá, tỷ lệ sống và chi phí cho **100.000 lô cua** (phương pháp Monte Carlo), chia tiền theo đúng quy tắc của CrabShare, rồi đếm xem mỗi bên lỗ bao nhiêu lô.
 
-> [!IMPORTANT]
-> Công cụ dùng để **kiểm tra mô hình**, không phải để chứng minh dự án có lời. Phép tính đã được kiểm, còn dự báo thì chưa, vì chưa có lô cua thật để so.
+> **Đọc trước khi dùng số:** công cụ dùng để **kiểm tra mô hình**, không phải để chứng minh dự án có lời. Phép tính đã được kiểm, còn dự báo thì chưa, vì chưa có lô cua thật để so.
 
 ## Kết quả
 
